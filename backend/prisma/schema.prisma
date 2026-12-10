@@ -1,0 +1,197 @@
+// Railway Landline Directory & Complaint Management — database schema.
+// Table and column names use snake_case in PostgreSQL; Prisma models use camelCase.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN // full access incl. audit logs
+  ADMIN // manage landlines and complaints
+  VIEWER // read-only dashboard access
+}
+
+enum OperationalStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ComplaintCategory {
+  LANDLINE_NOT_WORKING
+  INCOMING_NOT_WORKING
+  OUTGOING_NOT_WORKING
+  VOICE_QUALITY
+  FREQUENT_DISCONNECTION
+  OTHER
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+model Admin {
+  id                  String    @id @default(uuid()) @db.Uuid
+  username            String    @unique @db.VarChar(50)
+  email               String    @unique @db.VarChar(255)
+  passwordHash        String    @map("password_hash") @db.VarChar(255)
+  role                AdminRole @default(ADMIN)
+  isActive            Boolean   @default(true) @map("is_active")
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+  lastLoginAt         DateTime? @map("last_login_at")
+  // Bumped on logout / password change to invalidate every issued JWT.
+  tokenVersion        Int       @default(0) @map("token_version")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  history   ComplaintHistory[]
+  auditLogs AuditLog[]
+
+  @@map("admins")
+}
+
+model Landline {
+  id                String            @id @default(uuid()) @db.Uuid
+  // Stored normalized: digits only (e.g. "04425361234").
+  landlineNumber    String            @unique @map("landline_number") @db.VarChar(15)
+  department        String            @db.VarChar(120)
+  officeName        String            @map("office_name") @db.VarChar(160)
+  railwayDivision   String            @map("railway_division") @db.VarChar(120)
+  location          String            @db.VarChar(200)
+  section           String?           @db.VarChar(160)
+  operationalStatus OperationalStatus @default(ACTIVE) @map("operational_status")
+  // Only records approved for public access are returned by the public search.
+  isPublic          Boolean           @default(true) @map("is_public")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  complaints Complaint[]
+
+  @@index([operationalStatus])
+  @@index([railwayDivision])
+  @@index([department])
+  @@map("landlines")
+}
+
+model Complaint {
+  id                String            @id @default(uuid()) @db.Uuid
+  complaintNumber   String            @unique @map("complaint_number") @db.VarChar(30)
+  landlineId        String            @map("landline_id") @db.Uuid
+  // AES-256-GCM encrypted mobile number. Only decrypted for authorised admins.
+  mobileNumber      String            @map("mobile_number") @db.VarChar(255)
+  // Keyed HMAC of the normalized mobile number, used for matching without decrypting.
+  mobileNumberHash  String            @map("mobile_number_hash") @db.Char(64)
+  mobileLast4       String            @map("mobile_last4") @db.Char(4)
+  complaintCategory ComplaintCategory @map("complaint_category")
+  description       String            @db.VarChar(2000)
+  status            ComplaintStatus   @default(SUBMITTED)
+  adminRemarks      String?           @map("admin_remarks") @db.VarChar(2000)
+  resolutionRemarks String?           @map("resolution_remarks") @db.VarChar(2000)
+  rejectionReason   String?           @map("rejection_reason") @db.VarChar(1000)
+  attachmentPath    String?           @map("attachment_path") @db.VarChar(255)
+  attachmentName    String?           @map("attachment_name") @db.VarChar(255)
+  attachmentMime    String?           @map("attachment_mime") @db.VarChar(100)
+  attachmentSize    Int?              @map("attachment_size")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  landline      Landline           @relation(fields: [landlineId], references: [id], onDelete: Restrict)
+  history       ComplaintHistory[]
+  otps          OtpVerification[]
+  notifications AdminNotification[]
+
+  @@index([status])
+  @@index([landlineId])
+  @@index([mobileNumberHash])
+  @@index([createdAt])
+  @@map("complaints")
+}
+
+model ComplaintHistory {
+  id             String           @id @default(uuid()) @db.Uuid
+  complaintId    String           @map("complaint_id") @db.Uuid
+  previousStatus ComplaintStatus? @map("previous_status")
+  newStatus      ComplaintStatus  @map("new_status")
+  // Internal remarks — admins only.
+  remarks        String?          @db.VarChar(2000)
+  // Remarks visible to the complainant on the tracking timeline.
+  publicRemarks  String?          @map("public_remarks") @db.VarChar(2000)
+  updatedById    String?          @map("updated_by") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  updatedBy Admin?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_history")
+}
+
+model OtpVerification {
+  id               String    @id @default(uuid()) @db.Uuid
+  // HMAC of the mobile number — the plain number is never stored here.
+  mobileNumberHash String    @map("mobile_number") @db.Char(64)
+  complaintId      String    @map("complaint_id") @db.Uuid
+  otpHash          String    @map("otp_hash") @db.Char(64)
+  attempts         Int       @default(0)
+  expiresAt        DateTime  @map("expires_at")
+  verifiedAt       DateTime? @map("verified_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId, createdAt])
+  @@index([mobileNumberHash, createdAt])
+  @@map("otp_verifications")
+}
+
+// Atomic per-year counter for RLY-CMP-YYYY-NNNN complaint numbers.
+model ComplaintSequence {
+  year      Int @id
+  lastValue Int @default(0) @map("last_value")
+
+  @@map("complaint_sequences")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  adminId    String?  @map("admin_id") @db.Uuid
+  action     String   @db.VarChar(80)
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String?  @map("entity_id") @db.VarChar(64)
+  details    Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  userAgent  String?  @map("user_agent") @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model AdminNotification {
+  id          String   @id @default(uuid()) @db.Uuid
+  type        String   @db.VarChar(50)
+  title       String   @db.VarChar(200)
+  message     String   @db.VarChar(1000)
+  complaintId String?  @map("complaint_id") @db.Uuid
+  isRead      Boolean  @default(false) @map("is_read")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  complaint Complaint? @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([isRead, createdAt])
+  @@map("admin_notifications")
+}

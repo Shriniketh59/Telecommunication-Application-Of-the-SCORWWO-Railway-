@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy-50: #eef3fb;
+  --color-navy-100: #d9e3f4;
+  --color-navy-200: #b3c6e8;
+  --color-navy-300: #7f9ed4;
+  --color-navy-400: #4c74bb;
+  --color-navy-500: #2a539c;
+  --color-navy-600: #1d3f7c;
+  --color-navy-700: #163262;
+  --color-navy-800: #10264b;
+  --color-navy-900: #0b1c38;
+  --color-navy-950: #071226;
+
+  /* Indian Railways red — accent only (buttons, rules, highlights). */
+  --color-rail-50: #fdecef;
+  --color-rail-100: #fbd5dc;
+  --color-rail-500: #d9233f;
+  --color-rail-600: #c8102e;
+  --color-rail-700: #a50d25;
+  --color-rail-800: #7f0a1d;
+
+  --font-sans: var(--font-jakarta), 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-navy-500;
+  }
+}
+
+/* Tri-band rule under the header: navy / red / navy. */
+.rail-band {
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-navy-800) 0 33%, var(--color-rail-600) 33% 67%, var(--color-navy-800) 67% 100%);
+}
+
+/* Train photograph with a brand-coloured wash so white text stays readable (follows the active theme). */
+.train-bg {
+  background-image:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--color-navy-950) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-navy-900) 78%, transparent) 45%,
+      color-mix(in srgb, var(--color-navy-900) 35%, transparent) 100%),
+    url('/images/train-hero.webp');
+  background-size: cover;
+  background-position: center 60%;
+}
+.train-bg-soft {
+  background-image:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--color-navy-950) 82%, transparent) 0%,
+      color-mix(in srgb, var(--color-navy-800) 72%, transparent) 100%),
+    url('/images/train-hero.webp');
+  background-size: cover;
+  background-position: center;
+}
+/* Centered variant for the hero (search sits in the middle). */
+.train-bg-center {
+  background-image:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--color-navy-950) 70%, transparent) 0%,
+      color-mix(in srgb, var(--color-navy-900) 55%, transparent) 55%,
+      color-mix(in srgb, var(--color-navy-950) 85%, transparent) 100%),
+    url('/images/train-hero.webp');
+  background-size: cover;
+  background-position: center 62%;
+}
+
+/* =====================================================================
+   STYLE PRESETS
+   Tailwind v4 utilities read CSS variables (bg-navy-800 -> var(--color-navy-800)),
+   so each preset just re-points the palette, radius and shadow tokens.
+   "navy" = primary brand colour, "rail" = accent colour.
+   ===================================================================== */
+
+/* 2 · Heritage — maroon & gold, sharp corners, serif headings */
+[data-theme='heritage'] {
+  --color-navy-50: #fbf0f3; --color-navy-100: #f5dce4; --color-navy-200: #eab6c6; --color-navy-300: #d9849f;
+  --color-navy-400: #c25476; --color-navy-500: #a8355a; --color-navy-600: #8e2648; --color-navy-700: #761e3c;
+  --color-navy-800: #5f1831; --color-navy-900: #4a1327; --color-navy-950: #2e0b18;
+  --color-rail-50: #fdf6e3; --color-rail-100: #f9e7b8; --color-rail-500: #c98a10; --color-rail-600: #a86f0a;
+  --color-rail-700: #8a5a08; --color-rail-800: #6b4606;
+  --color-slate-50: #faf6ef;
+  --radius-md: 0.25rem; --radius-lg: 0.25rem; --radius-xl: 0.375rem; --radius-2xl: 0.5rem;
+}
+[data-theme='heritage'] :is(h1, h2, h3) {
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: 0;
+}
+
+/* 3 · Modern Indigo — like the SCoRWWO reference site: indigo, emerald, soft large radius */
+[data-theme='indigo'] {
+  --color-navy-50: #eef2ff; --color-navy-100: #e0e7ff; --color-navy-200: #c7d2fe; --color-navy-300: #a5b4fc;
+  --color-navy-400: #818cf8; --color-navy-500: #6366f1; --color-navy-600: #4f46e5; --color-navy-700: #4338ca;
+  --color-navy-800: #312e81; --color-navy-900: #1e1b4b; --color-navy-950: #13112f;
+  --color-rail-50: #ecfdf5; --color-rail-100: #d1fae5; --color-rail-500: #10b981; --color-rail-600: #059669;
+  --color-rail-700: #047857; --color-rail-800: #065f46;
+  --color-slate-50: #f8fafc;
+  --radius-md: 0.625rem; --radius-lg: 0.875rem; --radius-xl: 1.125rem; --radius-2xl: 1.5rem;
+  --shadow-md: 0 4px 20px -2px rgb(15 23 42 / 0.08), 0 4px 12px -2px rgb(15 23 42 / 0.03);
+  --shadow-lg: 0 20px 25px -5px rgb(15 23 42 / 0.10), 0 10px 10px -5px rgb(15 23 42 / 0.04);
+}
+
+/* 4 · Coastal Teal — sea teal & sunset orange, flat cards with outlines */
+[data-theme='coastal'] {
+  --color-navy-50: #ecf8f8; --color-navy-100: #cfeeee; --color-navy-200: #9fdcdc; --color-navy-300: #67c1c3;
+  --color-navy-400: #36a0a5; --color-navy-500: #1f8189; --color-navy-600: #176870; --color-navy-700: #14545c;
+  --color-navy-800: #12444b; --color-navy-900: #0f363d; --color-navy-950: #081f24;
+  --color-rail-50: #fff4ec; --color-rail-100: #ffe1cc; --color-rail-500: #f26b1d; --color-rail-600: #d9560b;
+  --color-rail-700: #b44509; --color-rail-800: #8c360a;
+  --color-slate-50: #f4f8f8;
+  --radius-xl: 0.75rem; --radius-2xl: 1rem;
+  --shadow-sm: 0 0 0 1px rgb(15 54 61 / 0.08);
+  --shadow-md: 0 0 0 1px rgb(15 54 61 / 0.10), 0 2px 4px rgb(15 54 61 / 0.04);
+  --shadow-lg: 0 0 0 1px rgb(15 54 61 / 0.12), 0 8px 16px rgb(15 54 61 / 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

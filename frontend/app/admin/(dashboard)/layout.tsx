@@ -1,0 +1,13 @@
+import type { Metadata } from 'next';
+import { AdminSessionProvider } from '@/hooks/useAdminSession';
+import { AdminShell } from '@/components/admin/AdminShell';
+
+export const metadata: Metadata = { title: 'Admin', robots: { index: false } };
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminSessionProvider>
+      <AdminShell>{children}</AdminShell>
+    </AdminSessionProvider>
+  );
+}

@@ -1,0 +1,172 @@
+# API Reference
+
+All browser traffic goes to the **Next.js origin** (`http://localhost:3000`), which proxies `/api/*` to the Express gateway (`http://127.0.0.1:4000`). The Python search service is internal only.
+
+Errors always look like:
+
+```json
+{ "error": "Human readable message", "details": [{ "field": "mobileNumber", "message": "..." }] }
+```
+
+| Status | Meaning |
+|---|---|
+| 400 | Validation failed / invalid input |
+| 401 | Not signed in, session expired, or tracking not verified |
+| 403 | Signed in but role not allowed, or missing CSRF token |
+| 404 | Not found |
+| 409 | Duplicate landline number / record in use |
+| 423 | Admin account temporarily locked (5 failed logins → 15 min) |
+| 429 | Rate limit / OTP attempt limit reached |
+| 502/503 | Search service or SMS gateway unavailable |
+
+---
+
+## Public endpoints (no authentication)
+
+### `GET /api/search?q=&page=&pageSize=`
+Landline search (proxied to the Python service). `q` accepts digits, spaces, dashes, brackets, `+`; minimum 3 digits. `pageSize` ≤ 50.
+
+```json
+{
+  "query": "0442536", "normalizedQuery": "0442536", "exactMatch": false,
+  "total": 3, "page": 1, "pageSize": 10, "totalPages": 1, "tookMs": 1.4,
+  "results": [{
+    "landlineNumber": "04425361234", "department": "Signal & Telecom",
+    "officeName": "Divisional Office", "railwayDivision": "Chennai",
+    "location": "Park Town, Chennai", "section": "Block B, Room 12",
+    "operationalStatus": "ACTIVE", "matchType": "prefix"
+  }]
+}
+```
+`matchType` is `exact`, `prefix` or `partial`. Only records with `isPublic = true` are returned.
+
+### `GET /api/search/suggest?q=`
+Type-ahead (≥ 2 digits). Returns `{ query, suggestions: [{ landlineNumber, officeName, railwayDivision }] }` (max 8). Invalid input returns an empty list.
+
+### `GET /api/complaints/meta`
+Complaint categories and attachment settings.
+
+### `POST /api/complaints`
+`application/json` or `multipart/form-data` (when attaching a file).
+
+| Field | Rules |
+|---|---|
+| `landlineNumber` | 6–15 digits after removing separators; must exist in the directory |
+| `mobileNumber` | Indian mobile, 10 digits (`+91` / `0` prefix accepted) |
+| `complaintCategory` | `LANDLINE_NOT_WORKING` · `INCOMING_NOT_WORKING` · `OUTGOING_NOT_WORKING` · `VOICE_QUALITY` · `FREQUENT_DISCONNECTION` · `OTHER` |
+| `description` | 10–2000 characters |
+| `attachment` | optional; JPG/PNG/PDF; ≤ `MAX_UPLOAD_MB`; content is magic-byte checked |
+
+`201` → `{ "message": "...", "complaint": { "complaintNumber": "RLY-CMP-2026-0001", "status": "SUBMITTED", "createdAt": "...", "landlineNumber": "..." } }`
+
+Rate limit: 10 / hour / IP.
+
+### `POST /api/track/request-otp`
+`{ "complaintNumber": "RLY-CMP-2026-0001", "mobileNumber": "9876543210" }`
+
+Always returns the same `200` message whether or not the pair matches (prevents complaint enumeration). An OTP is sent only when it matches. Limits: 5 requests / 15 min / IP, and 3 OTPs / 15 min / complaint.
+
+### `POST /api/track/verify`
+`{ complaintNumber, mobileNumber, otp }` → `200 { complaint }` and sets an HTTP-only `rly_track` cookie (15 min, path `/api/track`).
+OTPs are 6 digits, expire after `OTP_TTL_SECONDS`, are single-use, and are invalidated after `OTP_MAX_ATTEMPTS` wrong tries.
+
+Citizen view (no internal remarks, no admin names, mobile masked):
+```json
+{
+  "complaintNumber": "RLY-CMP-2026-0001", "landlineNumber": "04425361234",
+  "officeName": "...", "railwayDivision": "...",
+  "complaintCategory": "LANDLINE_NOT_WORKING", "complaintCategoryLabel": "Landline not working",
+  "description": "...", "status": "RESOLVED", "rejectionReason": null,
+  "latestRemarks": "Cable replaced.", "mobileMasked": "******3210",
+  "submittedAt": "...", "updatedAt": "...",
+  "timeline": [{ "status": "SUBMITTED", "remarks": "Complaint registered.", "at": "..." }]
+}
+```
+
+### `GET /api/track/complaint`
+Returns the verified complaint again while the `rly_track` cookie is valid (`401` otherwise).
+
+### `POST /api/track/end`
+Clears the tracking cookie.
+
+### `GET /api/health`
+`{ "status": "ok", "checks": { "api": "ok", "database": "ok", "search": "ok" } }` (503 when degraded).
+
+---
+
+## Authentication
+
+There is **no sign-up endpoint**. Admins are created with `npm run seed` or `npm run create-admin`.
+
+### `POST /api/auth/login`
+`{ "identifier": "username or email", "password": "..." }` → `{ admin, expiresInMinutes }`.
+Sets `rly_admin` (JWT, HTTP-only, SameSite=Strict, Secure in production) and `rly_csrf` (readable). Rate limit 10 / 15 min / IP.
+
+### `GET /api/auth/me` → `{ admin }`
+### `POST /api/auth/logout` — invalidates **all** sessions of that admin (token version bump).
+### `POST /api/auth/change-password` — `{ currentPassword, newPassword }` (≥ 10 chars, upper/lower/digit).
+
+**CSRF:** every non-GET request to `/api/auth/*` (except login) and `/api/admin/*` must send header `X-CSRF-Token` equal to the `rly_csrf` cookie.
+
+---
+
+## Admin endpoints (`/api/admin`, authenticated)
+
+Roles: `SUPER_ADMIN` (everything), `ADMIN` (manage landlines + complaints), `VIEWER` (read-only; mobile numbers masked).
+
+| Method & path | Roles | Description |
+|---|---|---|
+| `GET /dashboard` | all | Counts: landlines total/active/inactive; complaints total/pending/resolved, by status & category; 6 recent |
+| `GET /notifications` | all | Latest 20 in-app notifications + `unreadCount` |
+| `POST /notifications/read-all` | all | Mark all read |
+| `GET /landlines?page&pageSize&q&status&division&department&sortBy&sortDir` | all | Paginated list (`q` matches number, office, department, division, location) |
+| `GET /landlines/filters` | all | Distinct divisions & departments |
+| `GET /landlines/check-duplicate?number=&excludeId=` | all | `{ duplicate: boolean }` |
+| `GET /landlines/:id` | all | One record with complaint count |
+| `POST /landlines` | SUPER_ADMIN, ADMIN | Create (409 on duplicate) |
+| `PUT /landlines/:id` | SUPER_ADMIN, ADMIN | Partial update |
+| `PATCH /landlines/:id/status` | SUPER_ADMIN, ADMIN | `{ operationalStatus: "ACTIVE" \| "INACTIVE" }` |
+| `DELETE /landlines/:id` | SUPER_ADMIN, ADMIN | Delete (409 if complaints reference it — deactivate instead) |
+| `POST /landlines/import?mode=skip\|upsert` | SUPER_ADMIN, ADMIN | multipart `file` (.csv/.xlsx ≤ 5 MB, ≤ 5000 rows) → `{ totalRows, created, updated, skipped, failed, errors[] }` |
+| `GET /landlines/import/template` | SUPER_ADMIN, ADMIN | CSV template |
+| `GET /complaints?page&pageSize&q&status&category&sortDir` | all | `q` = complaint ID or landline number |
+| `GET /complaints/:id` | all | Full detail incl. history with responsible admin |
+| `PATCH /complaints/:id` | SUPER_ADMIN, ADMIN | `{ status?, internalRemarks?, resolutionRemarks?, rejectionReason? }` |
+| `GET /complaints/:id/attachment` | SUPER_ADMIN, ADMIN | Download attachment |
+| `GET /audit-logs?page&pageSize&action&entityType&adminId` | SUPER_ADMIN | Audit trail |
+
+Landline body:
+```json
+{
+  "landlineNumber": "044-2536 1234", "department": "Signal & Telecom",
+  "officeName": "Divisional Office", "railwayDivision": "Chennai",
+  "location": "Park Town", "section": "Block B", "operationalStatus": "ACTIVE", "isPublic": true
+}
+```
+
+Complaint status transitions (enforced server-side, row-locked):
+
+```
+SUBMITTED    → UNDER_REVIEW | IN_PROGRESS | RESOLVED | REJECTED
+UNDER_REVIEW → IN_PROGRESS | RESOLVED | REJECTED
+IN_PROGRESS  → UNDER_REVIEW | RESOLVED | REJECTED
+RESOLVED     → IN_PROGRESS | CLOSED
+REJECTED     → UNDER_REVIEW | CLOSED       (REJECTED requires rejectionReason)
+CLOSED       → (terminal; internal remarks only)
+```
+
+Every update writes a `complaint_history` row (previous/new status, internal remarks, public remarks, admin, timestamp) and an audit log entry.
+
+---
+
+## Internal search service (Python, not public)
+
+Requires header `X-Internal-Api-Key: <SEARCH_SERVICE_API_KEY>`. Bind to `127.0.0.1` or a private network.
+
+| Endpoint | Params |
+|---|---|
+| `GET /internal/search` | `q` (1–30 chars), `page` (≥1), `page_size` (1–50) |
+| `GET /internal/suggest` | `q`, `limit` (1–20) |
+| `GET /internal/health` | — |
+
+Interactive docs at `http://127.0.0.1:8000/docs` when `ENVIRONMENT` is not `production`.

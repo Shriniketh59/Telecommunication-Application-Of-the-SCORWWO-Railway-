@@ -1,0 +1,158 @@
+const jwt = require('jsonwebtoken');
+const prisma = require('../config/prisma');
+const env = require('../config/env');
+const HttpError = require('../utils/httpError');
+const { hmac, safeEqual, generateOtp } = require('../utils/crypto');
+const { sendOtp } = require('./smsService');
+const { JWT, COMPLAINT_CATEGORIES } = require('../config/constants');
+
+// Same answer whether or not the complaint/mobile pair exists (anti-enumeration).
+const GENERIC_OTP_MESSAGE =
+  'If the complaint ID and mobile number match our records, an OTP has been sent to the registered mobile number.';
+const INVALID_OTP = 'Invalid or expired OTP. Please check the code or request a new one.';
+
+const mobileHash = (mobile) => hmac(`mobile:${mobile}`);
+const otpHash = (complaintId, otp) => hmac(`otp:${complaintId}:${otp}`);
+
+async function findMatchingComplaint(complaintNumber, mobile) {
+  const complaint = await prisma.complaint.findUnique({
+    where: { complaintNumber },
+    select: { id: true, complaintNumber: true, mobileNumberHash: true },
+  });
+  const hash = mobileHash(mobile);
+  // Compare even when the complaint does not exist so timing does not leak existence.
+  const matches = safeEqual(complaint?.mobileNumberHash ?? '0'.repeat(64), hash) && Boolean(complaint);
+  return matches ? { complaint, hash } : null;
+}
+
+async function requestOtp({ complaintNumber, mobileNumber }) {
+  const match = await findMatchingComplaint(complaintNumber, mobileNumber);
+  if (!match) return { message: GENERIC_OTP_MESSAGE };
+
+  const windowStart = new Date(Date.now() - env.OTP_WINDOW_MINUTES * 60 * 1000);
+  const recent = await prisma.otpVerification.count({
+    where: { complaintId: match.complaint.id, createdAt: { gte: windowStart } },
+  });
+  if (recent >= env.OTP_MAX_PER_WINDOW) {
+    // Only reachable with the correct ID + mobile pair, so this reveals nothing new.
+    throw new HttpError(429, `Too many OTP requests for this complaint. Try again in ${env.OTP_WINDOW_MINUTES} minutes.`);
+  }
+
+  const otp = generateOtp();
+  // A new OTP supersedes any older unused ones.
+  await prisma.$transaction([
+    prisma.otpVerification.updateMany({
+      where: { complaintId: match.complaint.id, verifiedAt: null, expiresAt: { gt: new Date() } },
+      data: { expiresAt: new Date() },
+    }),
+    prisma.otpVerification.create({
+      data: {
+        complaintId: match.complaint.id,
+        mobileNumberHash: match.hash,
+        otpHash: otpHash(match.complaint.id, otp),
+        expiresAt: new Date(Date.now() + env.OTP_TTL_SECONDS * 1000),
+      },
+    }),
+  ]);
+
+  try {
+    await sendOtp(mobileNumber, otp, complaintNumber);
+  } catch (err) {
+    console.error('[otp] delivery failed:', err.message);
+    throw new HttpError(502, 'Could not send the OTP right now. Please try again later.');
+  }
+  return { message: GENERIC_OTP_MESSAGE };
+}
+
+async function verifyOtp({ complaintNumber, mobileNumber, otp }) {
+  const match = await findMatchingComplaint(complaintNumber, mobileNumber);
+  if (!match) throw new HttpError(400, INVALID_OTP);
+
+  const record = await prisma.otpVerification.findFirst({
+    where: {
+      complaintId: match.complaint.id,
+      mobileNumberHash: match.hash,
+      verifiedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (!record) throw new HttpError(400, INVALID_OTP);
+
+  if (record.attempts >= env.OTP_MAX_ATTEMPTS) {
+    throw new HttpError(429, 'Too many incorrect attempts. Please request a new OTP.');
+  }
+
+  if (!safeEqual(record.otpHash, otpHash(match.complaint.id, otp))) {
+    const { attempts } = await prisma.otpVerification.update({
+      where: { id: record.id },
+      data: { attempts: { increment: 1 } },
+      select: { attempts: true },
+    });
+    if (attempts >= env.OTP_MAX_ATTEMPTS) {
+      await prisma.otpVerification.update({ where: { id: record.id }, data: { expiresAt: new Date() } });
+      throw new HttpError(429, 'Too many incorrect attempts. Please request a new OTP.');
+    }
+    throw new HttpError(400, `${INVALID_OTP} ${env.OTP_MAX_ATTEMPTS - attempts} attempt(s) left.`);
+  }
+
+  // Single use.
+  const consumed = await prisma.otpVerification.updateMany({
+    where: { id: record.id, verifiedAt: null },
+    data: { verifiedAt: new Date() },
+  });
+  if (consumed.count !== 1) throw new HttpError(400, INVALID_OTP);
+
+  const token = jwt.sign({ sub: match.complaint.id }, env.JWT_SECRET, {
+    algorithm: 'HS256',
+    expiresIn: env.TRACKING_SESSION_MINUTES * 60,
+    issuer: JWT.ISSUER,
+    audience: JWT.TRACK_AUDIENCE,
+  });
+  return { token, complaint: await getPublicComplaint(match.complaint.id) };
+}
+
+function verifyTrackingToken(token) {
+  if (!token) throw new HttpError(401, 'Verification required');
+  try {
+    return jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ['HS256'],
+      issuer: JWT.ISSUER,
+      audience: JWT.TRACK_AUDIENCE,
+    }).sub;
+  } catch {
+    throw new HttpError(401, 'Your verification has expired. Please verify again.');
+  }
+}
+
+/** Citizen-facing view. No internal remarks, no admin identities, no mobile number. */
+async function getPublicComplaint(complaintId) {
+  const c = await prisma.complaint.findUnique({
+    where: { id: complaintId },
+    include: {
+      landline: { select: { landlineNumber: true, officeName: true, railwayDivision: true } },
+      history: { orderBy: { createdAt: 'asc' }, select: { newStatus: true, publicRemarks: true, createdAt: true } },
+    },
+  });
+  if (!c) throw new HttpError(404, 'Complaint not found');
+
+  const latestRemark = [...c.history].reverse().find((h) => h.publicRemarks)?.publicRemarks ?? null;
+  return {
+    complaintNumber: c.complaintNumber,
+    landlineNumber: c.landline.landlineNumber,
+    officeName: c.landline.officeName,
+    railwayDivision: c.landline.railwayDivision,
+    complaintCategory: c.complaintCategory,
+    complaintCategoryLabel: COMPLAINT_CATEGORIES[c.complaintCategory],
+    description: c.description,
+    status: c.status,
+    rejectionReason: c.status === 'REJECTED' ? c.rejectionReason : null,
+    latestRemarks: c.resolutionRemarks ?? latestRemark,
+    mobileMasked: `******${c.mobileLast4}`,
+    submittedAt: c.createdAt,
+    updatedAt: c.updatedAt,
+    timeline: c.history.map((h) => ({ status: h.newStatus, remarks: h.publicRemarks, at: h.createdAt })),
+  };
+}
+
+module.exports = { requestOtp, verifyOtp, verifyTrackingToken, getPublicComplaint, GENERIC_OTP_MESSAGE };
