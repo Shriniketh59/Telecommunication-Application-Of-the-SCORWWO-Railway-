@@ -198,8 +198,12 @@ test('public search finds the landline (exact + partial) through the Python serv
   const suggest = await pub.req('GET', `/api/search/suggest?q=${LANDLINE.slice(0, 6)}`);
   assert.ok(suggest.data.suggestions.some((x) => x.landlineNumber === LANDLINE));
 
-  const invalid = await pub.req('GET', '/api/search?q=hello');
+  const invalid = await pub.req('GET', '/api/search?q=%3Cscript%3E');
   assert.equal(invalid.status, 400);
+
+  const byName = await pub.req('GET', '/api/search?q=E2E%20Test%20Office');
+  assert.equal(byName.status, 200);
+  assert.ok(byName.data.results.some((x) => x.landlineNumber === LANDLINE && x.matchType === 'name'));
 });
 
 test('hidden (non-public) landlines are not returned by public search', async () => {
@@ -368,6 +372,39 @@ test('bulk CSV import validates rows, skips duplicates, reports errors', async (
   assert.equal(r.data.created, 2);
   assert.equal(r.data.skipped, 1);
   assert.equal(r.data.failed, 2);
+});
+
+test('public stats expose aggregate numbers only', async () => {
+  const pub = client();
+  const r = await pub.req('GET', '/api/stats');
+  assert.equal(r.status, 200);
+  for (const k of ['landlines', 'activeLandlines', 'divisions', 'departments', 'complaintsRegistered', 'complaintsResolved']) {
+    assert.equal(typeof r.data[k], 'number', k);
+  }
+  assert.ok(r.data.complaintsRegistered >= 1);
+  assert.ok(!JSON.stringify(r.data).includes(MOBILE));
+});
+
+test('CSV exports: admin-only, filtered, mobile masked for viewer, formula-safe', async () => {
+  const pub = client();
+  assert.equal((await pub.req('GET', '/api/admin/landlines/export')).status, 401);
+
+  const lines = await admin.req('GET', `/api/admin/landlines/export?q=${LANDLINE}`);
+  assert.equal(lines.status, 200);
+  assert.match(lines.headers.get('content-type'), /text\/csv/);
+  assert.ok(lines.data.includes('landline_number,department'));
+  assert.ok(lines.data.includes(LANDLINE));
+
+  const adminCsv = await admin.req('GET', `/api/admin/complaints/export?q=${complaintNumber}`);
+  assert.ok(adminCsv.data.includes(complaintNumber));
+  assert.ok(adminCsv.data.includes(MOBILE), 'admin export has full mobile');
+
+  const viewerCsv = await viewer.req('GET', `/api/admin/complaints/export?q=${complaintNumber}`);
+  assert.equal(viewerCsv.status, 200);
+  assert.ok(!viewerCsv.data.includes(MOBILE), 'viewer export masks mobile');
+
+  const { toCsv } = require('../../src/services/exportService');
+  assert.ok(toCsv([{ v: '=HYPERLINK("x")' }], [{ header: 'v', get: (r) => r.v }]).includes(`"'=HYPERLINK(""x"")"`));
 });
 
 test('audit logs are restricted to SUPER_ADMIN', async () => {

@@ -1,5 +1,5 @@
 import { apiFetch } from './api';
-import type { ComplaintCreated, ComplaintMeta, SearchResponse, Suggestion, TrackedComplaint } from '@/types';
+import type { ComplaintCreated, ComplaintMeta, PublicStats, SearchResponse, Suggestion, TrackedComplaint } from '@/types';
 
 export const publicApi = {
   search: (q: string, page = 1, pageSize = 10, signal?: AbortSignal) =>
@@ -7,6 +7,8 @@ export const publicApi = {
 
   suggest: (q: string, signal?: AbortSignal) =>
     apiFetch<{ suggestions: Suggestion[] }>(`/search/suggest?${new URLSearchParams({ q })}`, { signal }),
+
+  stats: () => apiFetch<PublicStats>('/stats'),
 
   complaintMeta: () => apiFetch<ComplaintMeta>('/complaints/meta'),
 

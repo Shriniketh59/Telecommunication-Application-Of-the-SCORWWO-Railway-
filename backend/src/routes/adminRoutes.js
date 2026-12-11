@@ -26,6 +26,7 @@ router.post('/notifications/read-all', authorize(...ALL), dashboard.markNotifica
 // Landlines
 router.get('/landlines', authorize(...ALL), validate({ query: lv.listLandlinesQuery }), landline.list);
 router.get('/landlines/filters', authorize(...ALL), landline.filters);
+router.get('/landlines/export', authorize(...ALL), validate({ query: lv.listLandlinesQuery }), landline.exportCsv);
 router.get('/landlines/check-duplicate', authorize(...ALL), validate({ query: lv.duplicateQuery }), landline.checkDuplicate);
 router.get('/landlines/import/template', authorize(...WRITE_ROLES), landline.template);
 router.post(
@@ -53,6 +54,7 @@ router.delete('/landlines/:id', authorize(...WRITE_ROLES), validate({ params: uu
 
 // Complaints
 router.get('/complaints', authorize(...ALL), validate({ query: cv.listComplaintsQuery }), complaint.list);
+router.get('/complaints/export', authorize(...ALL), validate({ query: cv.listComplaintsQuery }), complaint.exportCsv);
 router.get('/complaints/:id', authorize(...ALL), validate({ params: uuidParam }), complaint.get);
 router.patch(
   '/complaints/:id',

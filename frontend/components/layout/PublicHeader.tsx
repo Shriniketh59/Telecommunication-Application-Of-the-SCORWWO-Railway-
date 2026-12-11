@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { Building2, Clock, Mail, MapPin, MessageSquareWarning, Phone, ShieldCheck } from 'lucide-react';
 import { Brand, BrandLogos } from './Brand';
 import { CONTACT } from './contactInfo';
-import { AccessibilityBar } from './AccessibilityBar';
 
 export function PublicHeader() {
   return (
-    <header className="bg-white">
-      <AccessibilityBar />
+    <header className="bg-white print:hidden">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow">
+        Skip to main content
+      </a>
       <div className="mx-auto flex min-h-24 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Brand />
         {/* Outlined pill buttons, in the style of india.gov.in / Ministry of Railways */}
@@ -33,7 +34,7 @@ export function PublicHeader() {
 
 export function PublicFooter() {
   return (
-    <footer className="mt-auto bg-navy-950 text-navy-200">
+    <footer className="mt-auto bg-navy-950 text-navy-200 print:hidden">
       <div className="rail-band" aria-hidden />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">

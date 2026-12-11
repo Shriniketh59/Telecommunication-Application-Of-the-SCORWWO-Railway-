@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { EyeOff, FileUp, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { Download, EyeOff, FileUp, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { LandlineFormModal } from '@/components/admin/LandlineFormModal';
 import { ImportModal } from '@/components/admin/ImportModal';
@@ -99,7 +99,15 @@ export function LandlineManager({ initialStatus }: { initialStatus: string }) {
         title="Landline management"
         description="Add, edit, activate or remove directory records."
         actions={
-          canWrite && (
+          <>
+            <a
+              href={adminApi.landlinesExportUrl({ q: debouncedQ.trim() || undefined, status: status || undefined, division: division || undefined })}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-navy-800 hover:bg-slate-50"
+              download
+            >
+              <Download className="h-4 w-4" aria-hidden /> Export CSV
+            </a>
+            {canWrite && (
             <>
               <Button variant="secondary" onClick={() => setImportOpen(true)}>
                 <FileUp className="h-4 w-4" aria-hidden /> Import Excel/CSV
@@ -113,7 +121,8 @@ export function LandlineManager({ initialStatus }: { initialStatus: string }) {
                 <Plus className="h-4 w-4" aria-hidden /> Add landline
               </Button>
             </>
-          )
+            )}
+          </>
         }
       />
 

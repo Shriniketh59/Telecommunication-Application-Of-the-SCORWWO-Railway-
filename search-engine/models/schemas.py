@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-MatchType = Literal["exact", "prefix", "partial"]
+MatchType = Literal["exact", "prefix", "partial", "name"]
 
 
 class LandlineResult(BaseModel):

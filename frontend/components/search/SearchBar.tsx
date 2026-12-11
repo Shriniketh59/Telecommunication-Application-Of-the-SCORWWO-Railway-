@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Phone, Search } from 'lucide-react';
 import { publicApi } from '@/services/publicApi';
 import { useDebounce } from '@/hooks/useDebounce';
-import { LANDLINE_INPUT_PATTERN, normalizeDigits } from '@/services/constants';
+import { normalizeDigits } from '@/services/constants';
+
+const HAS_LETTER = /[A-Za-z]/;
+const SEARCH_INPUT_PATTERN = /^[A-Za-z0-9 &.,'()/+\-]*$/;
 import type { Suggestion } from '@/types';
 
 interface Props {
@@ -30,15 +33,18 @@ export function SearchBar({ initialQuery = '', size = 'lg', autoFocus }: Props) 
   useEffect(() => setValue(initialQuery), [initialQuery]);
 
   useEffect(() => {
-    const digits = normalizeDigits(debounced);
-    if (digits.length < 2 || !/^\d+$/.test(digits) || digits.length > 15) {
+    const text = debounced.trim().replace(/\s+/g, ' ');
+    const isText = HAS_LETTER.test(text);
+    const q = isText ? text : normalizeDigits(text);
+    const ok = isText ? q.length >= 2 && q.length <= 60 : /^\d{2,15}$/.test(q);
+    if (!ok) {
       setSuggestions([]);
       return;
     }
     const ctrl = new AbortController();
     setLoading(true);
     publicApi
-      .suggest(digits, ctrl.signal)
+      .suggest(q, ctrl.signal)
       .then((r) => {
         setSuggestions(r.suggestions);
         setActive(-1);
@@ -57,8 +63,17 @@ export function SearchBar({ initialQuery = '', size = 'lg', autoFocus }: Props) 
   }, []);
 
   const go = (q: string) => {
+    const text = q.trim().replace(/\s+/g, ' ');
+    if (HAS_LETTER.test(text)) {
+      // Name search: office, department, location or division
+      if (text.length < 3) return setError('Enter at least 3 characters to search by name.');
+      if (text.length > 60) return setError('Search text can be at most 60 characters.');
+      setError('');
+      setOpen(false);
+      return router.push(`/search?q=${encodeURIComponent(text)}`);
+    }
     const digits = normalizeDigits(q);
-    if (!digits) return setError('Enter a landline number to search.');
+    if (!digits) return setError('Enter a landline number or office name to search.');
     if (!/^\d+$/.test(digits)) return setError('Landline numbers can only contain digits, spaces, dashes and brackets.');
     if (digits.length < 3) return setError('Enter at least 3 digits.');
     if (digits.length > 15) return setError('Landline numbers have at most 15 digits.');
@@ -93,22 +108,21 @@ export function SearchBar({ initialQuery = '', size = 'lg', autoFocus }: Props) 
     <div ref={wrapRef} className="relative w-full">
       <form onSubmit={onSubmit} role="search" className="relative">
         <label htmlFor="landline-search" className="sr-only">
-          Landline number
+          Landline number or office name
         </label>
         <Search className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-400 ${big ? 'left-5 h-5 w-5' : 'left-4 h-4 w-4'}`} aria-hidden />
         <input
           id="landline-search"
           type="text"
-          inputMode="tel"
           autoComplete="off"
           autoFocus={autoFocus}
-          placeholder="Enter landline number, e.g. 044-2536 1234"
+          placeholder="Landline number or office name, e.g. 044-2536 1234"
           value={value}
-          maxLength={30}
+          maxLength={60}
           onChange={(e) => {
             const v = e.target.value;
-            if (!LANDLINE_INPUT_PATTERN.test(v)) {
-              setError('Only digits, spaces, dashes and brackets are allowed.');
+            if (!SEARCH_INPUT_PATTERN.test(v)) {
+              setError('Use letters, digits, spaces and basic punctuation only.');
               return;
             }
             setError('');

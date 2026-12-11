@@ -6,6 +6,8 @@ containing it. Index usage:
   - exact:    UNIQUE btree on landline_number
   - prefix:   btree (landline_number text_pattern_ops) WHERE is_public
   - contains: GIN (landline_number gin_trgm_ops)
+Queries containing letters search office name, department, location and division
+instead (ILIKE, backed by GIN trigram indexes on those columns).
 Only rows with is_public = TRUE are ever returned.
 """
 
@@ -14,7 +16,13 @@ import time
 
 from database.connection import get_connection
 from models.schemas import LandlineResult, SearchResponse, Suggestion, SuggestResponse
-from services.normalizer import MIN_SUGGEST_DIGITS, normalize_landline
+from services.normalizer import (
+    MIN_SUGGEST_DIGITS,
+    is_text_query,
+    like_escape,
+    normalize_landline,
+    normalize_text,
+)
 
 PUBLIC_COLUMNS = """
     landline_number, department, office_name, railway_division,
@@ -67,36 +75,83 @@ _SUGGEST_SQL = """
     LIMIT %(limit)s
 """
 
+_TEXT_WHERE = """
+     WHERE is_public = TRUE
+       AND (office_name ILIKE %(contains)s ESCAPE '\'
+            OR department ILIKE %(contains)s ESCAPE '\'
+            OR location ILIKE %(contains)s ESCAPE '\'
+            OR railway_division ILIKE %(contains)s ESCAPE '\'
+            OR section ILIKE %(contains)s ESCAPE '\')
+"""
 
-def search_landlines(raw_query: str, page: int = 1, page_size: int = 10) -> SearchResponse:
-    started = time.perf_counter()
-    query = normalize_landline(raw_query)
-    digits = query.digits
+_TEXT_SEARCH_SQL = f"""
+    SELECT {PUBLIC_COLUMNS},
+           'name' AS match_type,
+           COUNT(*) OVER () AS total_count
+      FROM landlines
+      {_TEXT_WHERE}
+     ORDER BY CASE
+                WHEN office_name ILIKE %(prefix)s ESCAPE '\' THEN 0
+                WHEN office_name ILIKE %(contains)s ESCAPE '\' THEN 1
+                WHEN department ILIKE %(contains)s ESCAPE '\' THEN 2
+                ELSE 3
+              END,
+              office_name,
+              landline_number
+     LIMIT %(limit)s OFFSET %(offset)s
+"""
 
-    params = {
-        "digits": digits,
-        "prefix": f"{digits}%",
-        "contains": f"%{digits}%",  # digits only, so no LIKE wildcards to escape
-        "limit": page_size,
-        "offset": (page - 1) * page_size,
-    }
+_TEXT_COUNT_SQL = f"SELECT COUNT(*) AS total_count FROM landlines {_TEXT_WHERE}"
 
+_TEXT_SUGGEST_SQL = f"""
+    SELECT landline_number, office_name, railway_division
+      FROM landlines
+      {_TEXT_WHERE}
+     ORDER BY CASE WHEN office_name ILIKE %(prefix)s ESCAPE '\' THEN 0 ELSE 1 END, office_name
+     LIMIT %(limit)s
+"""
+
+
+def _run_search(sql: str, count_sql: str, params: dict, page: int) -> tuple[list, int]:
     with get_connection() as conn:
-        rows = conn.execute(_SEARCH_SQL, params).fetchall()
+        rows = conn.execute(sql, params).fetchall()
         if rows:
             total = int(rows[0]["total_count"])
         elif page > 1:
             # Past the last page: still report the real total.
-            total = int(conn.execute(_COUNT_SQL, params).fetchone()["total_count"])
+            total = int(conn.execute(count_sql, params).fetchone()["total_count"])
         else:
             total = 0
+    return rows, total
+
+
+def search_landlines(raw_query: str, page: int = 1, page_size: int = 10) -> SearchResponse:
+    started = time.perf_counter()
+    paging = {"limit": page_size, "offset": (page - 1) * page_size}
+
+    if is_text_query(raw_query):
+        text = normalize_text(raw_query)
+        esc = like_escape(text)
+        params = {"prefix": f"{esc}%", "contains": f"%{esc}%", **paging}
+        rows, total = _run_search(_TEXT_SEARCH_SQL, _TEXT_COUNT_SQL, params, page)
+        normalized = text
+    else:
+        digits = normalize_landline(raw_query).digits
+        params = {
+            "digits": digits,
+            "prefix": f"{digits}%",
+            "contains": f"%{digits}%",  # digits only, so no LIKE wildcards to escape
+            **paging,
+        }
+        rows, total = _run_search(_SEARCH_SQL, _COUNT_SQL, params, page)
+        normalized = digits
 
     results = [
         LandlineResult(**{k: v for k, v in row.items() if k != "total_count"}) for row in rows
     ]
     return SearchResponse(
         query=raw_query,
-        normalized_query=digits,
+        normalized_query=normalized,
         exact_match=any(r.match_type == "exact" for r in results),
         total=total,
         page=page,
@@ -108,6 +163,18 @@ def search_landlines(raw_query: str, page: int = 1, page_size: int = 10) -> Sear
 
 
 def suggest_landlines(raw_query: str, limit: int = 8) -> SuggestResponse:
+    if is_text_query(raw_query):
+        esc = like_escape(normalize_text(raw_query, min_chars=2))
+        with get_connection() as conn:
+            rows = conn.execute(_TEXT_SUGGEST_SQL, {"prefix": f"{esc}%", "contains": f"%{esc}%", "limit": limit}).fetchall()
+        return SuggestResponse(
+            query=raw_query,
+            suggestions=[
+                Suggestion(landline_number=r["landline_number"], office_name=r["office_name"], railway_division=r["railway_division"])
+                for r in rows
+            ],
+        )
+
     query = normalize_landline(raw_query, min_digits=MIN_SUGGEST_DIGITS)
     digits = query.digits
     params = {

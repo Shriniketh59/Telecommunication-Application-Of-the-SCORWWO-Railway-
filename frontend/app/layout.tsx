@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Poppins } from 'next/font/google';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ThemePicker } from '@/components/ui/ThemePicker';
-import { a11yInitScript, themeInitScript } from '@/components/layout/initScripts';
+import { themeInitScript } from '@/components/layout/initScripts';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-jakarta', display: 'swap' });
@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${jakarta.variable} ${poppins.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript + a11yInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen">
         <ToastProvider>{children}</ToastProvider>

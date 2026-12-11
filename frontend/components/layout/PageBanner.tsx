@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 /** Title band with the train photograph, used on inner public pages. */
 export function PageBanner({ title, description, crumb }: { title: string; description?: string; crumb: string }) {
   return (
-    <section className="train-bg text-white">
+    <section className="train-bg text-white print:hidden">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-xs text-navy-200">
           <Link href="/" className="hover:text-white">Home</Link>

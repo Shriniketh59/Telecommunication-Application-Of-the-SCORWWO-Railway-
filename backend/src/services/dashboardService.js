@@ -47,4 +47,29 @@ async function getOverview() {
   };
 }
 
-module.exports = { getOverview };
+/**
+ * Public, aggregate-only numbers for the home page. Counts only landlines approved
+ * for public access; no complaint details or personal data are exposed.
+ */
+async function getPublicStats() {
+  const publicOnly = { isPublic: true };
+  const [publicLandlines, activeLandlines, divisions, departments, totalComplaints, resolvedComplaints] = await prisma.$transaction([
+    prisma.landline.count({ where: publicOnly }),
+    prisma.landline.count({ where: { ...publicOnly, operationalStatus: 'ACTIVE' } }),
+    prisma.landline.findMany({ where: publicOnly, distinct: ['railwayDivision'], select: { railwayDivision: true } }),
+    prisma.landline.findMany({ where: publicOnly, distinct: ['department'], select: { department: true } }),
+    prisma.complaint.count(),
+    prisma.complaint.count({ where: { status: { in: ['RESOLVED', 'CLOSED'] } } }),
+  ]);
+  return {
+    landlines: publicLandlines,
+    activeLandlines,
+    divisions: divisions.length,
+    departments: departments.length,
+    complaintsRegistered: totalComplaints,
+    complaintsResolved: resolvedComplaints,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+module.exports = { getOverview, getPublicStats };

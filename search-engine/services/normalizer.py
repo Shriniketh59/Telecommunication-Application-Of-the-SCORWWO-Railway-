@@ -46,3 +46,36 @@ def normalize_landline(raw: str | None, *, min_digits: int = MIN_PARTIAL_DIGITS)
         raise InvalidQueryError(f"Enter at least {min_digits} digits to search.")
 
     return NormalizedQuery(raw=raw, digits=value)
+
+
+# ---------------- Name search (office / department / location / division) ----------------
+
+_HAS_LETTER = re.compile(r"[A-Za-z]")
+# Letters, digits, spaces and the punctuation that appears in office names.
+_TEXT_ALLOWED = re.compile(r"^[A-Za-z0-9 &.,'()/\-]+$")
+MIN_TEXT_CHARS = 3
+MAX_TEXT_CHARS = 60
+
+
+def is_text_query(raw: str | None) -> bool:
+    """A query containing any letter is treated as a name search."""
+    return bool(raw and _HAS_LETTER.search(raw))
+
+
+def normalize_text(raw: str | None, *, min_chars: int = MIN_TEXT_CHARS) -> str:
+    """Collapse whitespace and validate characters for a name search. Raises InvalidQueryError."""
+    value = " ".join((raw or "").split())
+    if not value:
+        raise InvalidQueryError("Enter a landline number or office name to search.")
+    if len(value) > MAX_TEXT_CHARS:
+        raise InvalidQueryError(f"Search text can be at most {MAX_TEXT_CHARS} characters.")
+    if not _TEXT_ALLOWED.match(value):
+        raise InvalidQueryError("Use letters, digits, spaces and basic punctuation only.")
+    if len(value) < min_chars:
+        raise InvalidQueryError(f"Enter at least {min_chars} characters to search by name.")
+    return value
+
+
+def like_escape(value: str) -> str:
+    """Escape LIKE wildcards so user text is matched literally."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

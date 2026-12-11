@@ -14,7 +14,7 @@ export function AnnouncementTicker() {
   const items = [...ANNOUNCEMENTS, ...ANNOUNCEMENTS];
 
   return (
-    <section aria-label="Announcements" className="border-b border-slate-200 bg-white">
+    <section aria-label="Announcements" className="border-b border-slate-200 bg-white print:hidden">
       <div className="mx-auto flex max-w-7xl items-stretch">
         <h2 className="flex shrink-0 items-center gap-2 bg-rail-600 px-4 py-2 text-xs font-bold tracking-wider text-white uppercase sm:px-5 sm:text-sm">
           <Megaphone className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Announcements</span>

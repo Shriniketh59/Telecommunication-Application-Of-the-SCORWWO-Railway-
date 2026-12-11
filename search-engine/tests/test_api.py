@@ -29,9 +29,8 @@ def test_rejects_wrong_api_key(client):
 
 
 def test_invalid_query_returns_400(client):
-    r = client.get("/internal/search", params={"q": "abc"}, headers=KEY)
+    r = client.get("/internal/search", params={"q": "<script>"}, headers=KEY)
     assert r.status_code == 400
-    assert "digits" in r.json()["detail"]
 
 
 def test_too_short_query_returns_400(client):
@@ -62,3 +61,11 @@ def test_suggest_invalid_returns_empty(client):
 @requires_db
 def test_health(client):
     assert client.get("/internal/health", headers=KEY).json()["database"] == "ok"
+
+
+@requires_db
+def test_name_search(client):
+    r = client.get("/internal/search", params={"q": "office"}, headers=KEY)
+    assert r.status_code == 200
+    body = r.json()
+    assert all(x["matchType"] == "name" for x in body["results"])

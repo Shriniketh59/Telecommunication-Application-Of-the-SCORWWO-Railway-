@@ -50,7 +50,7 @@ def create_app() -> FastAPI:
 
     @app.get("/internal/search", response_model=SearchResponse, response_model_by_alias=True, dependencies=protected)
     def search(
-        q: str = Query(..., min_length=1, max_length=30, description="Full or partial landline number"),
+        q: str = Query(..., min_length=1, max_length=60, description="Full or partial landline number"),
         page: int = Query(1, ge=1, le=1000),
         page_size: int = Query(10, ge=1, le=50),
     ):
@@ -58,7 +58,7 @@ def create_app() -> FastAPI:
 
     @app.get("/internal/suggest", response_model=SuggestResponse, response_model_by_alias=True, dependencies=protected)
     def suggest(
-        q: str = Query(..., min_length=1, max_length=30),
+        q: str = Query(..., min_length=1, max_length=60),
         limit: int = Query(8, ge=1, le=20),
     ):
         try:

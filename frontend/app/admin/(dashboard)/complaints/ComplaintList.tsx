@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Paperclip, Search } from 'lucide-react';
+import { Download, Paperclip, Search } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { FilterSelect } from '@/components/ui/Field';
@@ -44,7 +44,19 @@ export function ComplaintList({ initialStatus }: { initialStatus: string }) {
 
   return (
     <>
-      <PageHeader title="Complaint management" description="Review, update and resolve citizen complaints." />
+      <PageHeader
+        title="Complaint management"
+        description="Review, update and resolve citizen complaints."
+        actions={
+          <a
+            href={adminApi.complaintsExportUrl({ q: debouncedQ.trim() || undefined, status: status || undefined, category: category || undefined })}
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-navy-800 hover:bg-slate-50"
+            download
+          >
+            <Download className="h-4 w-4" aria-hidden /> Export CSV
+          </a>
+        }
+      />
 
       <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Filter by status">
         {['', ...STATUS_ORDER].map((s) => (

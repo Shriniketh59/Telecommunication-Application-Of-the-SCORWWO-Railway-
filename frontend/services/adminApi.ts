@@ -56,6 +56,8 @@ export const adminApi = {
     return apiFetch<ImportSummary>(`/admin/landlines/import?mode=${mode}`, { ...opts, method: 'POST', form });
   },
   importTemplateUrl: '/api/admin/landlines/import/template',
+  landlinesExportUrl: (params: { q?: string; status?: string; division?: string }) => `/api/admin/landlines/export?${qs(params)}`,
+  complaintsExportUrl: (params: { q?: string; status?: string; category?: string }) => `/api/admin/complaints/export?${qs(params)}`,
 
   // Complaints
   complaints: (params: { page?: number; pageSize?: number; q?: string; status?: string; category?: string }) =>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, ClipboardList, Compass, HandHeart, Info, Mail, MessageSquareWarning, PhoneCall, Search, ShieldCheck, Users } from 'lucide-react';
 import { SearchBar } from '@/components/search/SearchBar';
 import { BrandLogos } from '@/components/layout/Brand';
+import { StatsStrip } from '@/components/home/StatsStrip';
 
 const PILLARS = [
   {
@@ -44,12 +45,12 @@ export default function HomePage() {
           <p className="mt-5 text-xs font-semibold tracking-[0.2em] text-rail-100 uppercase drop-shadow">South Coast Railway · Vijayawada Division</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight drop-shadow sm:text-5xl">Railway Landline Directory</h1>
           <p className="mt-3 max-w-2xl text-base text-navy-100 drop-shadow sm:text-lg">
-            Search by full or partial number to see the office, department, division and line status.
+            Search by full or partial number, or by office or department name, to see the office, division and line status.
           </p>
           <div className="mt-8 w-full max-w-3xl rounded-2xl bg-white/10 p-2 shadow-2xl ring-1 ring-white/20 backdrop-blur-md sm:p-3">
             <SearchBar autoFocus />
           </div>
-          <p className="mt-4 text-xs text-navy-100">Tip: type part of a number, such as the last 4–6 digits.</p>
+          <p className="mt-4 text-xs text-navy-100">Tip: type part of a number (last 4–6 digits) or an office name, such as “booking office”.</p>
         </div>
       </section>
 
@@ -65,6 +66,8 @@ export default function HomePage() {
           </Link>
         </div>
       </div>
+
+      <StatsStrip />
 
       {/* Message */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">

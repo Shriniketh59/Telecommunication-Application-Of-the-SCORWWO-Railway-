@@ -2,6 +2,8 @@ const fs = require('fs');
 const complaintService = require('../services/complaintService');
 const { logAudit } = require('../services/auditService');
 const HttpError = require('../utils/httpError');
+const { toCsv, sendCsv, stamp } = require('../services/exportService');
+const { COMPLAINT_CATEGORIES, COMPLAINT_STATUSES } = require('../config/constants');
 
 async function list(req, res) {
   res.json(await complaintService.listComplaints(req.validated.query, req.admin.role));
@@ -48,4 +50,31 @@ async function downloadAttachment(req, res) {
   fs.createReadStream(filePath).pipe(res);
 }
 
-module.exports = { list, get, update, downloadAttachment };
+async function exportCsv(req, res) {
+  const query = { ...req.validated.query, page: 1, pageSize: 10000 };
+  const { items, total } = await complaintService.listComplaints(query, req.admin.role);
+  const csv = toCsv(items, [
+    { header: 'complaint_id', get: (c) => c.complaintNumber },
+    { header: 'status', get: (c) => COMPLAINT_STATUSES[c.status] },
+    { header: 'category', get: (c) => COMPLAINT_CATEGORIES[c.complaintCategory] },
+    { header: 'landline_number', get: (c) => c.landline.landlineNumber },
+    { header: 'office_name', get: (c) => c.landline.officeName },
+    { header: 'railway_division', get: (c) => c.landline.railwayDivision },
+    // Decrypted only for ADMIN / SUPER_ADMIN; VIEWER exports get the masked value.
+    { header: 'mobile_number', get: (c) => c.mobileNumber },
+    { header: 'description', get: (c) => c.description },
+    { header: 'resolution_remarks', get: (c) => c.resolutionRemarks },
+    { header: 'internal_remarks', get: (c) => c.adminRemarks },
+    { header: 'rejection_reason', get: (c) => c.rejectionReason },
+    { header: 'submitted_at', get: (c) => c.createdAt },
+    { header: 'updated_at', get: (c) => c.updatedAt },
+  ]);
+  await logAudit(req, {
+    action: 'COMPLAINT_EXPORTED',
+    entityType: 'Complaint',
+    details: { rows: items.length, total, filters: { q: query.q, status: query.status, category: query.category } },
+  });
+  sendCsv(res, `complaints-${stamp()}.csv`, csv);
+}
+
+module.exports = { list, get, update, downloadAttachment, exportCsv };

@@ -6,7 +6,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <div className="flex min-h-screen flex-col">
       <PublicHeader />
-      <div className="sticky top-0 z-30 shadow-md">
+      <div className="sticky top-0 z-30 shadow-md print:hidden">
         <MainNav />
       </div>
       <AnnouncementTicker />

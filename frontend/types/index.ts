@@ -26,7 +26,7 @@ export interface LandlineSearchResult {
   location: string;
   section: string | null;
   operationalStatus: OperationalStatus;
-  matchType: 'exact' | 'prefix' | 'partial';
+  matchType: 'exact' | 'prefix' | 'partial' | 'name';
 }
 
 export interface SearchResponse {
@@ -45,6 +45,16 @@ export interface Suggestion {
   landlineNumber: string;
   officeName: string;
   railwayDivision: string;
+}
+
+export interface PublicStats {
+  landlines: number;
+  activeLandlines: number;
+  divisions: number;
+  departments: number;
+  complaintsRegistered: number;
+  complaintsResolved: number;
+  generatedAt: string;
 }
 
 // ---------- Complaints (public) ----------

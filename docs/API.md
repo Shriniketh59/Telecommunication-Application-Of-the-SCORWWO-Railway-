@@ -24,7 +24,9 @@ Errors always look like:
 ## Public endpoints (no authentication)
 
 ### `GET /api/search?q=&page=&pageSize=`
-Landline search (proxied to the Python service). `q` accepts digits, spaces, dashes, brackets, `+`; minimum 3 digits. `pageSize` ≤ 50.
+Landline search (proxied to the Python service). `pageSize` ≤ 50.
+- **Number search:** `q` with digits, spaces, dashes, brackets, `+`; minimum 3 digits.
+- **Name search:** any `q` containing a letter searches office name, department, location, division and section (3–60 characters; letters, digits, spaces and `& . , ' ( ) / -`). Results have `matchType: "name"`.
 
 ```json
 {
@@ -38,10 +40,14 @@ Landline search (proxied to the Python service). `q` accepts digits, spaces, das
   }]
 }
 ```
-`matchType` is `exact`, `prefix` or `partial`. Only records with `isPublic = true` are returned.
+`matchType` is `exact`, `prefix`, `partial` (number search) or `name` (name search). Only records with `isPublic = true` are returned.
 
 ### `GET /api/search/suggest?q=`
-Type-ahead (≥ 2 digits). Returns `{ query, suggestions: [{ landlineNumber, officeName, railwayDivision }] }` (max 8). Invalid input returns an empty list.
+Type-ahead (≥ 2 digits, or ≥ 2 characters for a name). Returns `{ query, suggestions: [{ landlineNumber, officeName, railwayDivision }] }` (max 8). Invalid input returns an empty list.
+
+### `GET /api/stats`
+Aggregate numbers for the home page (public landlines only, cached 60 s):
+`{ landlines, activeLandlines, divisions, departments, complaintsRegistered, complaintsResolved, generatedAt }`.
 
 ### `GET /api/complaints/meta`
 Complaint categories and attachment settings.
@@ -129,7 +135,9 @@ Roles: `SUPER_ADMIN` (everything), `ADMIN` (manage landlines + complaints), `VIE
 | `DELETE /landlines/:id` | SUPER_ADMIN, ADMIN | Delete (409 if complaints reference it — deactivate instead) |
 | `POST /landlines/import?mode=skip\|upsert` | SUPER_ADMIN, ADMIN | multipart `file` (.csv/.xlsx ≤ 5 MB, ≤ 5000 rows) → `{ totalRows, created, updated, skipped, failed, errors[] }` |
 | `GET /landlines/import/template` | SUPER_ADMIN, ADMIN | CSV template |
+| `GET /landlines/export?q&status&division` | all | CSV download of matching records (≤ 10,000 rows), audited |
 | `GET /complaints?page&pageSize&q&status&category&sortDir` | all | `q` = complaint ID or landline number |
+| `GET /complaints/export?q&status&category` | all | CSV download (mobile masked for VIEWER; cells starting with `= + - @` are neutralised), audited |
 | `GET /complaints/:id` | all | Full detail incl. history with responsible admin |
 | `PATCH /complaints/:id` | SUPER_ADMIN, ADMIN | `{ status?, internalRemarks?, resolutionRemarks?, rejectionReason? }` |
 | `GET /complaints/:id/attachment` | SUPER_ADMIN, ADMIN | Download attachment |

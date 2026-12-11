@@ -3,6 +3,7 @@ const importService = require('../services/importService');
 const { logAudit } = require('../services/auditService');
 const { isXlsx } = require('../middleware/upload');
 const HttpError = require('../utils/httpError');
+const { toCsv, sendCsv, stamp } = require('../services/exportService');
 
 function diff(before, after) {
   const changes = {};
@@ -107,4 +108,30 @@ function template(_req, res) {
   res.send(importService.templateCsv());
 }
 
-module.exports = { list, filters, get, checkDuplicate, create, update, setStatus, remove, importFile, template };
+const EXPORT_LIMIT = 10000;
+
+async function exportCsv(req, res) {
+  const query = { ...req.validated.query, page: 1, pageSize: EXPORT_LIMIT };
+  const { items, total } = await landlineService.listLandlines(query);
+  const csv = toCsv(items, [
+    { header: 'landline_number', get: (l) => l.landlineNumber },
+    { header: 'department', get: (l) => l.department },
+    { header: 'office_name', get: (l) => l.officeName },
+    { header: 'railway_division', get: (l) => l.railwayDivision },
+    { header: 'location', get: (l) => l.location },
+    { header: 'section', get: (l) => l.section },
+    { header: 'operational_status', get: (l) => l.operationalStatus },
+    { header: 'is_public', get: (l) => l.isPublic },
+    { header: 'complaints', get: (l) => l._count?.complaints ?? 0 },
+    { header: 'created_at', get: (l) => l.createdAt },
+    { header: 'updated_at', get: (l) => l.updatedAt },
+  ]);
+  await logAudit(req, {
+    action: 'LANDLINE_EXPORTED',
+    entityType: 'Landline',
+    details: { rows: items.length, total, filters: { q: query.q, status: query.status, division: query.division } },
+  });
+  sendCsv(res, `landlines-${stamp()}.csv`, csv);
+}
+
+module.exports = { list, filters, get, checkDuplicate, create, update, setStatus, remove, importFile, template, exportCsv };

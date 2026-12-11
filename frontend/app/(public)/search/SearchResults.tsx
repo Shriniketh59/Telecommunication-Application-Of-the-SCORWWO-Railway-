@@ -87,7 +87,7 @@ export function SearchResults({ q, page }: { q: string; page: number }) {
                 {data.total} result{data.total === 1 ? '' : 's'} for <span className="font-mono">{data.normalizedQuery}</span>
               </h1>
               <p className="text-xs text-slate-500">
-                {data.exactMatch ? 'Exact match found · ' : 'Partial matches · '}
+                {data.exactMatch ? 'Exact match found · ' : data.results[0]?.matchType === 'name' ? 'Matches by office or department name · ' : 'Partial number matches · '}
                 {data.tookMs} ms
               </p>
             </div>

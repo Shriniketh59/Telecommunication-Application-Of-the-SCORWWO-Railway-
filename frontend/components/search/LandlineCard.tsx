@@ -1,10 +1,19 @@
+'use client';
+
 import Link from 'next/link';
-import { Building2, MapPin, MessageSquareWarning, Network, Phone, Users } from 'lucide-react';
+import { Building2, Copy, MapPin, MessageSquareWarning, Network, Phone, PhoneCall, Users } from 'lucide-react';
 import { LineStatusBadge } from '@/components/ui/Badges';
+import { useToast } from '@/components/ui/Toast';
 import type { LandlineSearchResult } from '@/types';
 
 export function LandlineCard({ item }: { item: LandlineSearchResult }) {
   const exact = item.matchType === 'exact';
+  const toast = useToast();
+  const copy = () =>
+    navigator.clipboard
+      ?.writeText(item.landlineNumber)
+      .then(() => toast.success(`Copied ${item.landlineNumber}`))
+      .catch(() => toast.error('Could not copy — please copy the number manually.'));
   return (
     <article
       className={`flex flex-col rounded-xl border bg-white p-5 shadow-sm ${exact ? 'border-navy-400 ring-1 ring-navy-200' : 'border-slate-200'}`}
@@ -31,12 +40,27 @@ export function LandlineCard({ item }: { item: LandlineSearchResult }) {
         {item.section && <Detail icon={<Building2 className="h-4 w-4" />} label="Section / building" value={item.section} wide />}
       </dl>
 
-      <div className="mt-4 border-t border-slate-100 pt-3">
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+        <a
+          href={`tel:${item.landlineNumber}`}
+          className="inline-flex items-center gap-1.5 rounded-full bg-navy-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-900"
+          aria-label={`Call ${item.landlineNumber}`}
+        >
+          <PhoneCall className="h-3.5 w-3.5" aria-hidden /> Call
+        </a>
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-navy-800 hover:bg-slate-50"
+          aria-label={`Copy ${item.landlineNumber}`}
+        >
+          <Copy className="h-3.5 w-3.5" aria-hidden /> Copy
+        </button>
         <Link
           href={`/complaint?landline=${encodeURIComponent(item.landlineNumber)}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-navy-700 hover:text-navy-900 hover:underline"
+          className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-rail-600 hover:text-rail-700 hover:underline"
         >
-          <MessageSquareWarning className="h-4 w-4" aria-hidden /> Report a problem with this line
+          <MessageSquareWarning className="h-3.5 w-3.5" aria-hidden /> Report a problem
         </Link>
       </div>
     </article>
