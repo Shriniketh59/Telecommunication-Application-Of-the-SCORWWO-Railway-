@@ -1,6 +1,7 @@
 const prisma = require('../config/prisma');
+const { OPEN_STATUSES } = require('../config/constants');
 
-async function getOverview() {
+async function getOverview(actor) {
   const [
     totalLandlines,
     activeLandlines,
@@ -30,6 +31,12 @@ async function getOverview() {
     }),
   ]);
 
+  const now = new Date();
+  const [overdue, unassigned, myOpen] = await prisma.$transaction([
+    prisma.complaint.count({ where: { status: { in: OPEN_STATUSES }, dueAt: { lt: now } } }),
+    prisma.complaint.count({ where: { status: { in: OPEN_STATUSES }, assignedToId: null } }),
+    prisma.complaint.count({ where: { status: { in: OPEN_STATUSES }, assignedToId: actor?.id ?? '00000000-0000-0000-0000-000000000000' } }),
+  ]);
   const byStatus = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]));
   const pendingStatuses = ['SUBMITTED', 'UNDER_REVIEW', 'IN_PROGRESS'];
 
@@ -40,6 +47,9 @@ async function getOverview() {
       pending: pendingStatuses.reduce((sum, s) => sum + (byStatus[s] ?? 0), 0),
       resolved: (byStatus.RESOLVED ?? 0) + (byStatus.CLOSED ?? 0),
       rejected: byStatus.REJECTED ?? 0,
+      overdue,
+      unassigned,
+      myOpen,
       byStatus,
       byCategory: Object.fromEntries(categoryGroups.map((g) => [g.complaintCategory, g._count._all])),
     },

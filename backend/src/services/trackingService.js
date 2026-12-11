@@ -130,8 +130,11 @@ async function getPublicComplaint(complaintId) {
   const c = await prisma.complaint.findUnique({
     where: { id: complaintId },
     include: {
-      landline: { select: { landlineNumber: true, officeName: true, railwayDivision: true } },
+      landline: {
+        select: { landlineNumber: true, officeName: true, railwayDivision: true, location: true, section: true, latitude: true, longitude: true },
+      },
       history: { orderBy: { createdAt: 'asc' }, select: { newStatus: true, publicRemarks: true, createdAt: true } },
+      feedback: { select: { rating: true, comment: true, createdAt: true } },
     },
   });
   if (!c) throw new HttpError(404, 'Complaint not found');
@@ -142,6 +145,10 @@ async function getPublicComplaint(complaintId) {
     landlineNumber: c.landline.landlineNumber,
     officeName: c.landline.officeName,
     railwayDivision: c.landline.railwayDivision,
+    officeLocation: c.landline.section ? `${c.landline.location} — ${c.landline.section}` : c.landline.location,
+    coordinates: c.landline.latitude != null && c.landline.longitude != null ? { lat: c.landline.latitude, lng: c.landline.longitude } : null,
+    feedback: c.feedback,
+    canGiveFeedback: !c.feedback && ['RESOLVED', 'CLOSED'].includes(c.status),
     complaintCategory: c.complaintCategory,
     complaintCategoryLabel: COMPLAINT_CATEGORIES[c.complaintCategory],
     description: c.description,
@@ -155,4 +162,14 @@ async function getPublicComplaint(complaintId) {
   };
 }
 
-module.exports = { requestOtp, verifyOtp, verifyTrackingToken, getPublicComplaint, GENERIC_OTP_MESSAGE };
+/** One rating per complaint, only after it is resolved or closed. */
+async function submitFeedback(complaintId, { rating, comment }) {
+  const c = await prisma.complaint.findUnique({ where: { id: complaintId }, select: { status: true, feedback: { select: { id: true } } } });
+  if (!c) throw new HttpError(404, 'Complaint not found');
+  if (!['RESOLVED', 'CLOSED'].includes(c.status)) throw new HttpError(400, 'Feedback can be given once the complaint is resolved.');
+  if (c.feedback) throw new HttpError(409, 'Feedback has already been submitted for this complaint.');
+  await prisma.complaintFeedback.create({ data: { complaintId, rating, comment: comment || null } });
+  return getPublicComplaint(complaintId);
+}
+
+module.exports = { requestOtp, verifyOtp, verifyTrackingToken, getPublicComplaint, submitFeedback, GENERIC_OTP_MESSAGE };

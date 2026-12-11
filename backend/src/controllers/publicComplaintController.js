@@ -50,10 +50,16 @@ async function getTrackedComplaint(req, res) {
   res.json({ complaint });
 }
 
+async function submitFeedback(req, res) {
+  const complaintId = trackingService.verifyTrackingToken(req.cookies?.[COOKIES.TRACK]);
+  const complaint = await trackingService.submitFeedback(complaintId, req.validated.body);
+  res.status(201).json({ complaint, message: 'Thank you for your feedback.' });
+}
+
 function endTracking(_req, res) {
   const { maxAge, ...opts } = trackCookie();
   res.clearCookie(COOKIES.TRACK, opts);
   res.json({ message: 'Done' });
 }
 
-module.exports = { createComplaint, getMeta, requestOtp, verifyOtp, getTrackedComplaint, endTracking };
+module.exports = { createComplaint, getMeta, requestOtp, verifyOtp, getTrackedComplaint, endTracking, submitFeedback };

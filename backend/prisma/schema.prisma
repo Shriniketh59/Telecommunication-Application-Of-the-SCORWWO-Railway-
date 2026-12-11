@@ -13,7 +13,20 @@ datasource db {
 enum AdminRole {
   SUPER_ADMIN // full access incl. audit logs
   ADMIN // manage landlines and complaints
+  STAFF // field staff / linemen: work on complaints assigned to them
   VIEWER // read-only dashboard access
+}
+
+enum NoticeCategory {
+  NOTICE
+  NEWS
+  CIRCULAR
+  EVENT
+}
+
+enum NoticeStatus {
+  DRAFT
+  PUBLISHED
 }
 
 enum OperationalStatus {
@@ -51,11 +64,18 @@ model Admin {
   lastLoginAt         DateTime? @map("last_login_at")
   // Bumped on logout / password change to invalidate every issued JWT.
   tokenVersion        Int       @default(0) @map("token_version")
+  // Set when an admin is created or reset by a super admin.
+  mustChangePassword  Boolean   @default(false) @map("must_change_password")
+  // TOTP two-step login. Secret is AES-256-GCM encrypted.
+  totpSecret          String?   @map("totp_secret") @db.VarChar(255)
+  totpEnabled         Boolean   @default(false) @map("totp_enabled")
   createdAt           DateTime  @default(now()) @map("created_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
 
-  history   ComplaintHistory[]
-  auditLogs AuditLog[]
+  history            ComplaintHistory[]
+  auditLogs          AuditLog[]
+  assignedComplaints Complaint[]        @relation("ComplaintAssignee")
+  noticesCreated     Notice[]           @relation("NoticeAuthor")
 
   @@map("admins")
 }
@@ -72,6 +92,9 @@ model Landline {
   operationalStatus OperationalStatus @default(ACTIVE) @map("operational_status")
   // Only records approved for public access are returned by the public search.
   isPublic          Boolean           @default(true) @map("is_public")
+  // Office location for the map (WGS84). Optional.
+  latitude          Float?
+  longitude         Float?
   createdAt         DateTime          @default(now()) @map("created_at")
   updatedAt         DateTime          @updatedAt @map("updated_at")
 
@@ -102,15 +125,25 @@ model Complaint {
   attachmentName    String?           @map("attachment_name") @db.VarChar(255)
   attachmentMime    String?           @map("attachment_mime") @db.VarChar(100)
   attachmentSize    Int?              @map("attachment_size")
+  // Assignment & SLA
+  assignedToId      String?           @map("assigned_to") @db.Uuid
+  assignedAt        DateTime?         @map("assigned_at")
+  dueAt             DateTime?         @map("due_at")
+  escalatedAt       DateTime?         @map("escalated_at")
+  resolvedAt        DateTime?         @map("resolved_at")
   createdAt         DateTime          @default(now()) @map("created_at")
   updatedAt         DateTime          @updatedAt @map("updated_at")
 
-  landline      Landline           @relation(fields: [landlineId], references: [id], onDelete: Restrict)
+  landline      Landline            @relation(fields: [landlineId], references: [id], onDelete: Restrict)
+  assignedTo    Admin?              @relation("ComplaintAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
   history       ComplaintHistory[]
   otps          OtpVerification[]
   notifications AdminNotification[]
+  feedback      ComplaintFeedback?
 
   @@index([status])
+  @@index([assignedToId])
+  @@index([dueAt])
   @@index([landlineId])
   @@index([mobileNumberHash])
   @@index([createdAt])
@@ -194,4 +227,37 @@ model AdminNotification {
 
   @@index([isRead, createdAt])
   @@map("admin_notifications")
+}
+
+model ComplaintFeedback {
+  id          String   @id @default(uuid()) @db.Uuid
+  complaintId String   @unique @map("complaint_id") @db.Uuid
+  rating      Int // 1..5 (DB check constraint)
+  comment     String?  @db.VarChar(1000)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@map("complaint_feedback")
+}
+
+model Notice {
+  id           String         @id @default(uuid()) @db.Uuid
+  title        String         @db.VarChar(200)
+  body         String         @db.VarChar(5000)
+  category     NoticeCategory @default(NOTICE)
+  linkUrl      String?        @map("link_url") @db.VarChar(500)
+  isPinned     Boolean        @default(false) @map("is_pinned")
+  showInTicker Boolean        @default(true) @map("show_in_ticker")
+  status       NoticeStatus   @default(DRAFT)
+  publishedAt  DateTime?      @map("published_at")
+  expiresAt    DateTime?      @map("expires_at")
+  createdById  String?        @map("created_by") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  createdBy Admin? @relation("NoticeAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
+  @@map("notices")
 }

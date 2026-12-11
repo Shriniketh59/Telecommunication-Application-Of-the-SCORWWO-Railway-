@@ -26,6 +26,11 @@ const HEADER_MAP = {
   status: 'operationalStatus',
   ispublic: 'isPublic',
   public: 'isPublic',
+  latitude: 'latitude',
+  lat: 'latitude',
+  longitude: 'longitude',
+  lng: 'longitude',
+  lon: 'longitude',
 };
 
 const TEMPLATE_HEADERS = [
@@ -37,6 +42,8 @@ const TEMPLATE_HEADERS = [
   'section',
   'operational_status',
   'is_public',
+  'latitude',
+  'longitude',
 ];
 
 const headerKey = (h) => HEADER_MAP[String(h ?? '').toLowerCase().replace(/[^a-z]/g, '')];
@@ -106,6 +113,8 @@ function rowsToRecords(rows) {
       record.isPublic = p === '' ? undefined : ['true', '1', 'yes', 'y'].includes(p) ? 'true' : 'false';
     }
     if (record.section === '') record.section = null;
+    if (record.latitude === '') record.latitude = null;
+    if (record.longitude === '') record.longitude = null;
     return { rowNumber: i + 2, record };
   });
 }
@@ -190,7 +199,7 @@ async function importLandlines(file, mode) {
 function templateCsv() {
   return [
     TEMPLATE_HEADERS.join(','),
-    '044-25361234,Signal & Telecom,Divisional Office,Chennai,Park Town,Block B - Room 12,ACTIVE,true',
+    '0866-2575038,Signal & Telecom,Divisional Office,Vijayawada,Vijayawada Junction,Block B - Room 12,ACTIVE,true,16.5175,80.6198',
   ].join('\n');
 }
 

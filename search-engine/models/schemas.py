@@ -15,6 +15,8 @@ class LandlineResult(BaseModel):
     location: str
     section: str | None = None
     operational_status: Literal["ACTIVE", "INACTIVE"] = Field(serialization_alias="operationalStatus")
+    latitude: float | None = None
+    longitude: float | None = None
     match_type: MatchType = Field(serialization_alias="matchType")
 
 

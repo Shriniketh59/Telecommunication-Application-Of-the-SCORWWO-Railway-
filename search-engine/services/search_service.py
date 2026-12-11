@@ -26,7 +26,8 @@ from services.normalizer import (
 
 PUBLIC_COLUMNS = """
     landline_number, department, office_name, railway_division,
-    location, section, operational_status::text AS operational_status
+    location, section, operational_status::text AS operational_status,
+    latitude, longitude
 """
 
 _SEARCH_SQL = f"""

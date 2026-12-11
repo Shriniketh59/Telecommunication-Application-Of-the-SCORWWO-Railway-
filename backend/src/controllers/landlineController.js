@@ -122,6 +122,8 @@ async function exportCsv(req, res) {
     { header: 'section', get: (l) => l.section },
     { header: 'operational_status', get: (l) => l.operationalStatus },
     { header: 'is_public', get: (l) => l.isPublic },
+    { header: 'latitude', get: (l) => l.latitude },
+    { header: 'longitude', get: (l) => l.longitude },
     { header: 'complaints', get: (l) => l._count?.complaints ?? 0 },
     { header: 'created_at', get: (l) => l.createdAt },
     { header: 'updated_at', get: (l) => l.updatedAt },

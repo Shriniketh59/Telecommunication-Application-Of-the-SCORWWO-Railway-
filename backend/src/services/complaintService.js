@@ -6,7 +6,7 @@ const env = require('../config/env');
 const HttpError = require('../utils/httpError');
 const { encrypt, decrypt, hmac } = require('../utils/crypto');
 const { maskMobile, normalizeLandline } = require('../utils/normalize');
-const { STATUS_TRANSITIONS, ROLES } = require('../config/constants');
+const { STATUS_TRANSITIONS, ROLES, SLA_HOURS, OPEN_STATUSES } = require('../config/constants');
 const { sniffMatches, ATTACHMENT_TYPES } = require('../middleware/upload');
 const { notifyNewComplaint } = require('./notificationService');
 
@@ -57,6 +57,7 @@ async function createComplaint({ landlineNumber, mobileNumber, complaintCategory
           complaintCategory,
           description,
           status: 'SUBMITTED',
+          dueAt: new Date(Date.now() + SLA_HOURS[complaintCategory] * 3600 * 1000),
           ...(attachment ?? {}),
         },
       });
@@ -89,6 +90,8 @@ async function createComplaint({ landlineNumber, mobileNumber, complaintCategory
 
 // ---------- Admin side ----------
 
+const isOverdue = (c) => Boolean(c.dueAt && OPEN_STATUSES.includes(c.status) && new Date(c.dueAt) < new Date());
+
 function adminView(c, role) {
   let mobile = null;
   if (role !== ROLES.VIEWER) {
@@ -113,6 +116,13 @@ function adminView(c, role) {
     attachment: c.attachmentPath
       ? { name: c.attachmentName, mime: c.attachmentMime, size: c.attachmentSize }
       : null,
+    assignedTo: c.assignedTo ? { id: c.assignedTo.id, username: c.assignedTo.username, role: c.assignedTo.role } : null,
+    assignedAt: c.assignedAt,
+    dueAt: c.dueAt,
+    escalatedAt: c.escalatedAt,
+    resolvedAt: c.resolvedAt,
+    overdue: isOverdue(c),
+    feedback: c.feedback ?? null,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
     ...(c.history
@@ -132,13 +142,33 @@ function adminView(c, role) {
 }
 
 const landlineSelect = {
-  select: { id: true, landlineNumber: true, officeName: true, department: true, railwayDivision: true, location: true },
+  select: {
+    id: true,
+    landlineNumber: true,
+    officeName: true,
+    department: true,
+    railwayDivision: true,
+    location: true,
+    section: true,
+    latitude: true,
+    longitude: true,
+  },
 };
+const assigneeSelect = { select: { id: true, username: true, role: true } };
 
-async function listComplaints({ page, pageSize, q, status, category, sortDir }, role) {
-  const where = {};
+/** STAFF only ever see complaints assigned to them. */
+const scopeFor = (actor) => (actor.role === ROLES.STAFF ? { assignedToId: actor.id } : {});
+
+async function listComplaints({ page, pageSize, q, status, category, sortDir, assigned, overdue }, actor) {
+  const where = { ...scopeFor(actor) };
   if (status) where.status = status;
   if (category) where.complaintCategory = category;
+  if (assigned === 'me') where.assignedToId = actor.id;
+  else if (assigned === 'unassigned') where.assignedToId = null;
+  if (overdue) {
+    where.dueAt = { lt: new Date() };
+    where.status = status && OPEN_STATUSES.includes(status) ? status : { in: OPEN_STATUSES };
+  }
   if (q) {
     const digits = normalizeLandline(q);
     where.OR = [
@@ -152,12 +182,12 @@ async function listComplaints({ page, pageSize, q, status, category, sortDir }, 
       orderBy: { createdAt: sortDir },
       skip: (page - 1) * pageSize,
       take: pageSize,
-      include: { landline: landlineSelect },
+      include: { landline: landlineSelect, assignedTo: assigneeSelect, feedback: { select: { rating: true, comment: true, createdAt: true } } },
     }),
     prisma.complaint.count({ where }),
   ]);
   return {
-    items: items.map((c) => adminView(c, role)),
+    items: items.map((c) => adminView(c, actor.role)),
     total,
     page,
     pageSize,
@@ -165,16 +195,27 @@ async function listComplaints({ page, pageSize, q, status, category, sortDir }, 
   };
 }
 
-async function getComplaintForAdmin(id, role) {
-  const c = await prisma.complaint.findUnique({
-    where: { id },
+async function getComplaintForAdmin(id, actor) {
+  const c = await prisma.complaint.findFirst({
+    where: { id, ...scopeFor(actor) },
     include: {
       landline: landlineSelect,
+      assignedTo: assigneeSelect,
+      feedback: { select: { rating: true, comment: true, createdAt: true } },
       history: { orderBy: { createdAt: 'asc' }, include: { updatedBy: { select: { username: true, role: true } } } },
     },
   });
   if (!c) throw new HttpError(404, 'Complaint not found');
-  return adminView(c, role);
+  return adminView(c, actor.role);
+}
+
+/** Active accounts complaints can be assigned to. */
+async function listAssignable() {
+  return prisma.admin.findMany({
+    where: { isActive: true, role: { in: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.STAFF] } },
+    select: { id: true, username: true, role: true },
+    orderBy: [{ role: 'asc' }, { username: 'asc' }],
+  });
 }
 
 async function updateComplaint(id, input, admin) {
@@ -183,6 +224,23 @@ async function updateComplaint(id, input, admin) {
     await tx.$queryRaw`SELECT id FROM complaints WHERE id = ${id}::uuid FOR UPDATE`;
     const current = await tx.complaint.findUnique({ where: { id } });
     if (!current) throw new HttpError(404, 'Complaint not found');
+    if (admin.role === ROLES.STAFF && current.assignedToId !== admin.id) {
+      throw new HttpError(403, 'You can only update complaints assigned to you');
+    }
+
+    // Assignment (admins only)
+    let assignee;
+    const assignmentChange = input.assignedToId !== undefined && input.assignedToId !== current.assignedToId;
+    if (assignmentChange) {
+      if (admin.role === ROLES.STAFF) throw new HttpError(403, 'Only administrators can assign complaints');
+      if (input.assignedToId) {
+        assignee = await tx.admin.findFirst({
+          where: { id: input.assignedToId, isActive: true, role: { in: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.STAFF] } },
+          select: { id: true, username: true },
+        });
+        if (!assignee) throw new HttpError(400, 'Choose an active admin or staff member to assign to');
+      }
+    }
 
     const nextStatus = input.status && input.status !== current.status ? input.status : null;
     if (nextStatus && !STATUS_TRANSITIONS[current.status].includes(nextStatus)) {
@@ -196,6 +254,13 @@ async function updateComplaint(id, input, admin) {
     }
 
     const data = {};
+    if (assignmentChange) {
+      data.assignedToId = input.assignedToId || null;
+      data.assignedAt = input.assignedToId ? new Date() : null;
+    }
+    if (input.dueAt !== undefined && admin.role !== ROLES.STAFF) data.dueAt = input.dueAt;
+    if (nextStatus === 'RESOLVED') data.resolvedAt = new Date();
+    else if (nextStatus && OPEN_STATUSES.includes(nextStatus)) data.resolvedAt = null;
     if (nextStatus) data.status = nextStatus;
     if (input.internalRemarks) data.adminRemarks = input.internalRemarks;
     if (input.resolutionRemarks) data.resolutionRemarks = input.resolutionRemarks;
@@ -209,12 +274,20 @@ async function updateComplaint(id, input, admin) {
         ? `Rejected: ${input.rejectionReason}${input.resolutionRemarks ? ` — ${input.resolutionRemarks}` : ''}`
         : input.resolutionRemarks || null;
 
+    const internal = [
+      assignmentChange ? (assignee ? `Assigned to ${assignee.username}.` : 'Unassigned.') : null,
+      input.dueAt !== undefined && admin.role !== ROLES.STAFF ? `Due date set to ${input.dueAt ? input.dueAt.toISOString() : 'none'}.` : null,
+      input.internalRemarks || null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
     await tx.complaintHistory.create({
       data: {
         complaintId: id,
         previousStatus: current.status,
         newStatus: updated.status,
-        remarks: input.internalRemarks || null,
+        remarks: internal || null,
         publicRemarks,
         updatedById: admin.id,
       },
@@ -235,7 +308,37 @@ async function getAttachment(id) {
   return { filePath, name: c.attachmentName, mime: c.attachmentMime };
 }
 
+/**
+ * Marks open complaints past their due date as escalated and raises an admin notification.
+ * Runs on a timer in server.js; safe to run repeatedly (each complaint escalates once).
+ */
+async function runEscalation(now = new Date()) {
+  const overdue = await prisma.complaint.findMany({
+    where: { status: { in: OPEN_STATUSES }, dueAt: { lt: now }, escalatedAt: null },
+    select: { id: true, complaintNumber: true, assignedTo: { select: { username: true } }, landline: { select: { landlineNumber: true } } },
+    take: 500,
+  });
+  for (const c of overdue) {
+    await prisma.$transaction([
+      prisma.complaint.update({ where: { id: c.id }, data: { escalatedAt: now } }),
+      prisma.adminNotification.create({
+        data: {
+          type: 'SLA_BREACH',
+          title: `Overdue: ${c.complaintNumber}`,
+          message: `Complaint for landline ${c.landline.landlineNumber} has passed its resolution target${
+            c.assignedTo ? ` (assigned to ${c.assignedTo.username})` : ' and is not assigned'
+          }.`,
+          complaintId: c.id,
+        },
+      }),
+    ]);
+  }
+  return overdue.length;
+}
+
 module.exports = {
+  runEscalation,
+  listAssignable,
   createComplaint,
   listComplaints,
   getComplaintForAdmin,

@@ -6,11 +6,11 @@ const { toCsv, sendCsv, stamp } = require('../services/exportService');
 const { COMPLAINT_CATEGORIES, COMPLAINT_STATUSES } = require('../config/constants');
 
 async function list(req, res) {
-  res.json(await complaintService.listComplaints(req.validated.query, req.admin.role));
+  res.json(await complaintService.listComplaints(req.validated.query, req.admin));
 }
 
 async function get(req, res) {
-  const complaint = await complaintService.getComplaintForAdmin(req.validated.params.id, req.admin.role);
+  const complaint = await complaintService.getComplaintForAdmin(req.validated.params.id, req.admin);
   await logAudit(req, {
     action: 'COMPLAINT_VIEWED',
     entityType: 'Complaint',
@@ -25,7 +25,12 @@ async function update(req, res) {
   const input = req.validated.body;
   const { before, after } = await complaintService.updateComplaint(id, input, req.admin);
   await logAudit(req, {
-    action: before.status !== after.status ? 'COMPLAINT_STATUS_CHANGED' : 'COMPLAINT_REMARKS_ADDED',
+    action:
+      before.status !== after.status
+        ? 'COMPLAINT_STATUS_CHANGED'
+        : before.assignedToId !== after.assignedToId
+          ? 'COMPLAINT_ASSIGNED'
+          : 'COMPLAINT_UPDATED',
     entityType: 'Complaint',
     entityId: id,
     details: {
@@ -34,9 +39,11 @@ async function update(req, res) {
       to: after.status,
       internalRemarks: Boolean(input.internalRemarks),
       resolutionRemarks: Boolean(input.resolutionRemarks),
+      assignedTo: after.assignedToId,
+      dueAt: after.dueAt,
     },
   });
-  const complaint = await complaintService.getComplaintForAdmin(id, req.admin.role);
+  const complaint = await complaintService.getComplaintForAdmin(id, req.admin);
   res.json({ complaint, message: 'Complaint updated' });
 }
 
@@ -52,7 +59,7 @@ async function downloadAttachment(req, res) {
 
 async function exportCsv(req, res) {
   const query = { ...req.validated.query, page: 1, pageSize: 10000 };
-  const { items, total } = await complaintService.listComplaints(query, req.admin.role);
+  const { items, total } = await complaintService.listComplaints(query, req.admin);
   const csv = toCsv(items, [
     { header: 'complaint_id', get: (c) => c.complaintNumber },
     { header: 'status', get: (c) => COMPLAINT_STATUSES[c.status] },
@@ -62,6 +69,11 @@ async function exportCsv(req, res) {
     { header: 'railway_division', get: (c) => c.landline.railwayDivision },
     // Decrypted only for ADMIN / SUPER_ADMIN; VIEWER exports get the masked value.
     { header: 'mobile_number', get: (c) => c.mobileNumber },
+    { header: 'assigned_to', get: (c) => c.assignedTo?.username },
+    { header: 'due_at', get: (c) => c.dueAt },
+    { header: 'overdue', get: (c) => c.overdue },
+    { header: 'resolved_at', get: (c) => c.resolvedAt },
+    { header: 'feedback_rating', get: (c) => c.feedback?.rating },
     { header: 'description', get: (c) => c.description },
     { header: 'resolution_remarks', get: (c) => c.resolutionRemarks },
     { header: 'internal_remarks', get: (c) => c.adminRemarks },
@@ -77,4 +89,8 @@ async function exportCsv(req, res) {
   sendCsv(res, `complaints-${stamp()}.csv`, csv);
 }
 
-module.exports = { list, get, update, downloadAttachment, exportCsv };
+async function assignable(_req, res) {
+  res.json({ items: await complaintService.listAssignable() });
+}
+
+module.exports = { list, get, update, downloadAttachment, exportCsv, assignable };

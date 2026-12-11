@@ -4,14 +4,18 @@ const { authenticate } = require('../middleware/auth');
 const csrfProtection = require('../middleware/csrf');
 const { loginLimiter } = require('../middleware/rateLimiters');
 const auth = require('../controllers/authController');
-const { loginSchema, changePasswordSchema } = require('../validators/authValidators');
+const v = require('../validators/authValidators');
 
 const router = Router();
 
 // Admin accounts are never self-registered: there is no sign-up route.
-router.post('/login', loginLimiter, validate({ body: loginSchema }), auth.login);
+router.post('/login', loginLimiter, validate({ body: v.loginSchema }), auth.login);
+router.post('/login/2fa', loginLimiter, validate({ body: v.twoFactorLoginSchema }), auth.loginTwoFactor);
 router.post('/logout', authenticate, csrfProtection, auth.logout);
 router.get('/me', authenticate, auth.me);
-router.post('/change-password', authenticate, csrfProtection, validate({ body: changePasswordSchema }), auth.changePassword);
+router.post('/change-password', authenticate, csrfProtection, validate({ body: v.changePasswordSchema }), auth.changePassword);
+router.post('/2fa/setup', authenticate, csrfProtection, auth.setupTwoFactor);
+router.post('/2fa/enable', authenticate, csrfProtection, validate({ body: v.twoFactorCodeSchema }), auth.enableTwoFactor);
+router.post('/2fa/disable', authenticate, csrfProtection, validate({ body: v.twoFactorDisableSchema }), auth.disableTwoFactor);
 
 module.exports = router;

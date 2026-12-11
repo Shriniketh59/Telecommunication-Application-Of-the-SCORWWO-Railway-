@@ -6,6 +6,16 @@ const search = require('../controllers/searchController');
 const complaints = require('../controllers/publicComplaintController');
 const { searchQuery, suggestQuery } = require('../validators/searchValidators');
 const { getPublicStats } = require('../services/dashboardService');
+const noticeService = require('../services/noticeService');
+const directoryService = require('../services/directoryService');
+const { publicListQuery } = require('../validators/noticeValidators');
+const { feedbackSchema } = require('../validators/complaintValidators');
+const { z } = require('zod');
+
+const directoryQuery = z.object({
+  division: z.string().trim().max(120).optional(),
+  department: z.string().trim().max(120).optional(),
+});
 const { createComplaintSchema, requestOtpSchema, verifyOtpSchema } = require('../validators/complaintValidators');
 
 const router = Router();
@@ -18,6 +28,27 @@ router.get('/search/suggest', limiters.searchLimiter, validate({ query: suggestQ
 router.get('/stats', limiters.searchLimiter, async (_req, res) => {
   res.set('Cache-Control', 'public, max-age=60');
   res.json(await getPublicStats());
+});
+
+// Notices & news (published only)
+router.get('/notices', validate({ query: publicListQuery }), async (req, res) => {
+  res.json(await noticeService.listPublic(req.validated.query));
+});
+router.get('/notices/ticker', async (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json({ items: await noticeService.ticker() });
+});
+router.get('/notices/:id', validate({ params: z.object({ id: z.string().uuid('Invalid id') }) }), async (req, res) => {
+  res.json({ notice: await noticeService.getPublic(req.validated.params.id) });
+});
+
+// Browse the public directory (list + map) and download it as PDF
+router.get('/directory', limiters.searchLimiter, validate({ query: directoryQuery }), async (req, res) => {
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json(await directoryService.listDirectory(req.validated.query));
+});
+router.get('/directory/pdf', limiters.complaintLimiter, validate({ query: directoryQuery }), async (req, res) => {
+  await directoryService.streamDirectoryPdf(res, req.validated.query);
 });
 
 // Complaint registration
@@ -35,5 +66,6 @@ router.post('/track/request-otp', limiters.otpRequestLimiter, validate({ body: r
 router.post('/track/verify', limiters.otpVerifyLimiter, validate({ body: verifyOtpSchema }), complaints.verifyOtp);
 router.get('/track/complaint', complaints.getTrackedComplaint);
 router.post('/track/end', complaints.endTracking);
+router.post('/track/feedback', limiters.otpVerifyLimiter, validate({ body: feedbackSchema }), complaints.submitFeedback);
 
 module.exports = router;

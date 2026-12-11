@@ -45,7 +45,16 @@ const booleanish = z
   .union([z.boolean(), z.enum(['true', 'false', '1', '0', 'yes', 'no'])])
   .transform((v) => v === true || v === 'true' || v === '1' || v === 'yes');
 
+/** Optional coordinate: '' / null -> null, else a number within [min, max]. */
+const coordinate = (min, max, label) =>
+  z
+    .union([z.number(), z.string(), z.null()])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === null || String(v).trim() === '' ? null : Number(v)))
+    .refine((v) => v === undefined || v === null || (Number.isFinite(v) && v >= min && v <= max), `${label} must be between ${min} and ${max}`);
+
 module.exports = {
+  coordinate,
   text,
   optionalText,
   landlineNumber,

@@ -20,4 +20,10 @@ const changePasswordSchema = z.object({
   newPassword: passwordPolicy,
 });
 
-module.exports = { loginSchema, changePasswordSchema, passwordPolicy };
+const code = z.string({ required_error: 'Enter the 6-digit code' }).trim().regex(/^\d{6}$/, 'Enter the 6-digit code from your app');
+
+const twoFactorLoginSchema = z.object({ challenge: z.string().min(10).max(1000), code });
+const twoFactorCodeSchema = z.object({ code });
+const twoFactorDisableSchema = z.object({ password: z.string().min(1, 'Password is required').max(200), code });
+
+module.exports = { loginSchema, changePasswordSchema, passwordPolicy, twoFactorLoginSchema, twoFactorCodeSchema, twoFactorDisableSchema };

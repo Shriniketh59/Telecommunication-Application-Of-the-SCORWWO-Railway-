@@ -21,6 +21,20 @@ const SAMPLE_LANDLINES = [
   ['03322201234', 'Accounts', 'Divisional Accounts Office', 'Howrah', 'Howrah Station', 'Accounts Wing', 'INACTIVE'],
 ];
 
+// Approximate coordinates for the sample offices (for the map).
+const SAMPLE_COORDS = {
+  '04425361234': [13.0839, 80.273],
+  '04425361235': [13.0827, 80.275],
+  '04425361290': [13.103, 80.273],
+  '04428190011': [13.078, 80.261],
+  '02223001100': [19.0178, 72.8478],
+  '02223001101': [18.979, 72.833],
+  '01123345678': [28.643, 77.219],
+  '01123345679': [28.644, 77.215],
+  '08022876543': [13.023, 77.55],
+  '03322201234': [22.583, 88.342],
+};
+
 async function main() {
   const { SEED_ADMIN_USERNAME, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } = process.env;
   if (SEED_ADMIN_USERNAME && SEED_ADMIN_EMAIL && SEED_ADMIN_PASSWORD) {
@@ -58,6 +72,9 @@ async function main() {
       skipDuplicates: true,
     });
     console.log(`Inserted ${count} sample landline record(s).`);
+    for (const [landlineNumber, [latitude, longitude]] of Object.entries(SAMPLE_COORDS)) {
+      await prisma.landline.updateMany({ where: { landlineNumber, latitude: null }, data: { latitude, longitude } });
+    }
   }
 }
 

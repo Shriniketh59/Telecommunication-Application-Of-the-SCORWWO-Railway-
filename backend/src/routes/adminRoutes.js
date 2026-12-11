@@ -4,19 +4,30 @@ const validate = require('../middleware/validate');
 const { authenticate, authorize } = require('../middleware/auth');
 const csrfProtection = require('../middleware/csrf');
 const { importUpload } = require('../middleware/upload');
-const { ROLES, WRITE_ROLES } = require('../config/constants');
+const { ROLES, WRITE_ROLES, COMPLAINT_ROLES, REPORT_ROLES } = require('../config/constants');
 const { uuidParam, pagination } = require('../validators/common');
 const landline = require('../controllers/landlineController');
 const complaint = require('../controllers/adminComplaintController');
 const dashboard = require('../controllers/dashboardController');
 const lv = require('../validators/landlineValidators');
 const cv = require('../validators/complaintValidators');
+const nv = require('../validators/noticeValidators');
+const extras = require('../controllers/adminExtrasController');
+const prisma = require('../config/prisma');
+const HttpError = require('../utils/httpError');
 
 const router = Router();
 const ALL = Object.values(ROLES);
 
 // Every admin route: valid session + CSRF token on state-changing requests.
 router.use(authenticate, csrfProtection);
+
+// Accounts created or reset by a super admin must set their own password first.
+router.use(async (req, _res, next) => {
+  const a = await prisma.admin.findUnique({ where: { id: req.admin.id }, select: { mustChangePassword: true } });
+  if (a?.mustChangePassword) return next(new HttpError(403, 'Please change your temporary password before continuing.'));
+  next();
+});
 
 // Dashboard
 router.get('/dashboard', authorize(...ALL), dashboard.overview);
@@ -54,20 +65,63 @@ router.delete('/landlines/:id', authorize(...WRITE_ROLES), validate({ params: uu
 
 // Complaints
 router.get('/complaints', authorize(...ALL), validate({ query: cv.listComplaintsQuery }), complaint.list);
+router.get('/complaints/assignable', authorize(...ALL), complaint.assignable);
 router.get('/complaints/export', authorize(...ALL), validate({ query: cv.listComplaintsQuery }), complaint.exportCsv);
 router.get('/complaints/:id', authorize(...ALL), validate({ params: uuidParam }), complaint.get);
 router.patch(
   '/complaints/:id',
-  authorize(...WRITE_ROLES),
+  authorize(...COMPLAINT_ROLES),
   validate({ params: uuidParam, body: cv.updateComplaintSchema }),
   complaint.update,
 );
 router.get(
   '/complaints/:id/attachment',
-  authorize(...WRITE_ROLES),
+  authorize(...COMPLAINT_ROLES),
   validate({ params: uuidParam }),
   complaint.downloadAttachment,
 );
+
+// Notices & news
+router.get('/notices', authorize(...WRITE_ROLES), validate({ query: nv.adminListQuery }), extras.listNotices);
+router.post('/notices', authorize(...WRITE_ROLES), validate({ body: nv.createNoticeSchema }), extras.createNotice);
+router.put('/notices/:id', authorize(...WRITE_ROLES), validate({ params: uuidParam, body: nv.updateNoticeSchema }), extras.updateNotice);
+router.delete('/notices/:id', authorize(...WRITE_ROLES), validate({ params: uuidParam }), extras.deleteNotice);
+
+// Reports
+const reportQuery = z
+  .object({
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD').optional(),
+    to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD').optional(),
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, 'Start date must be before end date');
+router.get('/reports', authorize(...REPORT_ROLES), validate({ query: reportQuery }), extras.report);
+router.get('/reports/export', authorize(...REPORT_ROLES), validate({ query: reportQuery }), extras.reportCsv);
+
+// Admin accounts — super admins only
+const roleEnum = z.enum(['SUPER_ADMIN', 'ADMIN', 'STAFF', 'VIEWER']);
+router.get('/users', authorize(ROLES.SUPER_ADMIN), extras.listUsers);
+router.post(
+  '/users',
+  authorize(ROLES.SUPER_ADMIN),
+  validate({
+    body: z
+      .object({
+        username: z.string().trim().regex(/^[A-Za-z0-9_.-]{3,50}$/, 'Username: 3–50 letters, digits, dot, dash or underscore'),
+        email: z.string().trim().toLowerCase().email('Enter a valid email').max(255),
+        role: roleEnum,
+      })
+      .strict(),
+  }),
+  extras.createUser,
+);
+router.patch(
+  '/users/:id',
+  authorize(ROLES.SUPER_ADMIN),
+  validate({ params: uuidParam, body: z.object({ role: roleEnum.optional(), isActive: z.boolean().optional() }).strict() }),
+  extras.updateUser,
+);
+router.post('/users/:id/reset-password', authorize(ROLES.SUPER_ADMIN), validate({ params: uuidParam }), extras.resetUserPassword);
+router.post('/users/:id/reset-2fa', authorize(ROLES.SUPER_ADMIN), validate({ params: uuidParam }), extras.resetUserTwoFactor);
 
 // Audit logs — super admins only
 router.get(

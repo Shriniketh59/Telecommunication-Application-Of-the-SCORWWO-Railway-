@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { text, optionalText, landlineNumber, pagination, booleanish } = require('./common');
+const { text, optionalText, landlineNumber, pagination, booleanish, coordinate } = require('./common');
 
 const status = z.enum(['ACTIVE', 'INACTIVE'], { errorMap: () => ({ message: 'Status must be ACTIVE or INACTIVE' }) });
 
@@ -12,9 +12,14 @@ const landlineFields = {
   section: optionalText(160, 'Section/building'),
   operationalStatus: status.default('ACTIVE'),
   isPublic: booleanish.default(true),
+  latitude: coordinate(-90, 90, 'Latitude'),
+  longitude: coordinate(-180, 180, 'Longitude'),
 };
 
-const createLandlineSchema = z.object(landlineFields).strict();
+const bothOrNeither = (v) => (v.latitude == null) === (v.longitude == null);
+const coordMsg = { message: 'Enter both latitude and longitude, or leave both empty', path: ['latitude'] };
+
+const createLandlineSchema = z.object(landlineFields).strict().refine(bothOrNeither, coordMsg);
 
 const updateLandlineSchema = z
   .object({
@@ -26,8 +31,11 @@ const updateLandlineSchema = z
     section: landlineFields.section,
     operationalStatus: status.optional(),
     isPublic: booleanish.optional(),
+    latitude: landlineFields.latitude,
+    longitude: landlineFields.longitude,
   })
   .strict()
+  .refine((v) => (v.latitude === undefined) === (v.longitude === undefined), coordMsg)
   .refine((v) => Object.values(v).some((x) => x !== undefined), 'No fields to update');
 
 const statusSchema = z.object({ operationalStatus: status }).strict();

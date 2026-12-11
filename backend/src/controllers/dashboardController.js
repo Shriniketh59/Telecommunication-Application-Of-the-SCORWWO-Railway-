@@ -2,8 +2,8 @@ const dashboardService = require('../services/dashboardService');
 const notificationService = require('../services/notificationService');
 const { listAuditLogs } = require('../services/auditService');
 
-async function overview(_req, res) {
-  res.json(await dashboardService.getOverview());
+async function overview(req, res) {
+  res.json(await dashboardService.getOverview(req.admin));
 }
 
 async function notifications(req, res) {
