@@ -2,22 +2,25 @@ import Link from 'next/link';
 import { Building2, Clock, Mail, MapPin, MessageSquareWarning, Phone, ShieldCheck } from 'lucide-react';
 import { Brand, BrandLogos } from './Brand';
 import { CONTACT } from './contactInfo';
+import { AccessibilityBar } from './AccessibilityBar';
 
 export function PublicHeader() {
   return (
     <header className="bg-white">
+      <AccessibilityBar />
       <div className="mx-auto flex min-h-24 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Brand />
+        {/* Outlined pill buttons, in the style of india.gov.in / Ministry of Railways */}
         <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/admin/login"
-            className="inline-flex items-center gap-1.5 rounded-md border-2 border-navy-700 px-3 py-2 text-sm font-semibold text-navy-800 hover:bg-navy-50"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-navy-700 bg-white px-3.5 py-1.5 text-sm font-semibold text-navy-800 hover:bg-navy-50"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden /> Admin
           </Link>
           <Link
             href="/complaint"
-            className="inline-flex items-center gap-1.5 rounded-md border-2 border-rail-600 bg-rail-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-rail-700"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-rail-600 bg-rail-600 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm hover:border-rail-700 hover:bg-rail-700"
           >
             <MessageSquareWarning className="h-4 w-4" aria-hidden /> Complaint
           </Link>
@@ -81,10 +84,35 @@ export function PublicFooter() {
           </ul>
         </div>
       </div>
+      {/* Government-portal style footer link row */}
+      <div className="border-t border-white/10 bg-navy-900">
+        <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-1 gap-y-1 px-4 py-3 text-xs sm:px-6">
+          {[
+            ['/about', 'About Us'],
+            ['/about/faq', 'Help & FAQ'],
+            ['/contact', 'Feedback'],
+            ['/contact', 'Contact Us'],
+            ['/about/network', 'Network Map'],
+            ['/admin/login', 'Admin Login'],
+          ].map(([href, label], i) => (
+            <li key={label} className="flex items-center">
+              {i > 0 && <span aria-hidden className="mx-2 h-3 w-px bg-navy-600" />}
+              <Link href={href} className="hover:text-white hover:underline">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 text-xs text-navy-300 sm:flex-row sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} South Coast Railway Women&apos;s Welfare Organisation (SCoRWWO), Vijayawada Division.</p>
-          <p>Railway Helpline: 139</p>
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-4 text-center text-xs text-navy-300 sm:px-6">
+          <p>
+            Content owned and maintained by the South Coast Railway Women&apos;s Welfare Organisation (SCoRWWO), Vijayawada Division.
+          </p>
+          <p>
+            © {new Date().getFullYear()} SCoRWWO · Railway Helpline 139 · Last updated:{' '}
+            {new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date())}
+          </p>
         </div>
       </div>
     </footer>

@@ -142,7 +142,7 @@ export default function HomePage() {
             <li key={q.href}>
               <Link
                 href={q.href}
-                className="flex h-full flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-5 text-center text-sm font-semibold text-navy-900 shadow-sm hover:border-navy-300 hover:shadow-md"
+                className="flex h-full flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-5 text-center text-sm font-semibold text-navy-900 shadow-sm card-lift hover:border-navy-300"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-50 text-navy-700">{q.icon}</span>
                 {q.label}

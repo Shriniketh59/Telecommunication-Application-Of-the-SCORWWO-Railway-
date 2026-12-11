@@ -62,7 +62,7 @@ export default function AboutOverviewPage() {
               <Link
                 key={s.href}
                 href={s.href}
-                className="group flex flex-col rounded-2xl border border-slate-200 bg-slate-50 p-6 transition-shadow hover:bg-white hover:shadow-lg"
+                className="group flex flex-col rounded-2xl border border-slate-200 bg-slate-50 p-6 card-lift hover:bg-white"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-navy-800 text-white">{ICONS[s.href]}</span>
                 <h3 className="mt-4 text-lg font-bold text-navy-900">{s.label}</h3>

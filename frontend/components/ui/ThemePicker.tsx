@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, Palette } from 'lucide-react';
+import { THEME_KEY } from '@/components/layout/initScripts';
 
 export const THEMES = [
   { id: 'classic', name: 'Classic Navy', note: 'Navy & railway red', colors: ['#10264b', '#c8102e', '#f8fafc'] },
@@ -11,10 +12,7 @@ export const THEMES = [
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];
-const KEY = 'rly-theme';
-
-/** Runs before paint (inlined in <head>) so the saved style shows without a flash. */
-export const themeInitScript = `try{var t=localStorage.getItem('${KEY}');if(t&&t!=='classic')document.documentElement.dataset.theme=t}catch(e){}`;
+const KEY = THEME_KEY;
 
 function apply(id: ThemeId) {
   if (id === 'classic') delete document.documentElement.dataset.theme;

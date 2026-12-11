@@ -36,81 +36,46 @@
   --shadow-sm: 0 1px 2px rgb(11 28 56 / 0.06), 0 1px 1px rgb(11 28 56 / 0.04);
   --shadow-md: 0 2px 4px rgb(11 28 56 / 0.05), 0 6px 16px -4px rgb(11 28 56 / 0.10);
   --shadow-lg: 0 4px 8px rgb(11 28 56 / 0.05), 0 16px 32px -8px rgb(11 28 56 / 0.16);
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
   --shadow-xl: 0 8px 16px rgb(11 28 56 / 0.06), 0 28px 48px -12px rgb(11 28 56 / 0.22);
 }
 
 @layer base {
   html {
-    -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
+    @apply scroll-smooth antialiased [-webkit-text-size-adjust:100%];
   }
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
     /* Faint dot texture on the page background (same slate tones). */
-    background-image: radial-gradient(var(--color-slate-200) 0.8px, transparent 0.8px);
-    background-size: 18px 18px;
+    @apply bg-slate-50 bg-[radial-gradient(var(--color-slate-200)_0.8px,transparent_0.8px)] bg-size-[18px_18px] text-slate-800;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    @apply font-display tracking-[-0.015em];
   }
   ::selection {
-    background: var(--color-navy-100);
-    color: var(--color-navy-900);
+    @apply bg-navy-100 text-navy-900;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-navy-500;
   }
 }
 
-@layer components {
-  /* Cards that are links lift slightly on hover. */
-  a.shadow-sm,
-  a.shadow-md,
-  a[class*='rounded-2xl'],
-  a[class*='rounded-xl'][class*='border'] {
-    transition:
-      transform 180ms ease,
-      box-shadow 180ms ease,
-      background-color 180ms ease;
-  }
-  a.shadow-sm:hover,
-  a.shadow-md:hover,
-  a[class*='rounded-2xl']:hover,
-  a[class*='rounded-xl'][class*='border']:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lg);
-  }
-  /* All buttons: consistent weight and smooth state changes. */
-  button,
-  a[class*='inline-flex'][class*='font-semibold'] {
-    transition:
-      background-color 150ms ease,
-      border-color 150ms ease,
-      color 150ms ease,
-      box-shadow 150ms ease;
-  }
-}
+/* ---- Custom Tailwind utilities (use like any class: `rail-band`, `train-bg` …) ---- */
 
-@media (prefers-reduced-motion: reduce) {
-  a.shadow-sm:hover,
-  a.shadow-md:hover,
-  a[class*='rounded-2xl']:hover,
-  a[class*='rounded-xl'][class*='border']:hover {
-    transform: none;
-  }
-}
-
-/* Tri-band rule under the header: navy / red / navy. */
-.rail-band {
+/* Tri-band rule: navy / red / navy. */
+@utility rail-band {
   height: 4px;
   background: linear-gradient(90deg, var(--color-navy-800) 0 33%, var(--color-rail-600) 33% 67%, var(--color-navy-800) 67% 100%);
 }
 
 /* Train photograph with a brand-coloured wash so white text stays readable (follows the active theme). */
-.train-bg {
+@utility train-bg {
   background-image:
     linear-gradient(100deg,
       color-mix(in srgb, var(--color-navy-950) 92%, transparent) 0%,
@@ -120,7 +85,7 @@
   background-size: cover;
   background-position: center 60%;
 }
-.train-bg-soft {
+@utility train-bg-soft {
   background-image:
     linear-gradient(180deg,
       color-mix(in srgb, var(--color-navy-950) 82%, transparent) 0%,
@@ -129,8 +94,7 @@
   background-size: cover;
   background-position: center;
 }
-/* Centered variant for the hero (search sits in the middle). */
-.train-bg-center {
+@utility train-bg-center {
   background-image:
     linear-gradient(180deg,
       color-mix(in srgb, var(--color-navy-950) 70%, transparent) 0%,
@@ -139,6 +103,11 @@
     url('/images/train-hero.webp');
   background-size: cover;
   background-position: center 62%;
+}
+
+/* Hover lift for link cards: `card-lift`. */
+@utility card-lift {
+  @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0;
 }
 
 /* =====================================================================

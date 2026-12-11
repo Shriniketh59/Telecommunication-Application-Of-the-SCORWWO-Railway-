@@ -71,7 +71,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map(({ label, value, icon: Icon, tone, href }) => (
-          <Link key={label} href={href} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+          <Link key={label} href={href} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm card-lift">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-slate-500">{label}</p>
               <span className={`rounded-lg p-2 ${tones[tone]}`}>
