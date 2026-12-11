@@ -11,6 +11,7 @@ import { ComplaintStatusBadge } from '@/components/ui/Badges';
 import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
 import { Pagination } from '@/components/ui/Pagination';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
 import { errorMessage } from '@/services/api';
 import { CATEGORY_LABELS, STATUS_LABELS, STATUS_ORDER, formatDateTime } from '@/services/constants';
@@ -18,11 +19,14 @@ import type { AdminComplaint, Paginated } from '@/types';
 
 const PAGE_SIZE = 15;
 
-export function ComplaintList({ initialStatus }: { initialStatus: string }) {
+export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }: { initialStatus: string; initialAssigned: string; initialOverdue: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState('');
   const [status, setStatus] = useState(initialStatus);
   const [category, setCategory] = useState('');
+  const [assigned, setAssigned] = useState(initialAssigned);
+  const [overdue, setOverdue] = useState(initialOverdue);
+  const { admin } = useAdminSession();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Paginated<AdminComplaint> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,14 +37,22 @@ export function ComplaintList({ initialStatus }: { initialStatus: string }) {
     setLoading(true);
     setError('');
     adminApi
-      .complaints({ page, pageSize: PAGE_SIZE, q: debouncedQ.trim() || undefined, status: status || undefined, category: category || undefined })
+      .complaints({
+        page,
+        pageSize: PAGE_SIZE,
+        q: debouncedQ.trim() || undefined,
+        status: status || undefined,
+        category: category || undefined,
+        assigned: assigned || undefined,
+        overdue: overdue ? 'true' : undefined,
+      })
       .then(setData)
       .catch((e) => setError(errorMessage(e)))
       .finally(() => setLoading(false));
-  }, [page, debouncedQ, status, category]);
+  }, [page, debouncedQ, status, category, assigned, overdue]);
 
   useEffect(load, [load]);
-  useEffect(() => setPage(1), [debouncedQ, status, category]);
+  useEffect(() => setPage(1), [debouncedQ, status, category, assigned, overdue]);
 
   return (
     <>
@@ -88,6 +100,17 @@ export function ComplaintList({ initialStatus }: { initialStatus: string }) {
               className="h-10 w-full rounded-lg border border-slate-300 pr-3 pl-9 text-sm focus:border-navy-500 focus:ring-2 focus:ring-navy-200 focus:outline-none"
             />
           </div>
+          {admin?.role !== 'STAFF' && (
+            <FilterSelect value={assigned} onChange={(e) => setAssigned(e.target.value)} aria-label="Filter by assignment">
+              <option value="">Anyone</option>
+              <option value="me">Assigned to me</option>
+              <option value="unassigned">Unassigned</option>
+            </FilterSelect>
+          )}
+          <label className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700">
+            <input type="checkbox" className="h-4 w-4 accent-rail-600" checked={overdue} onChange={(e) => setOverdue(e.target.checked)} />
+            Overdue only
+          </label>
           <FilterSelect value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
             <option value="">All categories</option>
             {Object.entries(CATEGORY_LABELS).map(([v, l]) => (
@@ -112,7 +135,7 @@ export function ComplaintList({ initialStatus }: { initialStatus: string }) {
                   <th scope="col" className="px-4 py-3 font-medium">Complaint ID</th>
                   <th scope="col" className="px-4 py-3 font-medium">Landline</th>
                   <th scope="col" className="px-4 py-3 font-medium">Category</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Mobile</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Assigned / due</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>
                   <th scope="col" className="px-4 py-3 font-medium">Submitted</th>
                 </tr>
@@ -134,7 +157,15 @@ export function ComplaintList({ initialStatus }: { initialStatus: string }) {
                       <p className="text-slate-700">{CATEGORY_LABELS[c.complaintCategory]}</p>
                       <p className="max-w-xs truncate text-xs text-slate-500">{c.description}</p>
                     </td>
-                    <td className="px-4 py-3 font-mono text-slate-700">{c.mobileNumber}</td>
+                    <td className="px-4 py-3">
+                      <p className="text-slate-800">{c.assignedTo?.username ?? <span className="text-slate-400">Unassigned</span>}</p>
+                      {c.dueAt && (
+                        <p className={`text-xs ${c.overdue ? 'font-semibold text-rail-600' : 'text-slate-500'}`}>
+                          {c.overdue ? 'Overdue · ' : 'Due '}
+                          {formatDateTime(c.dueAt)}
+                        </p>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <ComplaintStatusBadge status={c.status} />
                     </td>

@@ -50,7 +50,8 @@ export function PublicFooter() {
           <ul className="mt-4 space-y-2 text-sm">
             <li><Link href="/" className="hover:text-white">Home</Link></li>
             <li><Link href="/about" className="hover:text-white">About us &amp; network map</Link></li>
-            <li><Link href="/search" className="hover:text-white">Landline directory</Link></li>
+            <li><Link href="/directory" className="hover:text-white">Browse directory &amp; map</Link></li>
+            <li><Link href="/notices" className="hover:text-white">Notices &amp; news</Link></li>
             <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>
           </ul>
         </div>

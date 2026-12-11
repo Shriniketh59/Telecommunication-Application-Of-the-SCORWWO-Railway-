@@ -1,15 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Megaphone, Pause, Play } from 'lucide-react';
-import { ANNOUNCEMENTS } from './announcements';
+import { ANNOUNCEMENTS as FALLBACK } from './announcements';
+import { publicApi } from '@/services/publicApi';
 
 /** Scrolling announcements strip with a pause/play control (as on government portals). */
 export function AnnouncementTicker() {
   const [stopped, setStopped] = useState(false); // pause button
   const [hover, setHover] = useState(false);
   const paused = stopped || hover;
+  // Published notices from the admin "Notices" manager; built-in list until they load or if there are none.
+  const [ANNOUNCEMENTS, setAnnouncements] = useState<{ text: string; href?: string }[]>(FALLBACK);
+  useEffect(() => {
+    publicApi
+      .noticeTicker()
+      .then(({ items }) => {
+        if (items.length) setAnnouncements(items.map((n) => ({ text: n.title, href: n.linkUrl ?? `/notices/${n.id}` })));
+      })
+      .catch(() => {});
+  }, []);
   // Rendered twice back-to-back so the loop is seamless (animation moves -50%).
   const items = [...ANNOUNCEMENTS, ...ANNOUNCEMENTS];
 

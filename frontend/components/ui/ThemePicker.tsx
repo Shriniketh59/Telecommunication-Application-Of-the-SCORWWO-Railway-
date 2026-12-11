@@ -38,7 +38,7 @@ export function ThemePicker() {
   }, []);
 
   return (
-    <div ref={ref} className="fixed bottom-4 left-4 z-40 print:hidden">
+    <div ref={ref} className="fixed bottom-4 left-4 z-40 lg:left-[16rem] print:hidden">
       {open && (
         <div role="dialog" aria-label="Choose a style" className="mb-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
           <p className="px-2 pt-1 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">Website style</p>

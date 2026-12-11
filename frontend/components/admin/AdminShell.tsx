@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, ClipboardList, FileClock, Globe, LayoutDashboard, LogOut, Menu, Phone, X } from 'lucide-react';
+import { BarChart3, Bell, ClipboardList, FileClock, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
 import { BrandLogos } from '@/components/layout/Brand';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
@@ -11,11 +11,17 @@ import { formatDateTime, humanize } from '@/services/constants';
 import { Spinner } from '@/components/ui/States';
 import type { AdminNotification } from '@/types';
 
-const NAV = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/admin/landlines', label: 'Landlines', icon: Phone },
-  { href: '/admin/complaints', label: 'Complaints', icon: ClipboardList },
-  { href: '/admin/audit-logs', label: 'Audit logs', icon: FileClock, superOnly: true },
+type Role = 'SUPER_ADMIN' | 'ADMIN' | 'STAFF' | 'VIEWER';
+const ALL: Role[] = ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'VIEWER'];
+const NAV: { href: string; label: string; icon: typeof Phone; exact?: boolean; roles: Role[] }[] = [
+  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true, roles: ALL },
+  { href: '/admin/complaints', label: 'Complaints', icon: ClipboardList, roles: ALL },
+  { href: '/admin/landlines', label: 'Landlines', icon: Phone, roles: ALL },
+  { href: '/admin/notices', label: 'Notices & news', icon: Megaphone, roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/reports', label: 'Reports', icon: BarChart3, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
+  { href: '/admin/users', label: 'Users', icon: Users, roles: ['SUPER_ADMIN'] },
+  { href: '/admin/audit-logs', label: 'Audit logs', icon: FileClock, roles: ['SUPER_ADMIN'] },
+  { href: '/admin/profile', label: 'My profile', icon: UserRound, roles: ALL },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -27,7 +33,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   if (loading || !admin) return <Spinner label="Checking session…" className="min-h-screen" />;
 
-  const nav = NAV.filter((n) => !n.superOnly || admin.role === 'SUPER_ADMIN');
+  const nav = admin.mustChangePassword ? NAV.filter((n) => n.href === '/admin/profile') : NAV.filter((n) => n.roles.includes(admin.role));
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
 
   const sidebar = (

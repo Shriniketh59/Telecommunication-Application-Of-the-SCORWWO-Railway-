@@ -2,10 +2,11 @@
 
 import { use, useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Download, Lock, Phone, XCircle } from 'lucide-react';
+import { AlarmClock, ArrowLeft, CheckCircle2, Download, Lock, MapPin, Phone, Star, UserCheck, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
-import { SelectField, TextArea } from '@/components/ui/Field';
+import { SelectField, TextArea, TextField } from '@/components/ui/Field';
+import { MapView } from '@/components/map/MapView';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
 import { ComplaintTimeline } from '@/components/complaints/ComplaintTimeline';
 import { ErrorState, Spinner } from '@/components/ui/States';
@@ -19,7 +20,7 @@ import type { AdminComplaint, ComplaintStatus } from '@/types';
 
 export default function ComplaintDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { canWrite } = useAdminSession();
+  const { canWrite, canWorkComplaints } = useAdminSession();
   const [complaint, setComplaint] = useState<AdminComplaint | null>(null);
   const [error, setError] = useState('');
 
@@ -61,7 +62,7 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
                 label="Attachment"
                 value={
                   c.attachment ? (
-                    canWrite ? (
+                    canWorkComplaints ? (
                       <a href={adminApi.attachmentUrl(c.id)} className="inline-flex items-center gap-1.5 text-navy-700 hover:underline">
                         <Download className="h-4 w-4" aria-hidden /> {c.attachment.name} ({Math.ceil(c.attachment.size / 1024)} KB)
                       </a>
@@ -94,6 +95,40 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
             </dl>
           </Card>
 
+          {c.feedback && (
+            <Card>
+              <CardHeader title="Citizen feedback" description={`Received ${formatDateTime(c.feedback.createdAt)}`} />
+              <div className="px-5 py-4">
+                <div className="flex items-center gap-1" aria-label={`${c.feedback.rating} out of 5 stars`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star key={n} className={`h-5 w-5 ${c.feedback!.rating >= n ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} aria-hidden />
+                  ))}
+                  <span className="ml-2 text-sm font-semibold text-slate-700">{c.feedback.rating}/5</span>
+                </div>
+                {c.feedback.comment && <p className="mt-2 text-sm text-slate-700">“{c.feedback.comment}”</p>}
+              </div>
+            </Card>
+          )}
+
+          {c.landline.latitude != null && c.landline.longitude != null && (
+            <Card>
+              <CardHeader
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <MapPin className="h-5 w-5 text-rail-600" aria-hidden /> Office location
+                  </span>
+                }
+                description={`${c.landline.officeName} · ${c.landline.location}${c.landline.section ? ` · ${c.landline.section}` : ''}`}
+              />
+              <div className="p-4">
+                <MapView
+                  height={260}
+                  points={[{ id: c.landline.landlineNumber, lat: c.landline.latitude, lng: c.landline.longitude, title: c.landline.landlineNumber, subtitle: c.landline.officeName }]}
+                />
+              </div>
+            </Card>
+          )}
+
           <Card>
             <CardHeader title="Status history" description="Every change with timestamp and responsible admin." />
             <div className="px-5 py-5">
@@ -110,8 +145,9 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
           </Card>
         </div>
 
-        <div className="xl:col-span-2">
-          {canWrite ? (
+        <div className="space-y-6 xl:col-span-2">
+          <AssignmentPanel complaint={c} canAssign={canWrite} onUpdated={setComplaint} />
+          {canWorkComplaints ? (
             <UpdatePanel complaint={c} onUpdated={setComplaint} />
           ) : (
             <Card className="p-5 text-sm text-slate-600">
@@ -122,6 +158,104 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
     </>
+  );
+}
+
+function toLocalInput(iso: string | null) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function AssignmentPanel({ complaint: c, canAssign, onUpdated }: { complaint: AdminComplaint; canAssign: boolean; onUpdated: (c: AdminComplaint) => void }) {
+  const toast = useToast();
+  const [people, setPeople] = useState<{ id: string; username: string; role: string }[]>([]);
+  const [assignee, setAssignee] = useState(c.assignedTo?.id ?? '');
+  const [due, setDue] = useState(toLocalInput(c.dueAt));
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setAssignee(c.assignedTo?.id ?? '');
+    setDue(toLocalInput(c.dueAt));
+  }, [c.assignedTo?.id, c.dueAt]);
+
+  useEffect(() => {
+    if (canAssign) adminApi.assignable().then((r) => setPeople(r.items)).catch(() => {});
+  }, [canAssign]);
+
+  const changed = assignee !== (c.assignedTo?.id ?? '') || due !== toLocalInput(c.dueAt);
+  const save = async () => {
+    setSaving(true);
+    try {
+      const data: { assignedToId?: string | null; dueAt?: string | null } = {};
+      if (assignee !== (c.assignedTo?.id ?? '')) data.assignedToId = assignee || null;
+      if (due !== toLocalInput(c.dueAt)) data.dueAt = due ? new Date(due).toISOString() : null;
+      const r = await adminApi.updateComplaint(c.id, data);
+      toast.success('Assignment updated');
+      onUpdated(r.complaint);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader
+        title={
+          <span className="inline-flex items-center gap-2">
+            <UserCheck className="h-5 w-5 text-navy-700" aria-hidden /> Assignment &amp; SLA
+          </span>
+        }
+      />
+      <div className="space-y-4 px-5 py-4 text-sm">
+        <div className="flex flex-wrap gap-2">
+          {c.overdue ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-rail-50 px-3 py-1 text-xs font-bold text-rail-700 ring-1 ring-rail-100">
+              <AlarmClock className="h-3.5 w-3.5" aria-hidden /> Overdue{c.escalatedAt ? ' · escalated' : ''}
+            </span>
+          ) : c.dueAt && !c.resolvedAt ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-800">
+              <AlarmClock className="h-3.5 w-3.5" aria-hidden /> Due {formatDateTime(c.dueAt)}
+            </span>
+          ) : null}
+          {c.resolvedAt && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+              Resolved {formatDateTime(c.resolvedAt)}
+              {c.dueAt && ` · ${new Date(c.resolvedAt) <= new Date(c.dueAt) ? 'within SLA' : 'after SLA'}`}
+            </span>
+          )}
+        </div>
+        {canAssign ? (
+          <>
+            <SelectField label="Assigned to" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+              <option value="">— Unassigned —</option>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.username} ({p.role.replace('_', ' ').toLowerCase()})
+                </option>
+              ))}
+            </SelectField>
+            <TextField label="Resolution target (due)" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
+            <Button onClick={save} disabled={!changed} loading={saving} className="w-full">
+              Save assignment
+            </Button>
+          </>
+        ) : (
+          <dl className="space-y-1">
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Assigned to</dt>
+              <dd className="font-semibold">{c.assignedTo?.username ?? 'Unassigned'}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Due</dt>
+              <dd className="font-semibold">{c.dueAt ? formatDateTime(c.dueAt) : '—'}</dd>
+            </div>
+          </dl>
+        )}
+      </div>
+    </Card>
   );
 }
 
@@ -178,7 +312,7 @@ function UpdatePanel({ complaint, onUpdated }: { complaint: AdminComplaint; onUp
   };
 
   return (
-    <Card className="sticky top-20">
+    <Card>
       <CardHeader title="Update complaint" description={allowed.length ? 'Change status and add remarks.' : 'This complaint is closed.'} />
       <form onSubmit={onSubmit} noValidate className="space-y-4 px-5 py-4">
         {allowed.length > 0 && (

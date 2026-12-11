@@ -1,6 +1,11 @@
 import { apiFetch } from './api';
 import type {
   Admin,
+  AdminAccount,
+  AdminNotice,
+  AdminRole,
+  ComplaintReport,
+  NoticeCategory,
   AdminComplaint,
   AdminNotification,
   AuditLogEntry,
@@ -23,7 +28,17 @@ const qs = (params: Record<string, string | number | undefined>) =>
 
 export const authApi = {
   login: (identifier: string, password: string) =>
-    apiFetch<{ admin: Admin; expiresInMinutes: number }>('/auth/login', { method: 'POST', json: { identifier, password } }),
+    apiFetch<{ admin?: Admin; expiresInMinutes?: number; requires2fa?: boolean; challenge?: string }>('/auth/login', {
+      method: 'POST',
+      json: { identifier, password },
+    }),
+  login2fa: (challenge: string, code: string) =>
+    apiFetch<{ admin: Admin; expiresInMinutes: number }>('/auth/login/2fa', { method: 'POST', json: { challenge, code } }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    apiFetch<{ message: string }>('/auth/change-password', { method: 'POST', json: { currentPassword, newPassword } }),
+  setup2fa: () => apiFetch<{ otpauthUrl: string; secret: string; qrDataUrl: string }>('/auth/2fa/setup', { method: 'POST' }),
+  enable2fa: (code: string) => apiFetch<{ message: string }>('/auth/2fa/enable', { method: 'POST', json: { code } }),
+  disable2fa: (password: string, code: string) => apiFetch<{ message: string }>('/auth/2fa/disable', { method: 'POST', json: { password, code } }),
   me: () => apiFetch<{ admin: Admin }>('/auth/me'),
   logout: () => apiFetch<{ message: string }>('/auth/logout', { method: 'POST' }),
 };
@@ -60,15 +75,56 @@ export const adminApi = {
   complaintsExportUrl: (params: { q?: string; status?: string; category?: string }) => `/api/admin/complaints/export?${qs(params)}`,
 
   // Complaints
-  complaints: (params: { page?: number; pageSize?: number; q?: string; status?: string; category?: string }) =>
+  complaints: (params: { page?: number; pageSize?: number; q?: string; status?: string; category?: string; assigned?: string; overdue?: string }) =>
     apiFetch<Paginated<AdminComplaint>>(`/admin/complaints?${qs(params)}`, opts),
   complaint: (id: string) => apiFetch<{ complaint: AdminComplaint }>(`/admin/complaints/${id}`, opts),
+  assignable: () => apiFetch<{ items: { id: string; username: string; role: AdminRole }[] }>('/admin/complaints/assignable', opts),
   updateComplaint: (
     id: string,
-    data: { status?: ComplaintStatus; internalRemarks?: string; resolutionRemarks?: string; rejectionReason?: string },
+    data: {
+      status?: ComplaintStatus;
+      internalRemarks?: string;
+      resolutionRemarks?: string;
+      rejectionReason?: string;
+      assignedToId?: string | null;
+      dueAt?: string | null;
+    },
   ) => apiFetch<{ complaint: AdminComplaint; message: string }>(`/admin/complaints/${id}`, { ...opts, method: 'PATCH', json: data }),
   attachmentUrl: (id: string) => `/api/admin/complaints/${id}/attachment`,
+
+  // Notices
+  notices: (params: { page?: number; pageSize?: number; status?: string; category?: string; q?: string }) =>
+    apiFetch<Paginated<AdminNotice>>(`/admin/notices?${qs(params)}`, opts),
+  createNotice: (data: NoticeInput) => apiFetch<{ notice: AdminNotice; message: string }>('/admin/notices', { ...opts, method: 'POST', json: data }),
+  updateNotice: (id: string, data: Partial<NoticeInput>) =>
+    apiFetch<{ notice: AdminNotice; message: string }>(`/admin/notices/${id}`, { ...opts, method: 'PUT', json: data }),
+  deleteNotice: (id: string) => apiFetch<{ message: string }>(`/admin/notices/${id}`, { ...opts, method: 'DELETE' }),
+
+  // Reports
+  report: (params: { from?: string; to?: string }) => apiFetch<ComplaintReport>(`/admin/reports?${qs(params)}`, opts),
+  reportExportUrl: (params: { from?: string; to?: string }) => `/api/admin/reports/export?${qs(params)}`,
+
+  // Admin accounts
+  users: () => apiFetch<{ items: AdminAccount[] }>('/admin/users', opts),
+  createUser: (data: { username: string; email: string; role: AdminRole }) =>
+    apiFetch<{ admin: AdminAccount; temporaryPassword: string; message: string }>('/admin/users', { ...opts, method: 'POST', json: data }),
+  updateUser: (id: string, data: { role?: AdminRole; isActive?: boolean }) =>
+    apiFetch<{ admin: AdminAccount; message: string }>(`/admin/users/${id}`, { ...opts, method: 'PATCH', json: data }),
+  resetUserPassword: (id: string) =>
+    apiFetch<{ temporaryPassword: string; message: string }>(`/admin/users/${id}/reset-password`, { ...opts, method: 'POST' }),
+  resetUser2fa: (id: string) => apiFetch<{ message: string }>(`/admin/users/${id}/reset-2fa`, { ...opts, method: 'POST' }),
 
   auditLogs: (params: { page?: number; pageSize?: number; action?: string; entityType?: string }) =>
     apiFetch<Paginated<AuditLogEntry>>(`/admin/audit-logs?${qs(params)}`, opts),
 };
+
+export interface NoticeInput {
+  title: string;
+  body: string;
+  category: NoticeCategory;
+  linkUrl: string | null;
+  isPinned: boolean;
+  showInTicker: boolean;
+  status: 'DRAFT' | 'PUBLISHED';
+  expiresAt: string | null;
+}

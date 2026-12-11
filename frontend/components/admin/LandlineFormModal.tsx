@@ -8,9 +8,10 @@ import { useToast } from '@/components/ui/Toast';
 import { adminApi } from '@/services/adminApi';
 import { ApiError, errorMessage } from '@/services/api';
 import { normalizeDigits } from '@/services/constants';
+import { MapView } from '@/components/map/MapView';
 import type { Landline, LandlineInput } from '@/types';
 
-type FormState = Omit<LandlineInput, 'section'> & { section: string };
+type FormState = Omit<LandlineInput, 'section' | 'latitude' | 'longitude'> & { section: string; latitude: string; longitude: string };
 type Errors = Partial<Record<keyof FormState, string>>;
 
 const empty: FormState = {
@@ -22,6 +23,8 @@ const empty: FormState = {
   section: '',
   operationalStatus: 'ACTIVE',
   isPublic: true,
+  latitude: '',
+  longitude: '',
 };
 
 interface Props {
@@ -42,7 +45,11 @@ export function LandlineFormModal({ open, landline, divisions, onClose, onSaved 
   useEffect(() => {
     if (!open) return;
     setErrors({});
-    setForm(landline ? { ...landline, section: landline.section ?? '' } : empty);
+    setForm(
+      landline
+        ? { ...landline, section: landline.section ?? '', latitude: landline.latitude?.toString() ?? '', longitude: landline.longitude?.toString() ?? '' }
+        : empty,
+    );
   }, [open, landline]);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
@@ -64,6 +71,11 @@ export function LandlineFormModal({ open, landline, divisions, onClose, onSaved 
       else if (v.length > max) e[k] = `${label} must be at most ${max} characters.`;
     }
     if (form.section.trim().length > 160) e.section = 'At most 160 characters.';
+    const lat = form.latitude.trim();
+    const lng = form.longitude.trim();
+    if (Boolean(lat) !== Boolean(lng)) e.latitude = 'Enter both latitude and longitude, or leave both empty.';
+    if (lat && !(Number(lat) >= -90 && Number(lat) <= 90)) e.latitude = 'Latitude must be between -90 and 90.';
+    if (lng && !(Number(lng) >= -180 && Number(lng) <= 180)) e.longitude = 'Longitude must be between -180 and 180.';
     return e;
   };
 
@@ -97,6 +109,8 @@ export function LandlineFormModal({ open, landline, divisions, onClose, onSaved 
       section: form.section.trim() || null,
       operationalStatus: form.operationalStatus,
       isPublic: form.isPublic,
+      latitude: form.latitude.trim() ? Number(form.latitude) : null,
+      longitude: form.longitude.trim() ? Number(form.longitude) : null,
     };
 
     setSaving(true);
@@ -181,6 +195,43 @@ export function LandlineFormModal({ open, landline, divisions, onClose, onSaved 
             />
             Approved for public directory search
           </label>
+        </div>
+
+        <div className="space-y-3 border-t border-slate-100 pt-4 sm:col-span-2">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-sm font-medium text-slate-700">Office location on map (optional)</p>
+              <p className="text-xs text-slate-500">Click the map to drop the pin, or type the coordinates.</p>
+            </div>
+            {(form.latitude || form.longitude) && (
+              <button
+                type="button"
+                className="text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => setForm((f) => ({ ...f, latitude: '', longitude: '' }))}
+              >
+                Remove location
+              </button>
+            )}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField label="Latitude" inputMode="decimal" placeholder="16.5175" value={form.latitude} onChange={(e) => set('latitude', e.target.value)} error={errors.latitude} />
+            <TextField label="Longitude" inputMode="decimal" placeholder="80.6198" value={form.longitude} onChange={(e) => set('longitude', e.target.value)} error={errors.longitude} />
+          </div>
+          {open && (
+            <MapView
+              height={240}
+              zoom={form.latitude ? 15 : 7}
+              points={
+                form.latitude && form.longitude && Number.isFinite(Number(form.latitude)) && Number.isFinite(Number(form.longitude))
+                  ? [{ id: 'pin', lat: Number(form.latitude), lng: Number(form.longitude), title: form.landlineNumber || 'Office' }]
+                  : []
+              }
+              onPick={(lat, lng) => {
+                setForm((f) => ({ ...f, latitude: String(lat), longitude: String(lng) }));
+                setErrors((er) => ({ ...er, latitude: undefined, longitude: undefined }));
+              }}
+            />
+          )}
         </div>
       </form>
     </Modal>

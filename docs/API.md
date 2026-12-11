@@ -49,6 +49,15 @@ Type-ahead (≥ 2 digits, or ≥ 2 characters for a name). Returns `{ query, sug
 Aggregate numbers for the home page (public landlines only, cached 60 s):
 `{ landlines, activeLandlines, divisions, departments, complaintsRegistered, complaintsResolved, generatedAt }`.
 
+### `GET /api/notices?page&pageSize&category` · `GET /api/notices/:id` · `GET /api/notices/ticker`
+Published, non-expired notices (pinned first). `category`: `NOTICE` · `NEWS` · `CIRCULAR` · `EVENT`. The ticker returns up to 10 items marked "show in ticker".
+
+### `GET /api/directory?division&department`
+All public landlines (≤ 5000) with `latitude`/`longitude` for the map, plus the list of divisions and departments.
+
+### `GET /api/directory/pdf?division&department`
+The same list as a printable A4 PDF, grouped by division. Rate limited (10 / hour / IP).
+
 ### `GET /api/complaints/meta`
 Complaint categories and attachment settings.
 
@@ -92,6 +101,9 @@ Citizen view (no internal remarks, no admin names, mobile masked):
 ### `GET /api/track/complaint`
 Returns the verified complaint again while the `rly_track` cookie is valid (`401` otherwise).
 
+### `POST /api/track/feedback`
+`{ "rating": 1-5, "comment"?: string }` — needs the `rly_track` cookie from OTP verification. Allowed once, only when the complaint is RESOLVED or CLOSED.
+
 ### `POST /api/track/end`
 Clears the tracking cookie.
 
@@ -109,6 +121,12 @@ There is **no sign-up endpoint**. Admins are created with `npm run seed` or `npm
 Sets `rly_admin` (JWT, HTTP-only, SameSite=Strict, Secure in production) and `rly_csrf` (readable). Rate limit 10 / 15 min / IP.
 
 ### `GET /api/auth/me` → `{ admin }`
+### `POST /api/auth/login/2fa`
+When `login` answers `{ requires2fa: true, challenge }`, send `{ challenge, code }` (6-digit authenticator code, challenge valid 5 min) to finish signing in.
+
+### `POST /api/auth/2fa/setup` · `/2fa/enable` `{code}` · `/2fa/disable` `{password, code}`
+Turn on authenticator-app two-step login (setup returns a QR code `qrDataUrl` and the key).
+
 ### `POST /api/auth/logout` — invalidates **all** sessions of that admin (token version bump).
 ### `POST /api/auth/change-password` — `{ currentPassword, newPassword }` (≥ 10 chars, upper/lower/digit).
 
@@ -118,7 +136,9 @@ Sets `rly_admin` (JWT, HTTP-only, SameSite=Strict, Secure in production) and `rl
 
 ## Admin endpoints (`/api/admin`, authenticated)
 
-Roles: `SUPER_ADMIN` (everything), `ADMIN` (manage landlines + complaints), `VIEWER` (read-only; mobile numbers masked).
+Roles: `SUPER_ADMIN` (everything), `ADMIN` (landlines, notices, all complaints, assigning), `STAFF` (field staff — sees and updates only complaints assigned to them), `VIEWER` (read-only; mobile numbers masked).
+
+Accounts created or reset by a super admin get `mustChangePassword`; every `/api/admin/*` call returns 403 until they change it via `/api/auth/change-password`.
 
 | Method & path | Roles | Description |
 |---|---|---|
@@ -141,7 +161,16 @@ Roles: `SUPER_ADMIN` (everything), `ADMIN` (manage landlines + complaints), `VIE
 | `GET /complaints/:id` | all | Full detail incl. history with responsible admin |
 | `PATCH /complaints/:id` | SUPER_ADMIN, ADMIN | `{ status?, internalRemarks?, resolutionRemarks?, rejectionReason? }` |
 | `GET /complaints/:id/attachment` | SUPER_ADMIN, ADMIN | Download attachment |
+| `GET /complaints/assignable` | all | Active admins / staff complaints can be assigned to |
+| `GET /complaints?assigned=me\|unassigned&overdue=true` | all | Extra filters (STAFF are always limited to their own) |
+| `PATCH /complaints/:id` `{ assignedToId?, dueAt? }` | SUPER_ADMIN, ADMIN | Assign / re-assign and change the resolution target |
+| `GET /notices` · `POST /notices` · `PUT /notices/:id` · `DELETE /notices/:id` | SUPER_ADMIN, ADMIN | Manage notices (draft / published, pinned, ticker, expiry, link) |
+| `GET /reports?from&to` · `GET /reports/export` | SUPER_ADMIN, ADMIN, VIEWER | Monthly volumes, by category / division / status, avg & median resolution time, SLA compliance, top landlines, ratings |
+| `GET /users` · `POST /users` · `PATCH /users/:id` | SUPER_ADMIN | List / create (temporary password returned once) / change role or deactivate |
+| `POST /users/:id/reset-password` · `POST /users/:id/reset-2fa` | SUPER_ADMIN | Issue a new temporary password / turn off two-step login |
 | `GET /audit-logs?page&pageSize&action&entityType&adminId` | SUPER_ADMIN | Audit trail |
+
+**SLA:** every new complaint gets `dueAt` = registration time + target hours by category (not working 24 h, incoming/outgoing 48 h, voice quality / disconnection 72 h, other 96 h). Every 10 minutes the API marks open complaints past `dueAt` as escalated and adds an "Overdue" admin notification (once per complaint).
 
 Landline body:
 ```json

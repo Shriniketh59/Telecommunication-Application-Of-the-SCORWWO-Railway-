@@ -1,5 +1,19 @@
 import { apiFetch } from './api';
-import type { ComplaintCreated, ComplaintMeta, PublicStats, SearchResponse, Suggestion, TrackedComplaint } from '@/types';
+import type {
+  ComplaintCreated,
+  ComplaintMeta,
+  DirectoryResponse,
+  NoticeCategory,
+  Paginated,
+  PublicNotice,
+  PublicStats,
+  SearchResponse,
+  Suggestion,
+  TrackedComplaint,
+} from '@/types';
+
+const qs = (p: Record<string, string | number | undefined>) =>
+  new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString();
 
 export const publicApi = {
   search: (q: string, page = 1, pageSize = 10, signal?: AbortSignal) =>
@@ -24,4 +38,15 @@ export const publicApi = {
   trackedComplaint: () => apiFetch<{ complaint: TrackedComplaint }>('/track/complaint'),
 
   endTracking: () => apiFetch<{ message: string }>('/track/end', { method: 'POST' }),
+
+  submitFeedback: (rating: number, comment: string) =>
+    apiFetch<{ complaint: TrackedComplaint; message: string }>('/track/feedback', { method: 'POST', json: { rating, comment } }),
+
+  notices: (params: { page?: number; pageSize?: number; category?: NoticeCategory | '' }) =>
+    apiFetch<Paginated<PublicNotice>>(`/notices?${qs(params)}`),
+  notice: (id: string) => apiFetch<{ notice: PublicNotice }>(`/notices/${id}`),
+  noticeTicker: () => apiFetch<{ items: { id: string; title: string; linkUrl: string | null }[] }>('/notices/ticker'),
+
+  directory: (params: { division?: string; department?: string }) => apiFetch<DirectoryResponse>(`/directory?${qs(params)}`),
+  directoryPdfUrl: (params: { division?: string; department?: string }) => `/api/directory/pdf?${qs(params)}`,
 };

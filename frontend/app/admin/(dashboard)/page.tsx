@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, CheckCircle2, ClipboardList, Phone, PhoneOff, PhoneCall } from 'lucide-react';
+import { AlarmClock, AlertCircle, CheckCircle2, ClipboardList, Phone, PhoneCall, PhoneOff, UserCheck, UserX } from 'lucide-react';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
@@ -37,6 +37,9 @@ export default function DashboardPage() {
     { label: 'Total complaints', value: data.complaints.total, icon: ClipboardList, tone: 'navy', href: '/admin/complaints' },
     { label: 'Pending complaints', value: data.complaints.pending, icon: AlertCircle, tone: 'amber', href: '/admin/complaints?status=SUBMITTED' },
     { label: 'Resolved complaints', value: data.complaints.resolved, icon: CheckCircle2, tone: 'green', href: '/admin/complaints?status=RESOLVED' },
+    { label: 'Overdue (past SLA)', value: data.complaints.overdue, icon: AlarmClock, tone: 'red', href: '/admin/complaints?overdue=true' },
+    { label: 'Unassigned open', value: data.complaints.unassigned, icon: UserX, tone: 'amber', href: '/admin/complaints?assigned=unassigned' },
+    { label: 'Assigned to me', value: data.complaints.myOpen, icon: UserCheck, tone: 'navy', href: '/admin/complaints?assigned=me' },
   ] as const;
 
   const tones = {
@@ -44,6 +47,7 @@ export default function DashboardPage() {
     green: 'bg-emerald-50 text-emerald-700',
     slate: 'bg-slate-100 text-slate-600',
     amber: 'bg-amber-50 text-amber-700',
+    red: 'bg-rail-50 text-rail-600',
   };
 
   const maxStatus = Math.max(1, ...Object.values(data.complaints.byStatus).map((v) => v ?? 0));

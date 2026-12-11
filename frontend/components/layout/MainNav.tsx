@@ -9,7 +9,8 @@ import { ABOUT_SECTIONS } from '@/components/about/sections';
 const LINKS = [
   { href: '/', label: 'Home', exact: true },
   { href: '/about', label: 'About Us', children: ABOUT_SECTIONS },
-  { href: '/search', label: 'Landline Directory' },
+  { href: '/directory', label: 'Directory' },
+  { href: '/notices', label: 'Notices' },
   { href: '/complaint', label: 'Register Complaint' },
   { href: '/track', label: 'Track Complaint' },
   { href: '/contact', label: 'Contact Us' },

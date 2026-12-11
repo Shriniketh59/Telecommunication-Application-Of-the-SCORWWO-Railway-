@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Building2, Copy, MapPin, MessageSquareWarning, Network, Phone, PhoneCall, Users } from 'lucide-react';
+import { Building2, Copy, Map as MapIcon, MapPin, MessageSquareWarning, Network, Phone, PhoneCall, Users } from 'lucide-react';
 import { LineStatusBadge } from '@/components/ui/Badges';
 import { useToast } from '@/components/ui/Toast';
 import type { LandlineSearchResult } from '@/types';
@@ -56,6 +56,14 @@ export function LandlineCard({ item }: { item: LandlineSearchResult }) {
         >
           <Copy className="h-3.5 w-3.5" aria-hidden /> Copy
         </button>
+        {item.latitude != null && item.longitude != null && (
+          <Link
+            href={`/directory?view=map&focus=${item.landlineNumber}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-navy-800 hover:bg-slate-50"
+          >
+            <MapIcon className="h-3.5 w-3.5" aria-hidden /> Map
+          </Link>
+        )}
         <Link
           href={`/complaint?landline=${encodeURIComponent(item.landlineNumber)}`}
           className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-rail-600 hover:text-rail-700 hover:underline"

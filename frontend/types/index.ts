@@ -1,5 +1,5 @@
 export type OperationalStatus = 'ACTIVE' | 'INACTIVE';
-export type AdminRole = 'SUPER_ADMIN' | 'ADMIN' | 'VIEWER';
+export type AdminRole = 'SUPER_ADMIN' | 'ADMIN' | 'STAFF' | 'VIEWER';
 export type ComplaintCategory =
   | 'LANDLINE_NOT_WORKING'
   | 'INCOMING_NOT_WORKING'
@@ -26,7 +26,56 @@ export interface LandlineSearchResult {
   location: string;
   section: string | null;
   operationalStatus: OperationalStatus;
+  latitude?: number | null;
+  longitude?: number | null;
   matchType: 'exact' | 'prefix' | 'partial' | 'name';
+}
+
+export interface DirectoryEntry {
+  landlineNumber: string;
+  department: string;
+  officeName: string;
+  railwayDivision: string;
+  location: string;
+  section: string | null;
+  operationalStatus: OperationalStatus;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface DirectoryResponse {
+  items: DirectoryEntry[];
+  total: number;
+  divisions: string[];
+  departments: string[];
+}
+
+export type NoticeCategory = 'NOTICE' | 'NEWS' | 'CIRCULAR' | 'EVENT';
+
+export interface PublicNotice {
+  id: string;
+  title: string;
+  body: string;
+  category: NoticeCategory;
+  linkUrl: string | null;
+  isPinned: boolean;
+  publishedAt: string;
+  expiresAt: string | null;
+}
+
+export interface AdminNotice extends Omit<PublicNotice, 'publishedAt'> {
+  status: 'DRAFT' | 'PUBLISHED';
+  showInTicker: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: { username: string } | null;
+}
+
+export interface Feedback {
+  rating: number;
+  comment: string | null;
+  createdAt: string;
 }
 
 export interface SearchResponse {
@@ -81,6 +130,10 @@ export interface TrackedComplaint {
   status: ComplaintStatus;
   rejectionReason: string | null;
   latestRemarks: string | null;
+  officeLocation: string;
+  coordinates: { lat: number; lng: number } | null;
+  feedback: Feedback | null;
+  canGiveFeedback: boolean;
   mobileMasked: string;
   submittedAt: string;
   updatedAt: string;
@@ -94,6 +147,22 @@ export interface Admin {
   email: string;
   role: AdminRole;
   lastLoginAt: string | null;
+  totpEnabled: boolean;
+  mustChangePassword: boolean;
+}
+
+export interface AdminAccount {
+  id: string;
+  username: string;
+  email: string;
+  role: AdminRole;
+  isActive: boolean;
+  totpEnabled: boolean;
+  mustChangePassword: boolean;
+  lastLoginAt: string | null;
+  lockedUntil: string | null;
+  createdAt: string;
+  _count?: { assignedComplaints: number };
 }
 
 export interface Landline {
@@ -106,6 +175,8 @@ export interface Landline {
   section: string | null;
   operationalStatus: OperationalStatus;
   isPublic: boolean;
+  latitude: number | null;
+  longitude: number | null;
   createdAt: string;
   updatedAt: string;
   _count?: { complaints: number };
@@ -113,7 +184,7 @@ export interface Landline {
 
 export type LandlineInput = Pick<
   Landline,
-  'landlineNumber' | 'department' | 'officeName' | 'railwayDivision' | 'location' | 'section' | 'operationalStatus' | 'isPublic'
+  'landlineNumber' | 'department' | 'officeName' | 'railwayDivision' | 'location' | 'section' | 'operationalStatus' | 'isPublic' | 'latitude' | 'longitude'
 >;
 
 export interface ImportSummary {
@@ -128,7 +199,7 @@ export interface ImportSummary {
 export interface AdminComplaint {
   id: string;
   complaintNumber: string;
-  landline: Pick<Landline, 'id' | 'landlineNumber' | 'officeName' | 'department' | 'railwayDivision' | 'location'>;
+  landline: Pick<Landline, 'id' | 'landlineNumber' | 'officeName' | 'department' | 'railwayDivision' | 'location' | 'section' | 'latitude' | 'longitude'>;
   mobileNumber: string;
   mobileMasked: string;
   complaintCategory: ComplaintCategory;
@@ -138,6 +209,13 @@ export interface AdminComplaint {
   resolutionRemarks: string | null;
   rejectionReason: string | null;
   attachment: { name: string; mime: string; size: number } | null;
+  assignedTo: { id: string; username: string; role: AdminRole } | null;
+  assignedAt: string | null;
+  dueAt: string | null;
+  escalatedAt: string | null;
+  resolvedAt: string | null;
+  overdue: boolean;
+  feedback: Feedback | null;
   createdAt: string;
   updatedAt: string;
   history?: {
@@ -158,6 +236,9 @@ export interface DashboardOverview {
     pending: number;
     resolved: number;
     rejected: number;
+    overdue: number;
+    unassigned: number;
+    myOpen: number;
     byStatus: Partial<Record<ComplaintStatus, number>>;
     byCategory: Partial<Record<ComplaintCategory, number>>;
   };
@@ -190,4 +271,27 @@ export interface AuditLogEntry {
   ipAddress: string | null;
   createdAt: string;
   admin: { username: string; role: AdminRole } | null;
+}
+
+export interface ReportItem {
+  key: string;
+  label: string;
+  count: number;
+}
+
+export interface ComplaintReport {
+  range: { from: string; to: string };
+  totals: {
+    registered: number;
+    resolved: number;
+    avgResolutionHours: number | null;
+    medianResolutionHours: number | null;
+    slaCompliancePercent: number | null;
+  };
+  monthly: { month: string; registered: number; resolved: number }[];
+  byCategory: ReportItem[];
+  byStatus: ReportItem[];
+  byDivision: ReportItem[];
+  topLandlines: { landlineNumber: string; officeName: string; railwayDivision: string; count: number }[];
+  feedback: { count: number; averageRating: number | null; distribution: Record<string, number> };
 }

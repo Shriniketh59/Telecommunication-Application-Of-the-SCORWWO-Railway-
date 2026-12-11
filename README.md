@@ -12,6 +12,27 @@ railway-landline-portal/
 └── .env.example     Every environment variable, by service
 ```
 
+## Features
+
+**Public site**
+- Landline search by number (exact / partial) or by office, department, location or division name, with suggestions
+- Browse the full directory by division and department, on a **map** (OpenStreetMap) or as a list, and download it as a **PDF**
+- Register a complaint (no account), print or save the acknowledgement slip
+- Track a complaint with complaint ID + mobile + OTP: progress tracker, office location map, timeline, and **star rating feedback** once resolved
+- Notices & news page and scrolling announcements ticker, managed by admins
+- About Us (overview, SCoRWWO, vision & milestones, divisions, network map, FAQ), Contact Us, live directory numbers on the home page
+
+**Admin console**
+- Dashboard with overdue, unassigned and "assigned to me" counts and notifications
+- Landlines: add / edit / activate / delete, map-pin picker for the office location, Excel/CSV import, CSV export
+- Complaints: assign to admins or field **staff**, resolution targets (**SLA**) per category, automatic escalation of overdue complaints, status workflow with internal and public remarks, citizen feedback, CSV export
+- Notices manager (draft / publish, pin, ticker, expiry date, link)
+- **Reports**: monthly volumes, by category / division / status, average & median time to resolve, SLA compliance, top problem lines, ratings, CSV export
+- **Users & roles**: create accounts with temporary passwords, change roles (Super Admin, Admin, Staff, Viewer), deactivate, reset password or two-step login
+- **Two-step login** with an authenticator app; audit log of every action
+
+> The map uses OpenStreetMap's public tile server, which is fine for light use. For heavy production traffic, use your own tile server or a commercial tile provider (see the OpenStreetMap tile usage policy) and change the URL in `frontend/components/map/LeafletMap.tsx`.
+
 ## Architecture
 
 ```
