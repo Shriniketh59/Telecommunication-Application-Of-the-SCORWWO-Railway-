@@ -1,9 +1,38 @@
 import Link from 'next/link';
-import { NetworkMap } from '@/components/about/NetworkMap';
-import { ArrowRight, ClipboardList, Mail, MapPin, MessageSquareWarning, Phone, PhoneCall, Search, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, ClipboardList, Compass, HandHeart, Info, Mail, MessageSquareWarning, PhoneCall, Search, ShieldCheck, Users } from 'lucide-react';
 import { SearchBar } from '@/components/search/SearchBar';
 import { BrandLogos } from '@/components/layout/Brand';
-import { CONTACT } from '@/components/layout/contactInfo';
+
+const PILLARS = [
+  {
+    icon: <HandHeart className="h-6 w-6" />,
+    title: 'Service with care',
+    text: 'Welfare is not a programme for us — it is how we look after the people who keep the railway moving, and the families who stand behind them.',
+  },
+  {
+    icon: <Users className="h-6 w-6" />,
+    title: 'One railway family',
+    text: 'From the station master to the lineman, every employee belongs to one community. We build the bonds that make that community strong.',
+  },
+  {
+    icon: <ShieldCheck className="h-6 w-6" />,
+    title: 'Every voice is heard',
+    text: 'A complaint is a chance to do better. Each one gets an ID, an owner and an answer — and you can follow it until it is closed.',
+  },
+  {
+    icon: <Compass className="h-6 w-6" />,
+    title: 'Towards tomorrow',
+    text: 'Digital services, transparent records and modern tools — so that help is always one search or one click away.',
+  },
+];
+
+const QUICK = [
+  { href: '/search', label: 'Landline Directory', icon: <Search className="h-5 w-5" /> },
+  { href: '/complaint', label: 'Register Complaint', icon: <MessageSquareWarning className="h-5 w-5" /> },
+  { href: '/track', label: 'Track Complaint', icon: <ClipboardList className="h-5 w-5" /> },
+  { href: '/about', label: 'About Us', icon: <Info className="h-5 w-5" /> },
+  { href: '/contact', label: 'Contact Us', icon: <Mail className="h-5 w-5" /> },
+];
 
 export default function HomePage() {
   return (
@@ -37,116 +66,91 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Services */}
-      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-        <SectionTitle eyebrow="Online services" title="What you can do here" />
-        <div className="mt-8 grid gap-5 sm:grid-cols-3">
-          <ServiceCard href="/search" icon={<Search className="h-6 w-6" />} title="Landline directory" text="Exact and partial number search with instant suggestions." />
-          <ServiceCard
-            href="/complaint"
-            icon={<MessageSquareWarning className="h-6 w-6" />}
-            title="Register a complaint"
-            text="Report a dead line, call problems or poor voice quality. No account needed."
-            accent
-          />
-          <ServiceCard href="/track" icon={<ClipboardList className="h-6 w-6" />} title="Track a complaint" text="Use your complaint ID and registered mobile number with an OTP." />
+      {/* Message */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="grid gap-12 lg:grid-cols-5 lg:items-center">
+          <div className="lg:col-span-3">
+            <p className="text-xs font-semibold tracking-wider text-rail-600 uppercase">South Coast Railway Women&apos;s Welfare Organisation</p>
+            <h2 className="mt-2 text-3xl leading-tight font-bold text-navy-900 sm:text-4xl">Beyond tracks. Towards tomorrow.</h2>
+            <div className="mt-4 h-1 w-16 rounded bg-rail-600" aria-hidden />
+            <div className="mt-6 space-y-4 text-lg leading-relaxed text-slate-700">
+              <p>
+                A railway is more than steel and timetables. It is thousands of people — and their families — working day and night so that others
+                can travel safely. SCoRWWO exists for them.
+              </p>
+              <p>
+                In the Vijayawada Division we support railway employees, women staff and children through education, healthcare, skills and
+                community. This portal carries the same spirit: when an office line goes silent, it should be quick to report, clear to follow and
+                fixed without delay.
+              </p>
+            </div>
+            <p className="mt-6 text-sm font-semibold text-navy-800">— SCoRWWO, Vijayawada Division</p>
+          </div>
+
+          <figure className="rounded-2xl bg-navy-900 p-8 text-white shadow-xl lg:col-span-2">
+            <BrandLogos size={56} />
+            <blockquote className="mt-6 text-xl leading-snug font-semibold sm:text-2xl">
+              “Driving progress. Connecting people. Building a sustainable and stronger tomorrow.”
+            </blockquote>
+            <figcaption className="mt-6 border-t border-white/15 pt-4 text-sm text-navy-200">Our guiding thought</figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* About teaser with map */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="grid items-center gap-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-2">
-          <div className="p-6 sm:p-10">
-            <p className="text-xs font-semibold tracking-wider text-rail-600 uppercase">About us</p>
-            <h2 className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">South Coast Railway, Vijayawada Division</h2>
-            <p className="mt-4 text-slate-600">
-              South Coast Railway (SCoR) is the 18th zone of Indian Railways, with its headquarters at Visakhapatnam. The Vijayawada Division sits at the
-              heart of its network, where the main lines from Visakhapatnam, Chennai and Guntur meet.
-            </p>
-            <p className="mt-3 text-slate-600">
-              This portal, run with SCoRWWO, keeps the division&apos;s office landlines easy to find and gets faults reported and fixed quickly.
-            </p>
-            <Link href="/about" className="mt-6 inline-flex items-center gap-2 rounded-md bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-900">
-              Read more &amp; view network map <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
+      {/* Pillars */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="text-center">
+            <p className="text-xs font-semibold tracking-wider text-rail-600 uppercase">What we believe</p>
+            <h2 className="mt-1 text-2xl font-bold text-navy-900 sm:text-3xl">Our principles</h2>
+            <div className="mx-auto mt-3 h-1 w-14 rounded bg-rail-600" aria-hidden />
           </div>
-          <Link href="/about#network-map" className="group block border-t border-slate-200 lg:border-t-0 lg:border-l" aria-label="View the SCoR network map">
-            <NetworkMap compact />
+          <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {PILLARS.map((p, i) => (
+              <div key={p.title} className="relative rounded-2xl border border-slate-200 bg-slate-50 p-6 pt-10">
+                <span
+                  className={`absolute -top-6 left-6 flex h-12 w-12 items-center justify-center rounded-xl text-white shadow-lg ${i % 2 ? 'bg-rail-600' : 'bg-navy-800'}`}
+                >
+                  {p.icon}
+                </span>
+                <h3 className="text-lg font-bold text-navy-900">{p.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{p.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Quote band */}
+      <section className="train-bg text-white">
+        <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 sm:py-20">
+          <p className="text-2xl leading-snug font-semibold sm:text-3xl">
+            “Behind every working line is a railway family. Keeping them connected is how we keep India moving.”
+          </p>
+          <div className="mx-auto mt-6 h-1 w-16 rounded bg-rail-600" aria-hidden />
+          <Link href="/about/scorwwo" className="mt-8 inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-navy-900 hover:bg-navy-50">
+            Learn about SCoRWWO <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       </section>
 
-      {/* Why */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-3">
-          <Feature icon={<Zap className="h-5 w-5" />} title="Fast search" text="Results appear in milliseconds, with the closest match shown first." />
-          <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Private and secure" text="Mobile numbers are encrypted. Complaint details open only after OTP verification." />
-          <Feature icon={<ClipboardList className="h-5 w-5" />} title="Clear status updates" text="Follow your complaint from Submitted to Resolved, with remarks from railway staff." />
-        </div>
-      </section>
-
-      {/* Contact band */}
-      <section className="train-bg text-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-4 md:items-center">
-          <div className="md:col-span-1">
-            <h2 className="text-2xl font-bold">Need help?</h2>
-            <p className="mt-1 text-sm text-navy-100">Reach the SCoRWWO office, Vijayawada.</p>
-          </div>
-          <ContactTile icon={<Phone className="h-5 w-5" />} label="Office phone" value={CONTACT.officePhone} href={`tel:${CONTACT.officePhoneTel}`} />
-          <ContactTile icon={<Mail className="h-5 w-5" />} label="Email" value={CONTACT.email} href={`mailto:${CONTACT.email}`} />
-          <ContactTile icon={<MapPin className="h-5 w-5" />} label="Address" value={CONTACT.addressShort} href="/contact" />
-        </div>
+      {/* Quick access */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <p className="text-center text-xs font-semibold tracking-wider text-slate-500 uppercase">Quick access</p>
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {QUICK.map((q) => (
+            <li key={q.href}>
+              <Link
+                href={q.href}
+                className="flex h-full flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-5 text-center text-sm font-semibold text-navy-900 shadow-sm hover:border-navy-300 hover:shadow-md"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-50 text-navy-700">{q.icon}</span>
+                {q.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
-  );
-}
-
-function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return (
-    <div className="text-center">
-      <p className="text-xs font-semibold tracking-wider text-rail-600 uppercase">{eyebrow}</p>
-      <h2 className="mt-1 text-2xl font-bold text-navy-900 sm:text-3xl">{title}</h2>
-      <div className="mx-auto mt-3 h-1 w-14 rounded bg-rail-600" aria-hidden />
-    </div>
-  );
-}
-
-function ServiceCard({ href, icon, title, text, accent }: { href: string; icon: React.ReactNode; title: string; text: string; accent?: boolean }) {
-  return (
-    <Link
-      href={href}
-      className={`group block rounded-xl border-t-4 bg-white p-6 shadow-md transition-transform hover:-translate-y-0.5 hover:shadow-lg ${accent ? 'border-rail-600' : 'border-navy-700'}`}
-    >
-      <span className={`flex h-12 w-12 items-center justify-center rounded-lg ${accent ? 'bg-rail-50 text-rail-600' : 'bg-navy-50 text-navy-700'}`}>{icon}</span>
-      <h3 className="mt-4 text-lg font-semibold text-navy-900">{title}</h3>
-      <p className="mt-1 text-sm text-slate-600">{text}</p>
-      <span className={`mt-4 inline-flex items-center gap-1 text-sm font-semibold ${accent ? 'text-rail-600' : 'text-navy-700'}`}>
-        Open <ArrowRight className="h-4 w-4" aria-hidden />
-      </span>
-    </Link>
-  );
-}
-
-function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <div className="flex gap-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white">{icon}</span>
-      <div>
-        <h3 className="font-semibold text-navy-900">{title}</h3>
-        <p className="mt-1 text-sm text-slate-600">{text}</p>
-      </div>
-    </div>
-  );
-}
-
-function ContactTile({ icon, label, value, href }: { icon: React.ReactNode; label: string; value: string; href: string }) {
-  return (
-    <a href={href} className="flex items-start gap-3 rounded-xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm hover:bg-white/15">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rail-600">{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-xs text-navy-200">{label}</span>
-        <span className="block text-sm font-semibold break-words">{value}</span>
-      </span>
-    </a>
   );
 }

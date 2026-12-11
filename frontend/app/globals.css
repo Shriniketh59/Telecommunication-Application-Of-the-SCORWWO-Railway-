@@ -23,17 +23,83 @@
 
   --font-sans: var(--font-jakarta), 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+  /* Display face for headings and the site name. */
+  --font-display: var(--font-poppins), var(--font-jakarta), 'Segoe UI', system-ui, sans-serif;
+
+  /* Shape: crisper, more "official" corners than Tailwind's defaults. */
+  --radius-md: 0.3rem;
+  --radius-lg: 0.4rem;
+  --radius-xl: 0.55rem;
+  --radius-2xl: 0.8rem;
+
+  /* Elevation: soft, layered shadows tinted with the brand navy. */
+  --shadow-sm: 0 1px 2px rgb(11 28 56 / 0.06), 0 1px 1px rgb(11 28 56 / 0.04);
+  --shadow-md: 0 2px 4px rgb(11 28 56 / 0.05), 0 6px 16px -4px rgb(11 28 56 / 0.10);
+  --shadow-lg: 0 4px 8px rgb(11 28 56 / 0.05), 0 16px 32px -8px rgb(11 28 56 / 0.16);
+  --shadow-xl: 0 8px 16px rgb(11 28 56 / 0.06), 0 28px 48px -12px rgb(11 28 56 / 0.22);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-slate-50 text-slate-800 antialiased;
+    /* Faint dot texture on the page background (same slate tones). */
+    background-image: radial-gradient(var(--color-slate-200) 0.8px, transparent 0.8px);
+    background-size: 18px 18px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: var(--color-navy-100);
+    color: var(--color-navy-900);
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-navy-500;
+  }
+}
+
+@layer components {
+  /* Cards that are links lift slightly on hover. */
+  a.shadow-sm,
+  a.shadow-md,
+  a[class*='rounded-2xl'],
+  a[class*='rounded-xl'][class*='border'] {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+  a.shadow-sm:hover,
+  a.shadow-md:hover,
+  a[class*='rounded-2xl']:hover,
+  a[class*='rounded-xl'][class*='border']:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  /* All buttons: consistent weight and smooth state changes. */
+  button,
+  a[class*='inline-flex'][class*='font-semibold'] {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.shadow-sm:hover,
+  a.shadow-md:hover,
+  a[class*='rounded-2xl']:hover,
+  a[class*='rounded-xl'][class*='border']:hover {
+    transform: none;
   }
 }
 

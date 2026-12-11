@@ -3,7 +3,8 @@ import Link from 'next/link';
 
 /** Indian Railways + SCoRWWO logos, each on a white disc with a ring so they stay visible on any background. */
 export function BrandLogos({ size = 56, gap = 'gap-2.5' }: { size?: number; gap?: string }) {
-  const cls = 'shrink-0 rounded-full bg-white object-contain p-0.5 shadow-md ring-2 ring-white';
+  // Source images are pre-cropped to centred 512px circles, so both render at exactly the same size.
+  const cls = 'block shrink-0 rounded-full bg-white object-cover shadow-md ring-2 ring-white';
   return (
     <span className={`flex shrink-0 items-center ${gap}`}>
       <img src="/images/indian-railways-logo.png" alt="Indian Railways logo" width={size} height={size} className={cls} style={{ width: size, height: size }} />
@@ -20,7 +21,7 @@ export function Brand({ dark = false, compact = false }: { dark?: boolean; compa
         <span className={`block text-[11px] font-semibold tracking-wider uppercase ${dark ? 'text-rail-100' : 'text-rail-600'}`}>
           South Coast Railway · Vijayawada Division
         </span>
-        <span className={`block truncate font-bold tracking-tight ${compact ? 'text-sm' : 'text-lg sm:text-2xl'} ${dark ? 'text-white' : 'text-navy-900'}`}>
+        <span className={`font-display block truncate font-bold tracking-tight ${compact ? 'text-sm' : 'text-lg sm:text-2xl'} ${dark ? 'text-white' : 'text-navy-900'}`}>
           Railway Landline Directory
         </span>
         <span className={`hidden truncate text-xs sm:block ${dark ? 'text-navy-200' : 'text-slate-500'}`}>
