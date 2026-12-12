@@ -1,9 +1,9 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import { Suspense, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { KeyRound, ShieldCheck, ShieldOff, Smartphone, UserRound } from 'lucide-react';
+import { History, KeyRound, ShieldCheck, ShieldOff, Smartphone, UserRound } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -65,6 +65,7 @@ function ProfileInner() {
         <ChangePassword />
         {!mustChange && <TwoFactor enabled={admin.totpEnabled} onChange={refresh} />}
       </div>
+      {!mustChange && <SignInHistory />}
     </>
   );
 }
@@ -226,6 +227,49 @@ function TwoFactor({ enabled, onChange }: { enabled: boolean; onChange: () => Pr
           </form>
         )}
       </div>
+    </Card>
+  );
+}
+
+function browserName(ua: string | null) {
+  if (!ua) return 'Unknown device';
+  const b = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  return os ? `${b} on ${os}` : b;
+}
+
+/** Your own recent sign-ins and security changes, so you can spot logins that were not you. */
+function SignInHistory() {
+  const [items, setItems] = useState<{ id: string; action: string; ipAddress: string | null; userAgent: string | null; createdAt: string }[] | null>(null);
+  useEffect(() => {
+    authApi.activity().then((r) => setItems(r.items)).catch(() => setItems([]));
+  }, []);
+  return (
+    <Card className="mt-6">
+      <CardHeader
+        title={
+          <span className="inline-flex items-center gap-2">
+            <History className="h-5 w-5 text-navy-700" aria-hidden /> Recent sign-ins &amp; security activity
+          </span>
+        }
+        description="If you see a sign-in you do not recognise, change your password and turn on two-step login."
+      />
+      {!items ? (
+        <p className="p-5 text-sm text-slate-500">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="p-5 text-sm text-slate-500">No activity recorded yet.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {items.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+              <span className="font-medium text-slate-800">{humanize(a.action.replace('AUTH_', ''))}</span>
+              <span className="text-slate-500">
+                {browserName(a.userAgent)} · {a.ipAddress ?? '—'} · {formatDateTime(a.createdAt)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   );
 }

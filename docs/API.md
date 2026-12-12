@@ -133,6 +133,9 @@ When `login` answers `{ requires2fa: true, challenge }`, send `{ challenge, code
 ### `POST /api/auth/2fa/setup` · `/2fa/enable` `{code}` · `/2fa/disable` `{password, code}`
 Turn on authenticator-app two-step login (setup returns a QR code `qrDataUrl` and the key).
 
+### `GET /api/auth/activity`
+Your own last 15 sign-ins and security changes (time, IP, browser).
+
 ### `POST /api/auth/logout` — invalidates **all** sessions of that admin (token version bump).
 ### `POST /api/auth/change-password` — `{ currentPassword, newPassword }` (≥ 10 chars, upper/lower/digit).
 
@@ -176,6 +179,11 @@ Accounts created or reset by a super admin get `mustChangePassword`; every `/api
 | `POST /users/:id/reset-password` · `POST /users/:id/reset-2fa` | SUPER_ADMIN | Issue a new temporary password / turn off two-step login |
 | `GET /events` | all | **Live updates** (Server-Sent Events): `complaint.created`, `complaint.updated`, `complaint.escalated`, `outage.changed`. No personal data. STAFF only receive events for their own complaints. |
 | `GET /outages?status` · `POST /outages` · `PATCH /outages/:id` | view: all · change: SUPER_ADMIN, ADMIN | Post / edit / resolve known outages; list shows how many open complaints each covers |
+| `POST /complaints/bulk` | SUPER_ADMIN, ADMIN | `{ ids[≤100], status?, assignedToId?, resolutionRemarks?, internalRemarks?, rejectionReason? }` — each complaint keeps its own rules, history, live event and SMS; returns per-complaint results |
+| `GET /reply-templates` · `POST` · `PUT /:id` · `DELETE /:id` | read: all · change: SUPER_ADMIN, ADMIN | Saved replies for complaint remarks |
+| `GET /workload` | SUPER_ADMIN, ADMIN, VIEWER | Per person: open, overdue, resolved in last 30 days, average hours to resolve; plus unassigned count |
+| `GET /landlines/:id/history` | all | Who changed the record, when, and field-by-field before → after |
+| `GET /quick-search?q=` | all | Ctrl+K search across complaints (scoped for STAFF) and landlines |
 | `GET /audit-logs?page&pageSize&action&entityType&adminId` | SUPER_ADMIN | Audit trail |
 
 **Status SMS:** whenever a complaint's status changes, the citizen gets an SMS through the same channel as OTPs (`OTP_DELIVERY`). Remark-only updates do not send SMS.

@@ -16,7 +16,7 @@ import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
 import { ApiError, errorMessage } from '@/services/api';
 import { CATEGORY_LABELS, STATUS_LABELS, STATUS_TRANSITIONS, formatDateTime } from '@/services/constants';
-import type { AdminComplaint, ComplaintStatus } from '@/types';
+import type { AdminComplaint, ComplaintStatus, ReplyTemplate } from '@/types';
 
 export default function ComplaintDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -269,6 +269,10 @@ function UpdatePanel({ complaint, onUpdated }: { complaint: AdminComplaint; onUp
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  const [templates, setTemplates] = useState<ReplyTemplate[]>([]);
+  useEffect(() => {
+    adminApi.templates().then((r) => setTemplates(r.items)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     setStatus('');
@@ -352,6 +356,25 @@ function UpdatePanel({ complaint, onUpdated }: { complaint: AdminComplaint; onUp
             error={errors.rejectionReason}
             hint="Shown to the citizen."
           />
+        )}
+
+        {complaint.status !== 'CLOSED' && templates.length > 0 && (
+          <SelectField
+            label="Insert a saved reply"
+            value=""
+            onChange={(e) => {
+              const t = templates.find((x) => x.id === e.target.value);
+              if (t) setResolution((r) => (r.trim() ? `${r.trim()} ${t.body}` : t.body));
+            }}
+            hint="Adds the text below; you can still edit it."
+          >
+            <option value="">Choose a saved reply…</option>
+            {templates.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
+            ))}
+          </SelectField>
         )}
 
         {complaint.status !== 'CLOSED' && (

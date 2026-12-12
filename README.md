@@ -37,6 +37,11 @@ railway-landline-portal/
 - **Reports**: monthly volumes, by category / division / status, average & median time to resolve, SLA compliance, top problem lines, ratings, CSV export
 - **Users & roles**: create accounts with temporary passwords, change roles (Super Admin, Admin, Staff, Viewer), deactivate, reset password or two-step login
 - **Two-step login** with an authenticator app; audit log of every action
+- **Bulk actions**: select many complaints and change status or assign them in one go
+- **Saved replies**: standard citizen messages inserted into remarks with one click
+- **Team workload**: open, overdue and resolved-per-person, live
+- **Change history** per landline (who changed what, before → after) and **your own sign-in history**
+- **Ctrl+K quick search** across complaints, landlines and pages
 
 > The map uses OpenStreetMap's public tile server, which is fine for light use. For heavy production traffic, use your own tile server or a commercial tile provider (see the OpenStreetMap tile usage policy) and change the URL in `frontend/components/map/LeafletMap.tsx`.
 

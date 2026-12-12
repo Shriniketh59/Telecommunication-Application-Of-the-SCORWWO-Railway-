@@ -34,6 +34,9 @@ router.use(async (req, _res, next) => {
   next();
 });
 
+// Productivity tools: bulk actions, reply templates, workload, history, quick search
+router.use(require('./adminToolsRoutes'));
+
 // Dashboard
 router.get('/dashboard', authorize(...ALL), dashboard.overview);
 router.get('/notifications', authorize(...ALL), dashboard.notifications);

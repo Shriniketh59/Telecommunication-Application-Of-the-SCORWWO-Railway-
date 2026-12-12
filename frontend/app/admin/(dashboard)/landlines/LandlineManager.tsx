@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Download, EyeOff, FileUp, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { Download, EyeOff, FileUp, History, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { LandlineFormModal } from '@/components/admin/LandlineFormModal';
 import { ImportModal } from '@/components/admin/ImportModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { FilterSelect } from '@/components/ui/Field';
-import { ConfirmDialog } from '@/components/ui/Modal';
+import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { LineStatusBadge } from '@/components/ui/Badges';
 import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
 import { Pagination } from '@/components/ui/Pagination';
@@ -17,15 +17,15 @@ import { useAdminSession } from '@/hooks/useAdminSession';
 import { useDebounce } from '@/hooks/useDebounce';
 import { adminApi } from '@/services/adminApi';
 import { errorMessage } from '@/services/api';
-import { formatDate } from '@/services/constants';
-import type { Landline, Paginated } from '@/types';
+import { formatDate, formatDateTime, humanize } from '@/services/constants';
+import type { HistoryEntry, Landline, Paginated } from '@/types';
 
 const PAGE_SIZE = 15;
 
-export function LandlineManager({ initialStatus }: { initialStatus: string }) {
+export function LandlineManager({ initialStatus, initialQuery = '' }: { initialStatus: string; initialQuery?: string }) {
   const toast = useToast();
   const { canWrite } = useAdminSession();
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery);
   const [status, setStatus] = useState(initialStatus);
   const [division, setDivision] = useState('');
   const [page, setPage] = useState(1);
@@ -39,6 +39,7 @@ export function LandlineManager({ initialStatus }: { initialStatus: string }) {
   const [toDelete, setToDelete] = useState<Landline | null>(null);
   const [toToggle, setToToggle] = useState<Landline | null>(null);
   const [busy, setBusy] = useState(false);
+  const [historyFor, setHistoryFor] = useState<Landline | null>(null);
   const debouncedQ = useDebounce(q, 300);
 
   const load = useCallback(() => {
@@ -175,7 +176,7 @@ export function LandlineManager({ initialStatus }: { initialStatus: string }) {
                   <th scope="col" className="px-4 py-3 font-medium">Location / Section</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>
                   <th scope="col" className="px-4 py-3 font-medium">Updated</th>
-                  {canWrite && <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>}
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -205,9 +206,13 @@ export function LandlineManager({ initialStatus }: { initialStatus: string }) {
                       {formatDate(l.updatedAt)}
                       <span className="block text-slate-400">Created {formatDate(l.createdAt)}</span>
                     </td>
-                    {canWrite && (
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-1">
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1">
+                        <IconButton label="Change history" onClick={() => setHistoryFor(l)}>
+                          <History className="h-4 w-4" />
+                        </IconButton>
+                        {canWrite && (
+                          <>
                           <IconButton label={l.operationalStatus === 'ACTIVE' ? 'Deactivate' : 'Activate'} onClick={() => setToToggle(l)}>
                             <Power className={`h-4 w-4 ${l.operationalStatus === 'ACTIVE' ? 'text-emerald-600' : 'text-slate-400'}`} />
                           </IconButton>
@@ -223,9 +228,10 @@ export function LandlineManager({ initialStatus }: { initialStatus: string }) {
                           <IconButton label="Delete" onClick={() => setToDelete(l)}>
                             <Trash2 className="h-4 w-4 text-red-600" />
                           </IconButton>
-                        </div>
-                      </td>
-                    )}
+                          </>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -235,6 +241,7 @@ export function LandlineManager({ initialStatus }: { initialStatus: string }) {
         ) : null}
       </Card>
 
+      <HistoryModal landline={historyFor} onClose={() => setHistoryFor(null)} />
       <LandlineFormModal
         open={formOpen}
         landline={editing}
@@ -298,5 +305,71 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
     <button onClick={onClick} title={label} aria-label={label} className="rounded-md p-2 text-slate-600 hover:bg-slate-100">
       {children}
     </button>
+  );
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  landlineNumber: 'Number',
+  department: 'Department',
+  officeName: 'Office',
+  railwayDivision: 'Division',
+  location: 'Location',
+  section: 'Section',
+  operationalStatus: 'Status',
+  isPublic: 'Public',
+  latitude: 'Latitude',
+  longitude: 'Longitude',
+};
+
+/** Who changed this landline record, when, and what changed. */
+function HistoryModal({ landline, onClose }: { landline: Landline | null; onClose: () => void }) {
+  const [items, setItems] = useState<HistoryEntry[] | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!landline) return;
+    setItems(null);
+    setError('');
+    adminApi
+      .landlineHistory(landline.id)
+      .then((r) => setItems(r.items))
+      .catch((e) => setError(errorMessage(e)));
+  }, [landline]);
+
+  return (
+    <Modal open={Boolean(landline)} onClose={onClose} title="Change history" description={landline ? `${landline.landlineNumber} · ${landline.officeName}` : ''} size="lg">
+      {error ? (
+        <p className="text-sm text-red-600">{error}</p>
+      ) : !items ? (
+        <Spinner />
+      ) : items.length === 0 ? (
+        <p className="py-6 text-center text-sm text-slate-500">No recorded changes yet (records imported in bulk show under the import entry in Audit logs).</p>
+      ) : (
+        <ol className="space-y-4">
+          {items.map((h) => {
+            const changes = (h.details?.changes ?? {}) as Record<string, { from: unknown; to: unknown }>;
+            return (
+              <li key={h.id} className="rounded-lg border border-slate-200 p-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-sm font-semibold text-navy-900">{humanize(h.action.replace('LANDLINE_', ''))}</p>
+                  <p className="text-xs text-slate-500">
+                    {formatDateTime(h.createdAt)} · {h.admin?.username ?? 'system'}
+                  </p>
+                </div>
+                {Object.keys(changes).length > 0 && (
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {Object.entries(changes).map(([field, c]) => (
+                      <li key={field} className="text-slate-600">
+                        <span className="font-semibold text-slate-800">{FIELD_LABELS[field] ?? field}:</span>{' '}
+                        <span className="text-red-700 line-through">{String(c.from ?? '—')}</span> → <span className="text-emerald-700">{String(c.to ?? '—')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </Modal>
   );
 }

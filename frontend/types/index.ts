@@ -321,3 +321,34 @@ export interface ComplaintCheck {
   latest: { status: ComplaintStatus; statusLabel: string; reportedAt: string; updatedAt: string } | null;
   outages: Outage[];
 }
+
+export interface ReplyTemplate {
+  id: string;
+  title: string;
+  body: string;
+  createdBy: { username: string } | null;
+  updatedAt: string;
+}
+
+export interface WorkloadRow {
+  id: string;
+  username: string;
+  role: AdminRole;
+  open: number;
+  overdue: number;
+  resolvedLast30Days: number;
+  avgResolutionHours: number | null;
+}
+
+export interface HistoryEntry {
+  id: string;
+  action: string;
+  details: Record<string, unknown> | null;
+  createdAt: string;
+  admin: { username: string } | null;
+}
+
+export interface QuickSearchResult {
+  complaints: { id: string; complaintNumber: string; status: ComplaintStatus; statusLabel: string; landline: { landlineNumber: string; officeName: string } }[];
+  landlines: { id: string; landlineNumber: string; officeName: string; railwayDivision: string }[];
+}

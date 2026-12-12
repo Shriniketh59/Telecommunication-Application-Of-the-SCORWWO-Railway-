@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Zap, BarChart3, Bell, ClipboardList, FileClock, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
+import { Zap, BarChart3, MessageSquareText, Search, UsersRound, Bell, ClipboardList, FileClock, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
 import { BrandLogos } from '@/components/layout/Brand';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
@@ -11,6 +11,7 @@ import { formatDateTime, humanize } from '@/services/constants';
 import { Spinner } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
+import { QuickSearch } from './QuickSearch';
 import type { AdminNotification } from '@/types';
 
 type Role = 'SUPER_ADMIN' | 'ADMIN' | 'STAFF' | 'VIEWER';
@@ -22,6 +23,8 @@ const NAV: { href: string; label: string; icon: typeof Phone; exact?: boolean; r
   { href: '/admin/outages', label: 'Outages', icon: Zap, roles: ALL },
   { href: '/admin/notices', label: 'Notices & news', icon: Megaphone, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { href: '/admin/reports', label: 'Reports', icon: BarChart3, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
+  { href: '/admin/team', label: 'Team workload', icon: UsersRound, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
+  { href: '/admin/templates', label: 'Saved replies', icon: MessageSquareText, roles: ['SUPER_ADMIN', 'ADMIN', 'STAFF'] },
   { href: '/admin/users', label: 'Users', icon: Users, roles: ['SUPER_ADMIN'] },
   { href: '/admin/audit-logs', label: 'Audit logs', icon: FileClock, roles: ['SUPER_ADMIN'] },
   { href: '/admin/profile', label: 'My profile', icon: UserRound, roles: ALL },
@@ -58,6 +61,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const live = useLiveStream(Boolean(admin && !admin.mustChangePassword));
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Ctrl+K / ⌘+K opens quick search anywhere in the admin console
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => setMobileOpen(false), [pathname]);
 
@@ -85,6 +101,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen lg:flex">
+      {!admin.mustChangePassword && (
+        <QuickSearch open={paletteOpen} onClose={() => setPaletteOpen(false)} pages={nav.map((n) => ({ href: n.href, label: n.label }))} />
+      )}
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 flex-col bg-navy-900 lg:flex">
         <Brand />
@@ -116,7 +135,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <button onClick={() => setMobileOpen(true)} className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open menu">
             <Menu className="h-5 w-5" />
           </button>
-          <div className="hidden lg:block" />
+          {admin.mustChangePassword ? (
+            <div className="hidden lg:block" />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="hidden h-9 w-72 items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-slate-500 hover:bg-white sm:flex"
+            >
+              <Search className="h-4 w-4" aria-hidden /> Search complaints, lines…
+              <kbd className="ml-auto rounded border border-slate-300 bg-white px-1.5 text-[10px] font-semibold text-slate-500">Ctrl K</kbd>
+            </button>
+          )}
           <div className="flex items-center gap-2 sm:gap-4">
             <span
               className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold sm:inline-flex ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}

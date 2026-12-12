@@ -4,6 +4,10 @@ import type {
   AdminAccount,
   AdminNotice,
   AdminOutage,
+  HistoryEntry,
+  QuickSearchResult,
+  ReplyTemplate,
+  WorkloadRow,
   Outage,
   AdminRole,
   ComplaintReport,
@@ -40,6 +44,8 @@ export const authApi = {
     apiFetch<{ message: string }>('/auth/change-password', { method: 'POST', json: { currentPassword, newPassword } }),
   setup2fa: () => apiFetch<{ otpauthUrl: string; secret: string; qrDataUrl: string }>('/auth/2fa/setup', { method: 'POST' }),
   enable2fa: (code: string) => apiFetch<{ message: string }>('/auth/2fa/enable', { method: 'POST', json: { code } }),
+  activity: () =>
+    apiFetch<{ items: { id: string; action: string; ipAddress: string | null; userAgent: string | null; createdAt: string }[] }>('/auth/activity'),
   disable2fa: (password: string, code: string) => apiFetch<{ message: string }>('/auth/2fa/disable', { method: 'POST', json: { password, code } }),
   me: () => apiFetch<{ admin: Admin }>('/auth/me'),
   logout: () => apiFetch<{ message: string }>('/auth/logout', { method: 'POST' }),
@@ -93,6 +99,29 @@ export const adminApi = {
     },
   ) => apiFetch<{ complaint: AdminComplaint; message: string }>(`/admin/complaints/${id}`, { ...opts, method: 'PATCH', json: data }),
   attachmentUrl: (id: string) => `/api/admin/complaints/${id}/attachment`,
+
+  // Productivity tools
+  bulkComplaints: (data: {
+    ids: string[];
+    status?: ComplaintStatus;
+    assignedToId?: string | null;
+    resolutionRemarks?: string;
+    internalRemarks?: string;
+    rejectionReason?: string;
+  }) =>
+    apiFetch<{ updated: number; failed: number; message: string; results: { id: string; ok: boolean; error?: string; complaintNumber?: string }[] }>(
+      '/admin/complaints/bulk',
+      { ...opts, method: 'POST', json: data },
+    ),
+  templates: () => apiFetch<{ items: ReplyTemplate[] }>('/admin/reply-templates', opts),
+  createTemplate: (data: { title: string; body: string }) =>
+    apiFetch<{ template: ReplyTemplate; message: string }>('/admin/reply-templates', { ...opts, method: 'POST', json: data }),
+  updateTemplate: (id: string, data: { title?: string; body?: string }) =>
+    apiFetch<{ template: ReplyTemplate; message: string }>(`/admin/reply-templates/${id}`, { ...opts, method: 'PUT', json: data }),
+  deleteTemplate: (id: string) => apiFetch<{ message: string }>(`/admin/reply-templates/${id}`, { ...opts, method: 'DELETE' }),
+  workload: () => apiFetch<{ unassigned: number; items: WorkloadRow[] }>('/admin/workload', opts),
+  landlineHistory: (id: string) => apiFetch<{ items: HistoryEntry[] }>(`/admin/landlines/${id}/history`, opts),
+  quickSearch: (q: string, signal?: AbortSignal) => apiFetch<QuickSearchResult>(`/admin/quick-search?${qs({ q })}`, { ...opts, signal }),
 
   // Outages
   outages: (status?: 'ACTIVE' | 'RESOLVED') => apiFetch<{ items: AdminOutage[] }>(`/admin/outages?${qs({ status })}`, opts),

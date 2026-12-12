@@ -16,7 +16,9 @@ import { adminApi } from '@/services/adminApi';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
 import { errorMessage } from '@/services/api';
 import { CATEGORY_LABELS, STATUS_LABELS, STATUS_ORDER, formatDateTime } from '@/services/constants';
-import type { AdminComplaint, Paginated } from '@/types';
+import type { AdminComplaint, ComplaintStatus, Paginated } from '@/types';
+import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/Toast';
 
 const PAGE_SIZE = 15;
 
@@ -27,7 +29,8 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
   const [category, setCategory] = useState('');
   const [assigned, setAssigned] = useState(initialAssigned);
   const [overdue, setOverdue] = useState(initialOverdue);
-  const { admin } = useAdminSession();
+  const { admin, canWrite } = useAdminSession();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Paginated<AdminComplaint> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,6 +58,17 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
   useEffect(load, [load]);
   useLiveRefresh(() => load(), ['complaint.created', 'complaint.updated', 'complaint.escalated']);
   useEffect(() => setPage(1), [debouncedQ, status, category, assigned, overdue]);
+  useEffect(() => setSelected(new Set()), [page, debouncedQ, status, category, assigned, overdue]);
+
+  const toggle = (id: string) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const pageIds = data?.items.map((c) => c.id) ?? [];
+  const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
 
   return (
     <>
@@ -123,6 +137,17 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
           </FilterSelect>
         </div>
 
+        {canWrite && selected.size > 0 && (
+          <BulkBar
+            ids={[...selected]}
+            onDone={() => {
+              setSelected(new Set());
+              load();
+            }}
+            onClear={() => setSelected(new Set())}
+          />
+        )}
+
         {error ? (
           <ErrorState message={error} onRetry={load} />
         ) : loading && !data ? (
@@ -134,6 +159,17 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
                 <tr>
+                  {canWrite && (
+                    <th scope="col" className="w-10 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-navy-700"
+                        aria-label="Select all on this page"
+                        checked={allOnPage}
+                        onChange={() => setSelected(allOnPage ? new Set() : new Set(pageIds))}
+                      />
+                    </th>
+                  )}
                   <th scope="col" className="px-4 py-3 font-medium">Complaint ID</th>
                   <th scope="col" className="px-4 py-3 font-medium">Landline</th>
                   <th scope="col" className="px-4 py-3 font-medium">Category</th>
@@ -144,7 +180,22 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.items.map((c) => (
-                  <tr key={c.id} onClick={() => router.push(`/admin/complaints/${c.id}`)} className="cursor-pointer hover:bg-slate-50">
+                  <tr
+                    key={c.id}
+                    onClick={() => router.push(`/admin/complaints/${c.id}`)}
+                    className={`cursor-pointer hover:bg-slate-50 ${selected.has(c.id) ? 'bg-navy-50/70' : ''}`}
+                  >
+                    {canWrite && (
+                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 accent-navy-700"
+                          aria-label={`Select ${c.complaintNumber}`}
+                          checked={selected.has(c.id)}
+                          onChange={() => toggle(c.id)}
+                        />
+                      </td>
+                    )}
                     <td className="px-4 py-3">
                       <Link href={`/admin/complaints/${c.id}`} className="font-mono font-semibold text-navy-800 hover:underline" onClick={(e) => e.stopPropagation()}>
                         {c.complaintNumber}
@@ -188,5 +239,82 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
         ) : null}
       </Card>
     </>
+  );
+}
+
+/** Action bar for the selected complaints: change status and/or assign in one go. */
+function BulkBar({ ids, onDone, onClear }: { ids: string[]; onDone: () => void; onClear: () => void }) {
+  const toast = useToast();
+  const [status, setStatus] = useState<ComplaintStatus | ''>('');
+  const [assignee, setAssignee] = useState<string>('__keep');
+  const [remarks, setRemarks] = useState('');
+  const [reason, setReason] = useState('');
+  const [people, setPeople] = useState<{ id: string; username: string; role: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    adminApi.assignable().then((r) => setPeople(r.items)).catch(() => {});
+  }, []);
+
+  const apply = async () => {
+    if (!status && assignee === '__keep') return toast.error('Choose a new status or an assignee.');
+    if (status === 'REJECTED' && reason.trim().length < 5) return toast.error('Give a rejection reason (at least 5 characters).');
+    setBusy(true);
+    try {
+      const r = await adminApi.bulkComplaints({
+        ids,
+        ...(status ? { status } : {}),
+        ...(assignee !== '__keep' ? { assignedToId: assignee || null } : {}),
+        ...(remarks.trim() ? { resolutionRemarks: remarks.trim() } : {}),
+        ...(status === 'REJECTED' ? { rejectionReason: reason.trim() } : {}),
+      });
+      if (r.failed) {
+        const first = r.results.find((x) => !x.ok);
+        toast.error(`${r.updated} updated, ${r.failed} skipped — ${first?.error ?? 'not allowed'}`);
+      } else toast.success(r.message);
+      onDone();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-navy-100 bg-navy-50 px-4 py-3" role="region" aria-label="Bulk actions">
+      <span className="text-sm font-semibold text-navy-900">{ids.length} selected</span>
+      <FilterSelect value={status} onChange={(e) => setStatus(e.target.value as ComplaintStatus | '')} aria-label="New status for selected">
+        <option value="">Keep status</option>
+        {STATUS_ORDER.filter((s) => s !== 'SUBMITTED').map((s) => (
+          <option key={s} value={s}>
+            → {STATUS_LABELS[s]}
+          </option>
+        ))}
+      </FilterSelect>
+      <FilterSelect value={assignee} onChange={(e) => setAssignee(e.target.value)} aria-label="Assign selected to">
+        <option value="__keep">Keep assignee</option>
+        <option value="">Unassign</option>
+        {people.map((p) => (
+          <option key={p.id} value={p.id}>
+            Assign to {p.username}
+          </option>
+        ))}
+      </FilterSelect>
+      {status && status !== 'CLOSED' && (
+        <input
+          value={status === 'REJECTED' ? reason : remarks}
+          onChange={(e) => (status === 'REJECTED' ? setReason(e.target.value) : setRemarks(e.target.value))}
+          placeholder={status === 'REJECTED' ? 'Reason for rejection (shown to citizens)' : 'Remark for citizens (optional)'}
+          maxLength={1000}
+          className="h-10 min-w-56 flex-1 rounded-lg border border-slate-300 px-3 text-sm"
+        />
+      )}
+      <Button size="sm" onClick={apply} loading={busy}>
+        Apply to {ids.length}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={onClear}>
+        Clear
+      </Button>
+    </div>
   );
 }

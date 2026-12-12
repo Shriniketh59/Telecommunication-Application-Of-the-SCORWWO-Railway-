@@ -13,6 +13,16 @@ router.post('/login', loginLimiter, validate({ body: v.loginSchema }), auth.logi
 router.post('/login/2fa', loginLimiter, validate({ body: v.twoFactorLoginSchema }), auth.loginTwoFactor);
 router.post('/logout', authenticate, csrfProtection, auth.logout);
 router.get('/me', authenticate, auth.me);
+// Your own recent sign-ins and security changes (helps spot logins you did not make).
+router.get('/activity', authenticate, async (req, res) => {
+  const items = await require('../config/prisma').auditLog.findMany({
+    where: { adminId: req.admin.id, action: { startsWith: 'AUTH_' } },
+    orderBy: { createdAt: 'desc' },
+    take: 15,
+    select: { id: true, action: true, ipAddress: true, userAgent: true, createdAt: true },
+  });
+  res.json({ items });
+});
 router.post('/change-password', authenticate, csrfProtection, validate({ body: v.changePasswordSchema }), auth.changePassword);
 router.post('/2fa/setup', authenticate, csrfProtection, auth.setupTwoFactor);
 router.post('/2fa/enable', authenticate, csrfProtection, validate({ body: v.twoFactorCodeSchema }), auth.enableTwoFactor);

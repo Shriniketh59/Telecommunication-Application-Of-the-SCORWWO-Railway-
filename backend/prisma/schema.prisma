@@ -82,6 +82,7 @@ model Admin {
   assignedComplaints Complaint[]        @relation("ComplaintAssignee")
   noticesCreated     Notice[]           @relation("NoticeAuthor")
   outagesCreated     Outage[]           @relation("OutageAuthor")
+  replyTemplates     ReplyTemplate[]    @relation("TemplateAuthor")
 
   @@map("admins")
 }
@@ -288,4 +289,18 @@ model Outage {
 
   @@index([status, startedAt])
   @@map("outages")
+}
+
+/// Saved replies admins can insert into complaint remarks.
+model ReplyTemplate {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String   @db.VarChar(120)
+  body        String   @db.VarChar(2000)
+  createdById String?  @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy Admin? @relation("TemplateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("reply_templates")
 }
