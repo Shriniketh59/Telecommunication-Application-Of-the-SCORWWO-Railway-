@@ -134,6 +134,41 @@ router.get('/landlines/:id/history', authorize(...ALL), validate({ params: uuidP
   res.json({ items });
 });
 
+// ---------------- Office 360 (CRM account view of one landline) ----------------
+router.get('/landlines/:id/overview', authorize(...ALL), validate({ params: uuidParam }), async (req, res) => {
+  const id = req.validated.params.id;
+  const line = await prisma.landline.findUnique({ where: { id } });
+  if (!line) throw new HttpError(404, 'Landline record not found');
+  const scope = req.admin.role === ROLES.STAFF ? { assignedToId: req.admin.id } : {};
+  const complaints = await prisma.complaint.findMany({
+    where: { landlineId: id, ...scope },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+    select: {
+      id: true, complaintNumber: true, status: true, complaintCategory: true, createdAt: true, resolvedAt: true, dueAt: true,
+      assignedTo: { select: { username: true } },
+      feedback: { select: { rating: true } },
+    },
+  });
+  const resolved = complaints.filter((c) => c.resolvedAt);
+  const ratings = complaints.filter((c) => c.feedback).map((c) => c.feedback.rating);
+  const outages = await require('../services/outageService').activeFor(line.landlineNumber, line.railwayDivision);
+  res.json({
+    landline: line,
+    stats: {
+      total: complaints.length,
+      open: complaints.filter((c) => OPEN_STATUSES.includes(c.status)).length,
+      avgResolutionHours: resolved.length
+        ? Math.round((resolved.reduce((s, c) => s + (c.resolvedAt - c.createdAt), 0) / resolved.length / 3600000) * 10) / 10
+        : null,
+      averageRating: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : null,
+      lastComplaintAt: complaints[0]?.createdAt ?? null,
+    },
+    complaints: complaints.map((c) => ({ ...c, statusLabel: COMPLAINT_STATUSES[c.status] })),
+    outages,
+  });
+});
+
 // ---------------- Quick search (Ctrl+K) ----------------
 router.get(
   '/quick-search',

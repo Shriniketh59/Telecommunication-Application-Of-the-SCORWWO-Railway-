@@ -40,7 +40,52 @@ async function getOverview(actor) {
   const byStatus = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]));
   const pendingStatuses = ['SUBMITTED', 'UNDER_REVIEW', 'IN_PROGRESS'];
 
+  // CRM extras: week-on-week trend, at-risk queue, my queue, activity feed
+  const DAY = 86400000;
+  const weekAgo = new Date(now - 7 * DAY);
+  const twoWeeksAgo = new Date(now - 14 * DAY);
+  const soon = new Date(now.getTime() + 4 * 3600000);
+  const scope = actor?.role === 'STAFF' ? { assignedToId: actor.id } : {};
+  const [newThisWeek, newLastWeek, resolvedThisWeek, resolvedLastWeek, atRisk, myQueue, activity] = await prisma.$transaction([
+    prisma.complaint.count({ where: { createdAt: { gte: weekAgo } } }),
+    prisma.complaint.count({ where: { createdAt: { gte: twoWeeksAgo, lt: weekAgo } } }),
+    prisma.complaint.count({ where: { resolvedAt: { gte: weekAgo } } }),
+    prisma.complaint.count({ where: { resolvedAt: { gte: twoWeeksAgo, lt: weekAgo } } }),
+    prisma.complaint.findMany({
+      where: { ...scope, status: { in: OPEN_STATUSES }, dueAt: { lte: soon } },
+      orderBy: { dueAt: 'asc' },
+      take: 8,
+      select: {
+        id: true, complaintNumber: true, status: true, dueAt: true,
+        landline: { select: { landlineNumber: true, officeName: true } },
+        assignedTo: { select: { username: true } },
+      },
+    }),
+    prisma.complaint.findMany({
+      where: { assignedToId: actor?.id ?? '00000000-0000-0000-0000-000000000000', status: { in: OPEN_STATUSES } },
+      orderBy: [{ dueAt: 'asc' }],
+      take: 6,
+      select: { id: true, complaintNumber: true, status: true, dueAt: true, landline: { select: { landlineNumber: true, officeName: true } } },
+    }),
+    prisma.complaintHistory.findMany({
+      where: actor?.role === 'STAFF' ? { complaint: { assignedToId: actor.id } } : {},
+      orderBy: { createdAt: 'desc' },
+      take: 12,
+      select: {
+        id: true, previousStatus: true, newStatus: true, createdAt: true,
+        updatedBy: { select: { username: true } },
+        complaint: { select: { id: true, complaintNumber: true } },
+      },
+    }),
+  ]);
+
   return {
+    trends: {
+      newThisWeek, newLastWeek, resolvedThisWeek, resolvedLastWeek,
+    },
+    atRisk: atRisk.map((c) => ({ ...c, overdue: c.dueAt < now })),
+    myQueue,
+    activity,
     landlines: { total: totalLandlines, active: activeLandlines, inactive: inactiveLandlines },
     complaints: {
       total: totalComplaints,

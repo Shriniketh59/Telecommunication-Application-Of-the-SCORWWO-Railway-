@@ -231,6 +231,25 @@ export interface AdminComplaint {
 }
 
 export interface DashboardOverview {
+  trends: { newThisWeek: number; newLastWeek: number; resolvedThisWeek: number; resolvedLastWeek: number };
+  atRisk: {
+    id: string;
+    complaintNumber: string;
+    status: ComplaintStatus;
+    dueAt: string;
+    overdue: boolean;
+    landline: { landlineNumber: string; officeName: string };
+    assignedTo: { username: string } | null;
+  }[];
+  myQueue: { id: string; complaintNumber: string; status: ComplaintStatus; dueAt: string | null; landline: { landlineNumber: string; officeName: string } }[];
+  activity: {
+    id: string;
+    previousStatus: ComplaintStatus | null;
+    newStatus: ComplaintStatus;
+    createdAt: string;
+    updatedBy: { username: string } | null;
+    complaint: { id: string; complaintNumber: string };
+  }[];
   landlines: { total: number; active: number; inactive: number };
   complaints: {
     total: number;

@@ -182,3 +182,22 @@ test('quick search finds complaints and landlines; staff only see their own comp
   assert.ok(!staff.data.complaints.some((c) => c.id === ids.complaints[2]), 'staff cannot find others’ complaints');
   assert.equal((await adminC.req('GET', '/api/admin/quick-search?q=a')).status, 400);
 });
+
+test('CRM dashboard: trends, at-risk queue, my queue and activity feed', async () => {
+  const r = await adminC.req('GET', '/api/admin/dashboard');
+  assert.equal(r.status, 200);
+  for (const k of ['newThisWeek', 'newLastWeek', 'resolvedThisWeek', 'resolvedLastWeek']) assert.equal(typeof r.data.trends[k], 'number');
+  assert.ok(Array.isArray(r.data.atRisk) && Array.isArray(r.data.myQueue) && Array.isArray(r.data.activity));
+  assert.ok(r.data.atRisk.some((c) => ids.complaints.includes(c.id) && c.overdue), 'overdue items are in the at-risk queue');
+  const staff = await staffC.req('GET', '/api/admin/dashboard');
+  assert.ok(staff.data.atRisk.every((c) => ids.complaints.includes(c.id)), 'staff at-risk limited to own');
+});
+
+test('Office 360: landline overview with stats and complaint history', async () => {
+  const r = await viewerC.req('GET', `/api/admin/landlines/${ids.landline}/overview`);
+  assert.equal(r.status, 200);
+  assert.equal(r.data.landline.landlineNumber, LANDLINE);
+  assert.equal(r.data.stats.total, 3);
+  assert.ok(r.data.complaints[0].statusLabel);
+  assert.ok(Array.isArray(r.data.outages));
+});

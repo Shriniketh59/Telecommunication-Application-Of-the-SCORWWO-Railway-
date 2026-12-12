@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Zap, BarChart3, MessageSquareText, Search, UsersRound, Bell, ClipboardList, FileClock, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
+import { Zap, BarChart3, MessageSquareText, Search, UsersRound, Bell, ClipboardList, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
 import { BrandLogos } from '@/components/layout/Brand';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
@@ -26,7 +26,6 @@ const NAV: { href: string; label: string; icon: typeof Phone; exact?: boolean; r
   { href: '/admin/team', label: 'Team workload', icon: UsersRound, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
   { href: '/admin/templates', label: 'Saved replies', icon: MessageSquareText, roles: ['SUPER_ADMIN', 'ADMIN', 'STAFF'] },
   { href: '/admin/users', label: 'Users', icon: Users, roles: ['SUPER_ADMIN'] },
-  { href: '/admin/audit-logs', label: 'Audit logs', icon: FileClock, roles: ['SUPER_ADMIN'] },
   { href: '/admin/profile', label: 'My profile', icon: UserRound, roles: ALL },
 ];
 
