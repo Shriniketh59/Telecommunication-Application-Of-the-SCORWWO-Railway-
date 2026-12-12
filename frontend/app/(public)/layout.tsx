@@ -1,6 +1,7 @@
 import { PublicFooter, PublicHeader } from '@/components/layout/PublicHeader';
 import { MainNav } from '@/components/layout/MainNav';
 import { AnnouncementTicker } from '@/components/layout/AnnouncementTicker';
+import { OutageBanner } from '@/components/layout/OutageBanner';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,6 +11,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <MainNav />
       </div>
       <AnnouncementTicker />
+      <OutageBanner />
       <main id="main" className="flex-1">
         {children}
       </main>

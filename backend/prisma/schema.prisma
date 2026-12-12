@@ -24,6 +24,11 @@ enum NoticeCategory {
   EVENT
 }
 
+enum OutageStatus {
+  ACTIVE
+  RESOLVED
+}
+
 enum NoticeStatus {
   DRAFT
   PUBLISHED
@@ -76,6 +81,7 @@ model Admin {
   auditLogs          AuditLog[]
   assignedComplaints Complaint[]        @relation("ComplaintAssignee")
   noticesCreated     Notice[]           @relation("NoticeAuthor")
+  outagesCreated     Outage[]           @relation("OutageAuthor")
 
   @@map("admins")
 }
@@ -260,4 +266,26 @@ model Notice {
 
   @@index([status, publishedAt])
   @@map("notices")
+}
+
+/// A known fault affecting many lines (cable cut, exchange failure...).
+/// Lines match by number prefix, or by division when no prefixes are given.
+model Outage {
+  id                String       @id @default(uuid()) @db.Uuid
+  title             String       @db.VarChar(200)
+  details           String?      @db.VarChar(2000)
+  railwayDivision   String?      @map("railway_division") @db.VarChar(120)
+  numberPrefixes    String[]     @default([]) @map("number_prefixes")
+  status            OutageStatus @default(ACTIVE)
+  startedAt         DateTime     @default(now()) @map("started_at")
+  expectedRestoreAt DateTime?    @map("expected_restore_at")
+  resolvedAt        DateTime?    @map("resolved_at")
+  createdById       String?      @map("created_by") @db.Uuid
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  createdBy Admin? @relation("OutageAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, startedAt])
+  @@map("outages")
 }

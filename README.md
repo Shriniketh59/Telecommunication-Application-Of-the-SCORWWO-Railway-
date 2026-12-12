@@ -22,6 +22,13 @@ railway-landline-portal/
 - Notices & news page and scrolling announcements ticker, managed by admins
 - About Us (overview, SCoRWWO, vision & milestones, divisions, network map, FAQ), Contact Us, live directory numbers on the home page
 
+**Real-time**
+- **Known-outage board**: admins post a fault once (by number prefix or whole division); it appears on every public page within a minute and on matching search results
+- **Duplicate check while filing**: the complaint form warns if the line is under a known outage or already reported, before the citizen submits
+- **Live admin console**: new complaints, status changes, escalations and outages arrive instantly (Server-Sent Events) with a toast and auto-refresh — no page reload
+- **SMS to the citizen on every status change**
+- **Nearest office finder** on the directory, using the browser's location
+
 **Admin console**
 - Dashboard with overdue, unassigned and "assigned to me" counts and notifications
 - Landlines: add / edit / activate / delete, map-pin picker for the office location, Excel/CSV import, CSV export

@@ -58,6 +58,12 @@ All public landlines (≤ 5000) with `latitude`/`longitude` for the map, plus th
 ### `GET /api/directory/pdf?division&department`
 The same list as a printable A4 PDF, grouped by division. Rate limited (10 / hour / IP).
 
+### `GET /api/outages`
+Active known outages (cable cuts, exchange faults). Each has `numberPrefixes` (lines starting with these digits) or a `railwayDivision`.
+
+### `GET /api/complaints/check?landline=`
+Pre-check while a citizen types a number: `{ found, officeName, openReports, latest: { status, statusLabel, reportedAt }, outages: [...] }`. Never returns complaint IDs or personal data.
+
 ### `GET /api/complaints/meta`
 Complaint categories and attachment settings.
 
@@ -168,7 +174,11 @@ Accounts created or reset by a super admin get `mustChangePassword`; every `/api
 | `GET /reports?from&to` · `GET /reports/export` | SUPER_ADMIN, ADMIN, VIEWER | Monthly volumes, by category / division / status, avg & median resolution time, SLA compliance, top landlines, ratings |
 | `GET /users` · `POST /users` · `PATCH /users/:id` | SUPER_ADMIN | List / create (temporary password returned once) / change role or deactivate |
 | `POST /users/:id/reset-password` · `POST /users/:id/reset-2fa` | SUPER_ADMIN | Issue a new temporary password / turn off two-step login |
+| `GET /events` | all | **Live updates** (Server-Sent Events): `complaint.created`, `complaint.updated`, `complaint.escalated`, `outage.changed`. No personal data. STAFF only receive events for their own complaints. |
+| `GET /outages?status` · `POST /outages` · `PATCH /outages/:id` | view: all · change: SUPER_ADMIN, ADMIN | Post / edit / resolve known outages; list shows how many open complaints each covers |
 | `GET /audit-logs?page&pageSize&action&entityType&adminId` | SUPER_ADMIN | Audit trail |
+
+**Status SMS:** whenever a complaint's status changes, the citizen gets an SMS through the same channel as OTPs (`OTP_DELIVERY`). Remark-only updates do not send SMS.
 
 **SLA:** every new complaint gets `dueAt` = registration time + target hours by category (not working 24 h, incoming/outgoing 48 h, voice quality / disconnection 72 h, other 96 h). Every 10 minutes the API marks open complaints past `dueAt` as escalated and adds an "Overdue" admin notification (once per complaint).
 

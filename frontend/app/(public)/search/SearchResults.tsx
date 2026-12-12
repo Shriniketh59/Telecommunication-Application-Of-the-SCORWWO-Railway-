@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, SkeletonRows } from '@/components/ui/States';
 import { Pagination } from '@/components/ui/Pagination';
 import { publicApi } from '@/services/publicApi';
 import { ApiError, errorMessage } from '@/services/api';
-import type { SearchResponse } from '@/types';
+import type { Outage, SearchResponse } from '@/types';
 
 const PAGE_SIZE = 10;
 
@@ -19,6 +19,10 @@ export function SearchResults({ q, page }: { q: string; page: number }) {
   const [data, setData] = useState<SearchResponse | null>(null);
   const [error, setError] = useState<{ message: string; invalid: boolean } | null>(null);
   const [loading, setLoading] = useState(Boolean(q));
+  const [outages, setOutages] = useState<Outage[]>([]);
+  useEffect(() => {
+    publicApi.outages().then((r) => setOutages(r.items)).catch(() => {});
+  }, []);
 
   const load = useCallback(
     (signal?: AbortSignal) => {
@@ -93,7 +97,7 @@ export function SearchResults({ q, page }: { q: string; page: number }) {
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               {data.results.map((r) => (
-                <LandlineCard key={r.landlineNumber} item={r} />
+                <LandlineCard key={r.landlineNumber} item={r} outages={outages} />
               ))}
             </div>
             {data.totalPages > 1 && (

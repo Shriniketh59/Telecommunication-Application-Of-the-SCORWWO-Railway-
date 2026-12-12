@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Bell, ClipboardList, FileClock, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
+import { Zap, BarChart3, Bell, ClipboardList, FileClock, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
 import { BrandLogos } from '@/components/layout/Brand';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
 import { formatDateTime, humanize } from '@/services/constants';
 import { Spinner } from '@/components/ui/States';
+import { useToast } from '@/components/ui/Toast';
+import { useLiveRefresh } from '@/hooks/useLiveRefresh';
 import type { AdminNotification } from '@/types';
 
 type Role = 'SUPER_ADMIN' | 'ADMIN' | 'STAFF' | 'VIEWER';
@@ -17,6 +19,7 @@ const NAV: { href: string; label: string; icon: typeof Phone; exact?: boolean; r
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true, roles: ALL },
   { href: '/admin/complaints', label: 'Complaints', icon: ClipboardList, roles: ALL },
   { href: '/admin/landlines', label: 'Landlines', icon: Phone, roles: ALL },
+  { href: '/admin/outages', label: 'Outages', icon: Zap, roles: ALL },
   { href: '/admin/notices', label: 'Notices & news', icon: Megaphone, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { href: '/admin/reports', label: 'Reports', icon: BarChart3, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
   { href: '/admin/users', label: 'Users', icon: Users, roles: ['SUPER_ADMIN'] },
@@ -24,10 +27,37 @@ const NAV: { href: string; label: string; icon: typeof Phone; exact?: boolean; r
   { href: '/admin/profile', label: 'My profile', icon: UserRound, roles: ALL },
 ];
 
+const LIVE_TYPES = ['complaint.created', 'complaint.updated', 'complaint.escalated', 'outage.changed'];
+
+/** Opens the server-sent event stream and re-broadcasts events inside the page. */
+function useLiveStream(enabled: boolean) {
+  const toast = useToast();
+  const [connected, setConnected] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    const es = new EventSource('/api/admin/events');
+    es.onopen = () => setConnected(true);
+    es.onerror = () => setConnected(false);
+    for (const type of LIVE_TYPES) {
+      es.addEventListener(type, (msg) => {
+        const data = JSON.parse((msg as MessageEvent).data);
+        window.dispatchEvent(new CustomEvent('rly-live', { detail: { type, data } }));
+        if (type === 'complaint.created') toast.info(`New complaint ${data.complaintNumber} for line ${data.landlineNumber}`);
+        if (type === 'complaint.escalated') toast.error(`${data.count} complaint(s) just went past their deadline`);
+      });
+    }
+    return () => es.close();
+    // toast is stable enough for this purpose
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled]);
+  return connected;
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const { admin, loading, logout } = useAdminSession();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const live = useLiveStream(Boolean(admin && !admin.mustChangePassword));
 
   useEffect(() => setMobileOpen(false), [pathname]);
 
@@ -88,6 +118,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </button>
           <div className="hidden lg:block" />
           <div className="flex items-center gap-2 sm:gap-4">
+            <span
+              className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold sm:inline-flex ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}
+              title={live ? 'Receiving live updates' : 'Reconnecting…'}
+            >
+              <span className={`h-2 w-2 rounded-full ${live ? 'animate-pulse bg-emerald-500' : 'bg-slate-400'}`} aria-hidden />
+              {live ? 'Live' : 'Offline'}
+            </span>
             <Notifications />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-medium text-slate-900">{admin.username}</p>
@@ -142,6 +179,7 @@ function Notifications() {
     const t = setInterval(load, 60_000);
     return () => clearInterval(t);
   }, [load]);
+  useLiveRefresh(load, ['complaint.created', 'complaint.escalated']);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);

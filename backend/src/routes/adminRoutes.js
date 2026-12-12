@@ -13,6 +13,11 @@ const lv = require('../validators/landlineValidators');
 const cv = require('../validators/complaintValidators');
 const nv = require('../validators/noticeValidators');
 const extras = require('../controllers/adminExtrasController');
+const outageService = require('../services/outageService');
+const ov = require('../validators/outageValidators');
+const { subscribe } = require('../services/liveEvents');
+const { logAudit } = require('../services/auditService');
+const env = require('../config/env');
 const prisma = require('../config/prisma');
 const HttpError = require('../utils/httpError');
 
@@ -80,6 +85,49 @@ router.get(
   validate({ params: uuidParam }),
   complaint.downloadAttachment,
 );
+
+// Live updates (Server-Sent Events). One long-lived GET per open admin tab.
+router.get('/events', authorize(...ALL), (req, res) => {
+  res.set({
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  res.flushHeaders();
+  const NL = '\n';
+  res.write(`retry: 5000${NL}${NL}`);
+  const me = req.admin;
+  const send = (e) => {
+    // Field staff only hear about outages and their own complaints.
+    if (me.role === ROLES.STAFF && e.type.startsWith('complaint.') && e.data.assignedToId !== me.id) return;
+    res.write(`event: ${e.type}${NL}data: ${JSON.stringify({ ...e.data, at: e.at })}${NL}${NL}`);
+  };
+  const unsubscribe = subscribe(send);
+  const heartbeat = setInterval(() => res.write(`: ping${NL}${NL}`), 25_000);
+  // End the stream when the session would expire; the browser reconnects and re-authenticates.
+  const expiry = setTimeout(() => res.end(), env.JWT_EXPIRES_IN_MINUTES * 60_000);
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    clearTimeout(expiry);
+    unsubscribe();
+  });
+});
+
+// Outages
+router.get('/outages', authorize(...ALL), validate({ query: z.object({ status: z.enum(['ACTIVE', 'RESOLVED']).optional() }) }), async (req, res) => {
+  res.json(await outageService.listAdmin(req.validated.query));
+});
+router.post('/outages', authorize(...WRITE_ROLES), validate({ body: ov.createOutageSchema }), async (req, res) => {
+  const outage = await outageService.create(req.validated.body, req.admin.id);
+  await logAudit(req, { action: 'OUTAGE_CREATED', entityType: 'Outage', entityId: outage.id, details: { title: outage.title } });
+  res.status(201).json({ outage, message: 'Outage published' });
+});
+router.patch('/outages/:id', authorize(...WRITE_ROLES), validate({ params: uuidParam, body: ov.updateOutageSchema }), async (req, res) => {
+  const outage = await outageService.update(req.validated.params.id, req.validated.body);
+  await logAudit(req, { action: outage.status === 'RESOLVED' ? 'OUTAGE_RESOLVED' : 'OUTAGE_UPDATED', entityType: 'Outage', entityId: outage.id, details: { title: outage.title } });
+  res.json({ outage, message: outage.status === 'RESOLVED' ? 'Outage marked resolved' : 'Outage updated' });
+});
 
 // Notices & news
 router.get('/notices', authorize(...WRITE_ROLES), validate({ query: nv.adminListQuery }), extras.listNotices);

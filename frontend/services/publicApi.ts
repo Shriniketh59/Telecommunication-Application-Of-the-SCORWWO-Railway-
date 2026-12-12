@@ -1,6 +1,8 @@
 import { apiFetch } from './api';
 import type {
+  ComplaintCheck,
   ComplaintCreated,
+  Outage,
   ComplaintMeta,
   DirectoryResponse,
   NoticeCategory,
@@ -23,6 +25,9 @@ export const publicApi = {
     apiFetch<{ suggestions: Suggestion[] }>(`/search/suggest?${new URLSearchParams({ q })}`, { signal }),
 
   stats: () => apiFetch<PublicStats>('/stats'),
+  outages: () => apiFetch<{ items: Outage[] }>('/outages'),
+  checkLandline: (landline: string, signal?: AbortSignal) =>
+    apiFetch<ComplaintCheck>(`/complaints/check?${qs({ landline })}`, { signal }),
 
   complaintMeta: () => apiFetch<ComplaintMeta>('/complaints/meta'),
 

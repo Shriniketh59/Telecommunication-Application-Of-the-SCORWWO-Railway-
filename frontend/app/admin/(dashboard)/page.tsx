@@ -8,6 +8,7 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
 import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
 import { adminApi } from '@/services/adminApi';
+import { useLiveRefresh } from '@/hooks/useLiveRefresh';
 import { errorMessage } from '@/services/api';
 import { CATEGORY_LABELS, STATUS_LABELS, STATUS_ORDER, formatDateTime } from '@/services/constants';
 import type { DashboardOverview } from '@/types';
@@ -26,6 +27,7 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(load, [load]);
+  useLiveRefresh(() => load(), ['complaint.created', 'complaint.updated', 'complaint.escalated']);
 
   if (error) return <ErrorState message={error} onRetry={load} />;
   if (!data) return <Spinner label="Loading dashboard…" />;

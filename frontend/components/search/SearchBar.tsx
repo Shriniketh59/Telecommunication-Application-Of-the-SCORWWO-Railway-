@@ -32,6 +32,19 @@ export function SearchBar({ initialQuery = '', size = 'lg', autoFocus }: Props) 
 
   useEffect(() => setValue(initialQuery), [initialQuery]);
 
+  // Press "/" anywhere on the site (outside a text box) to jump to search.
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement;
+      if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      e.preventDefault();
+      document.getElementById('landline-search')?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   useEffect(() => {
     const text = debounced.trim().replace(/\s+/g, ' ');
     const isText = HAS_LETTER.test(text);

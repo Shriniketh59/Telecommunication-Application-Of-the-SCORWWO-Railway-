@@ -9,6 +9,10 @@ const { maskMobile, normalizeLandline } = require('../utils/normalize');
 const { STATUS_TRANSITIONS, ROLES, SLA_HOURS, OPEN_STATUSES } = require('../config/constants');
 const { sniffMatches, ATTACHMENT_TYPES } = require('../middleware/upload');
 const { notifyNewComplaint } = require('./notificationService');
+const { publish } = require('./liveEvents');
+const { sendStatusUpdate } = require('./smsService');
+const outageService = require('./outageService');
+const { COMPLAINT_STATUSES } = require('../config/constants');
 
 const attachmentDir = () => path.join(env.uploadDirAbsolute, 'complaints');
 
@@ -75,6 +79,12 @@ async function createComplaint({ landlineNumber, mobileNumber, complaintCategory
     await notifyNewComplaint(complaint, landline.landlineNumber).catch((err) =>
       console.error('[notify] failed to create admin notification', err),
     );
+    publish('complaint.created', {
+      id: complaint.id,
+      complaintNumber: complaint.complaintNumber,
+      landlineNumber: landline.landlineNumber,
+      category: complaint.complaintCategory,
+    });
 
     return {
       complaintNumber: complaint.complaintNumber,
@@ -186,8 +196,18 @@ async function listComplaints({ page, pageSize, q, status, category, sortDir, as
     }),
     prisma.complaint.count({ where }),
   ]);
+  // How many open complaints exist for each line on this page (duplicate reports of the same fault).
+  const lineIds = [...new Set(items.map((c) => c.landlineId))];
+  const groups = lineIds.length
+    ? await prisma.complaint.groupBy({
+        by: ['landlineId'],
+        where: { landlineId: { in: lineIds }, status: { in: OPEN_STATUSES } },
+        _count: { _all: true },
+      })
+    : [];
+  const openByLine = Object.fromEntries(groups.map((g) => [g.landlineId, g._count._all]));
   return {
-    items: items.map((c) => adminView(c, actor.role)),
+    items: items.map((c) => ({ ...adminView(c, actor.role), openReportsForLine: openByLine[c.landlineId] ?? 0 })),
     total,
     page,
     pageSize,
@@ -219,6 +239,23 @@ async function listAssignable() {
 }
 
 async function updateComplaint(id, input, admin) {
+  const result = await updateComplaintTx(id, input, admin);
+  const { before, after, publicRemarks } = result;
+  publish('complaint.updated', { id: after.id, complaintNumber: after.complaintNumber, status: after.status, assignedToId: after.assignedToId });
+  if (before.status !== after.status) {
+    // Tell the citizen. Never block or fail the admin's update because of SMS.
+    try {
+      sendStatusUpdate(decrypt(after.mobileNumber), after.complaintNumber, COMPLAINT_STATUSES[after.status], publicRemarks).catch((err) =>
+        console.error('[sms] status update failed:', err.message),
+      );
+    } catch (err) {
+      console.error('[sms] could not prepare status update:', err.message);
+    }
+  }
+  return { before, after };
+}
+
+async function updateComplaintTx(id, input, admin) {
   return prisma.$transaction(async (tx) => {
     // Row lock so two admins cannot race the same status transition.
     await tx.$queryRaw`SELECT id FROM complaints WHERE id = ${id}::uuid FOR UPDATE`;
@@ -293,7 +330,7 @@ async function updateComplaint(id, input, admin) {
       },
     });
 
-    return { before: current, after: updated };
+    return { before: current, after: updated, publicRemarks };
   });
 }
 
@@ -333,10 +370,40 @@ async function runEscalation(now = new Date()) {
       }),
     ]);
   }
+  if (overdue.length) publish('complaint.escalated', { count: overdue.length });
   return overdue.length;
 }
 
+/**
+ * Pre-check before a citizen files a complaint: is the line known, is it already
+ * reported, is there a known outage? Returns no complaint IDs or personal data.
+ */
+async function checkLandline(landlineNumber) {
+  const line = await prisma.landline.findUnique({
+    where: { landlineNumber },
+    select: { id: true, landlineNumber: true, officeName: true, railwayDivision: true, isPublic: true },
+  });
+  if (!line) return { found: false, openReports: 0, latest: null, outages: [] };
+  const [openReports, latest, outages] = await Promise.all([
+    prisma.complaint.count({ where: { landlineId: line.id, status: { in: OPEN_STATUSES } } }),
+    prisma.complaint.findFirst({
+      where: { landlineId: line.id, status: { in: OPEN_STATUSES } },
+      orderBy: { createdAt: 'desc' },
+      select: { status: true, createdAt: true, updatedAt: true },
+    }),
+    outageService.activeFor(line.landlineNumber, line.railwayDivision),
+  ]);
+  return {
+    found: true,
+    officeName: line.isPublic ? line.officeName : null,
+    openReports,
+    latest: latest ? { status: latest.status, statusLabel: COMPLAINT_STATUSES[latest.status], reportedAt: latest.createdAt, updatedAt: latest.updatedAt } : null,
+    outages,
+  };
+}
+
 module.exports = {
+  checkLandline,
   runEscalation,
   listAssignable,
   createComplaint,

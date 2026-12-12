@@ -7,6 +7,9 @@ const complaints = require('../controllers/publicComplaintController');
 const { searchQuery, suggestQuery } = require('../validators/searchValidators');
 const { getPublicStats } = require('../services/dashboardService');
 const noticeService = require('../services/noticeService');
+const outageService = require('../services/outageService');
+const complaintService = require('../services/complaintService');
+const { landlineNumber } = require('../validators/common');
 const directoryService = require('../services/directoryService');
 const { publicListQuery } = require('../validators/noticeValidators');
 const { feedbackSchema } = require('../validators/complaintValidators');
@@ -49,6 +52,16 @@ router.get('/directory', limiters.searchLimiter, validate({ query: directoryQuer
 });
 router.get('/directory/pdf', limiters.complaintLimiter, validate({ query: directoryQuery }), async (req, res) => {
   await directoryService.streamDirectoryPdf(res, req.validated.query);
+});
+
+// Known outages (live) and the pre-filing check for duplicates / outages
+router.get('/outages', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ items: await outageService.listActive() });
+});
+router.get('/complaints/check', limiters.searchLimiter, validate({ query: z.object({ landline: landlineNumber }) }), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(await complaintService.checkLandline(req.validated.query.landline));
 });
 
 // Complaint registration

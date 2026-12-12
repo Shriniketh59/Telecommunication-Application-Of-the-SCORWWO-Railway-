@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Copy, Paperclip, Printer } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Copy, Info, Paperclip, Printer } from 'lucide-react';
 import { BrandLogos } from '@/components/layout/Brand';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -11,7 +11,9 @@ import { useToast } from '@/components/ui/Toast';
 import { publicApi } from '@/services/publicApi';
 import { ApiError, errorMessage } from '@/services/api';
 import { CATEGORY_LABELS, LANDLINE_INPUT_PATTERN, formatDateTime, normalizeDigits, normalizeMobile } from '@/services/constants';
-import type { ComplaintCreated, ComplaintMeta } from '@/types';
+import type { ComplaintCheck, ComplaintCreated, ComplaintMeta } from '@/types';
+import { useDebounce } from '@/hooks/useDebounce';
+import { outageScope } from '@/services/outages';
 
 type Errors = Partial<Record<'landlineNumber' | 'mobileNumber' | 'complaintCategory' | 'description' | 'attachment', string>>;
 
@@ -26,6 +28,22 @@ export function ComplaintForm({ initialLandline }: { initialLandline: string }) 
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<ComplaintCreated | null>(null);
+  const [check, setCheck] = useState<ComplaintCheck | null>(null);
+  const lineDigits = useDebounce(normalizeDigits(values.landlineNumber), 400);
+
+  // Live check while typing: is the line known, already reported, or under a known outage?
+  useEffect(() => {
+    if (!/^\d{6,15}$/.test(lineDigits)) {
+      setCheck(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    publicApi
+      .checkLandline(lineDigits, ctrl.signal)
+      .then(setCheck)
+      .catch(() => setCheck(null));
+    return () => ctrl.abort();
+  }, [lineDigits]);
 
   useEffect(() => {
     publicApi.complaintMeta().then(setMeta).catch(() => setMeta(null));
@@ -180,6 +198,8 @@ export function ComplaintForm({ initialLandline }: { initialLandline: string }) 
           />
         </div>
 
+        {check && <LineCheckPanel check={check} />}
+
         <SelectField
           label="Complaint category"
           required
@@ -250,5 +270,48 @@ export function ComplaintForm({ initialLandline }: { initialLandline: string }) 
         </div>
       </form>
     </Card>
+  );
+}
+
+/** Shown under the landline field: unknown line, known outage, or already reported. */
+function LineCheckPanel({ check }: { check: ComplaintCheck }) {
+  if (!check.found) {
+    return (
+      <p className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="status">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> This number is not in the railway directory. Check the number before submitting.
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-2" role="status">
+      {check.officeName && (
+        <p className="flex items-center gap-2 text-sm text-emerald-800">
+          <CheckCircle2 className="h-4 w-4" aria-hidden /> {check.officeName}
+        </p>
+      )}
+      {check.outages.map((o) => (
+        <div key={o.id} className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p className="flex items-center gap-2 font-semibold">
+            <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden /> Known outage on this line: {o.title}
+          </p>
+          <p className="mt-1 text-amber-900">
+            {o.details ? `${o.details} ` : ''}
+            {o.expectedRestoreAt ? `Expected back ${formatDateTime(o.expectedRestoreAt)}. ` : ''}
+            Railway staff are already working on it ({outageScope(o)}), so you do not need to report it.
+          </p>
+        </div>
+      ))}
+      {check.openReports > 0 && check.latest && (
+        <div className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-3 text-sm text-navy-900">
+          <p className="flex items-center gap-2 font-semibold">
+            <Info className="h-4 w-4 text-navy-600" aria-hidden /> Already reported {check.openReports === 1 ? 'once' : `${check.openReports} times`}
+          </p>
+          <p className="mt-1">
+            A complaint for this line was registered on {formatDateTime(check.latest.reportedAt)} and is now <strong>{check.latest.statusLabel}</strong>. If your
+            problem is the same, there is no need to report again. If it is different, you can still submit.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }

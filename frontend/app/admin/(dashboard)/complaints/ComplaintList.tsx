@@ -13,6 +13,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
+import { useLiveRefresh } from '@/hooks/useLiveRefresh';
 import { errorMessage } from '@/services/api';
 import { CATEGORY_LABELS, STATUS_LABELS, STATUS_ORDER, formatDateTime } from '@/services/constants';
 import type { AdminComplaint, Paginated } from '@/types';
@@ -52,6 +53,7 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
   }, [page, debouncedQ, status, category, assigned, overdue]);
 
   useEffect(load, [load]);
+  useLiveRefresh(() => load(), ['complaint.created', 'complaint.updated', 'complaint.escalated']);
   useEffect(() => setPage(1), [debouncedQ, status, category, assigned, overdue]);
 
   return (
@@ -150,7 +152,14 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
                       {c.attachment && <Paperclip className="ml-1.5 inline h-3.5 w-3.5 text-slate-400" aria-label="Has attachment" />}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-mono text-slate-900">{c.landline.landlineNumber}</p>
+                      <p className="font-mono text-slate-900">
+                        {c.landline.landlineNumber}
+                        {(c.openReportsForLine ?? 0) > 1 && (
+                          <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-bold text-amber-800" title="Open complaints for this same line">
+                            ×{c.openReportsForLine} reports
+                          </span>
+                        )}
+                      </p>
                       <p className="text-xs text-slate-500">{c.landline.officeName}</p>
                     </td>
                     <td className="px-4 py-3">

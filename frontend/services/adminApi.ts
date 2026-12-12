@@ -3,6 +3,8 @@ import type {
   Admin,
   AdminAccount,
   AdminNotice,
+  AdminOutage,
+  Outage,
   AdminRole,
   ComplaintReport,
   NoticeCategory,
@@ -91,6 +93,13 @@ export const adminApi = {
     },
   ) => apiFetch<{ complaint: AdminComplaint; message: string }>(`/admin/complaints/${id}`, { ...opts, method: 'PATCH', json: data }),
   attachmentUrl: (id: string) => `/api/admin/complaints/${id}/attachment`,
+
+  // Outages
+  outages: (status?: 'ACTIVE' | 'RESOLVED') => apiFetch<{ items: AdminOutage[] }>(`/admin/outages?${qs({ status })}`, opts),
+  createOutage: (data: { title: string; details: string | null; railwayDivision: string | null; numberPrefixes: string[]; expectedRestoreAt: string | null }) =>
+    apiFetch<{ outage: Outage; message: string }>('/admin/outages', { ...opts, method: 'POST', json: data }),
+  updateOutage: (id: string, data: Partial<{ status: 'ACTIVE' | 'RESOLVED'; expectedRestoreAt: string | null; details: string | null }>) =>
+    apiFetch<{ outage: Outage; message: string }>(`/admin/outages/${id}`, { ...opts, method: 'PATCH', json: data }),
 
   // Notices
   notices: (params: { page?: number; pageSize?: number; status?: string; category?: string; q?: string }) =>

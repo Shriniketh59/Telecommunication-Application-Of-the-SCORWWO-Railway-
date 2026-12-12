@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, List, MapPin, Map as MapIcon, Phone, Search } from 'lucide-react';
+import { Download, List, LocateFixed, MapPin, Map as MapIcon, Phone, Search } from 'lucide-react';
 import { MapView, type MapPoint } from '@/components/map/MapView';
 import { LineStatusBadge } from '@/components/ui/Badges';
 import { FilterSelect } from '@/components/ui/Field';
@@ -13,9 +13,22 @@ import type { DirectoryEntry, DirectoryResponse } from '@/types';
 
 type View = 'list' | 'map';
 
+/** Great-circle distance in kilometres between two lat/lng points. */
+function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
 export function DirectoryBrowser({ initialView, focus, initialDivision }: { initialView: View; focus: string | null; initialDivision: string }) {
   const [view, setView] = useState<View>(initialView);
   const [focused, setFocused] = useState<string | null>(focus);
+  const [nearby, setNearby] = useState<{ item: DirectoryEntry; km: number }[] | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState('');
   const [division, setDivision] = useState(initialDivision);
   const [department, setDepartment] = useState('');
   const [filter, setFilter] = useState('');
@@ -34,6 +47,29 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
   }, [division, department]);
 
   useEffect(load, [load]);
+
+  const findNearest = () => {
+    setLocError('');
+    if (!navigator.geolocation) return setLocError('Your browser does not support location.');
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const list = (data?.items ?? [])
+          .filter((i) => i.latitude != null && i.longitude != null)
+          .map((i) => ({ item: i, km: distanceKm(latitude, longitude, i.latitude!, i.longitude!) }))
+          .sort((a, b) => a.km - b.km)
+          .slice(0, 5);
+        setNearby(list);
+        setLocating(false);
+      },
+      () => {
+        setLocError('Location permission was not given. You can still browse the list and map.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  };
 
   const items = useMemo(() => {
     const f = filter.trim().toLowerCase();
@@ -115,6 +151,14 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
           {tab('list', 'List', List)}
           {tab('map', 'Map', MapIcon)}
         </div>
+        <button
+          type="button"
+          onClick={findNearest}
+          disabled={locating}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-navy-800 px-4 text-sm font-semibold text-navy-800 hover:bg-navy-50 disabled:opacity-60"
+        >
+          <LocateFixed className="h-4 w-4" aria-hidden /> {locating ? 'Finding…' : 'Nearest to me'}
+        </button>
         <a
           href={publicApi.directoryPdfUrl({ division: division || undefined, department: department || undefined })}
           className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-rail-600 px-4 text-sm font-semibold text-white hover:bg-rail-700"
@@ -126,6 +170,45 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
       <p className="mt-3 text-sm text-slate-500" aria-live="polite">
         {loading ? 'Loading…' : `${items.length} landline${items.length === 1 ? '' : 's'}${view === 'map' ? ` · ${points.length} shown on map` : ''}`}
       </p>
+
+      {locError && <p className="mt-3 text-sm text-red-600" role="alert">{locError}</p>}
+      {nearby && (
+        <section aria-labelledby="nearest-title" className="mt-4 rounded-xl border border-navy-200 bg-navy-50/60 p-4">
+          <div className="flex items-center justify-between">
+            <h2 id="nearest-title" className="flex items-center gap-2 font-bold text-navy-900">
+              <LocateFixed className="h-4 w-4 text-rail-600" aria-hidden /> Nearest offices to you
+            </h2>
+            <button type="button" onClick={() => setNearby(null)} className="text-xs font-semibold text-navy-700 hover:underline">Clear</button>
+          </div>
+          {nearby.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-600">No offices with map locations are available yet.</p>
+          ) : (
+            <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+              {nearby.map(({ item, km }) => (
+                <li key={item.landlineNumber} className="flex items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 shadow-sm">
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm font-semibold text-navy-900">{item.landlineNumber}</p>
+                    <p className="truncate text-xs text-slate-600">{item.officeName} · {item.location}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-bold text-rail-600 tabular-nums">{km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setView('map');
+                        setFocused(item.landlineNumber);
+                      }}
+                      className="text-xs font-semibold text-navy-700 hover:underline"
+                    >
+                      Show on map
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
 
       <div className="mt-4">
         {error ? (

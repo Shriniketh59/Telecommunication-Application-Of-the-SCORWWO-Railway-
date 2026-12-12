@@ -4,9 +4,12 @@ import Link from 'next/link';
 import { Building2, Copy, Map as MapIcon, MapPin, MessageSquareWarning, Network, Phone, PhoneCall, Users } from 'lucide-react';
 import { LineStatusBadge } from '@/components/ui/Badges';
 import { useToast } from '@/components/ui/Toast';
-import type { LandlineSearchResult } from '@/types';
+import type { LandlineSearchResult, Outage } from '@/types';
+import { outageCovers } from '@/services/outages';
+import { formatDateTime } from '@/services/constants';
 
-export function LandlineCard({ item }: { item: LandlineSearchResult }) {
+export function LandlineCard({ item, outages = [] }: { item: LandlineSearchResult; outages?: Outage[] }) {
+  const outage = outages.find((o) => outageCovers(o, item.landlineNumber, item.railwayDivision));
   const exact = item.matchType === 'exact';
   const toast = useToast();
   const copy = () =>
@@ -31,6 +34,13 @@ export function LandlineCard({ item }: { item: LandlineSearchResult }) {
         </div>
         <LineStatusBadge status={item.operationalStatus} />
       </div>
+
+      {outage && (
+        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+          <strong>Known outage:</strong> {outage.title}
+          {outage.expectedRestoreAt ? ` · expected back ${formatDateTime(outage.expectedRestoreAt)}` : ''}. No need to report it.
+        </p>
+      )}
 
       <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
         <Detail icon={<Building2 className="h-4 w-4" />} label="Office" value={item.officeName} />

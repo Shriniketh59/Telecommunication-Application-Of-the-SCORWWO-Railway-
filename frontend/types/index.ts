@@ -215,6 +215,7 @@ export interface AdminComplaint {
   escalatedAt: string | null;
   resolvedAt: string | null;
   overdue: boolean;
+  openReportsForLine?: number;
   feedback: Feedback | null;
   createdAt: string;
   updatedAt: string;
@@ -294,4 +295,29 @@ export interface ComplaintReport {
   byDivision: ReportItem[];
   topLandlines: { landlineNumber: string; officeName: string; railwayDivision: string; count: number }[];
   feedback: { count: number; averageRating: number | null; distribution: Record<string, number> };
+}
+
+export interface Outage {
+  id: string;
+  title: string;
+  details: string | null;
+  railwayDivision: string | null;
+  numberPrefixes: string[];
+  status: 'ACTIVE' | 'RESOLVED';
+  startedAt: string;
+  expectedRestoreAt: string | null;
+  resolvedAt: string | null;
+}
+
+export interface AdminOutage extends Outage {
+  openComplaints: number;
+  createdBy: { username: string } | null;
+}
+
+export interface ComplaintCheck {
+  found: boolean;
+  officeName?: string | null;
+  openReports: number;
+  latest: { status: ComplaintStatus; statusLabel: string; reportedAt: string; updatedAt: string } | null;
+  outages: Outage[];
 }
