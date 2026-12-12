@@ -14,7 +14,7 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
     "seed": "node prisma/seed.js",
-    "sample:scor": "node prisma/load-scor-sample.js",
+    "sample:scor": "node prisma/load-scor-sample.js && node prisma/load-scor-extras.js",
     "create-admin": "node src/scripts/createAdmin.js",
     "test": "node --test tests/unit/",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/"
