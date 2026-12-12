@@ -8,32 +8,8 @@ const prisma = require('../src/config/prisma');
 const { hashPassword } = require('../src/services/authService');
 const { passwordPolicy } = require('../src/validators/authValidators');
 
-const SAMPLE_LANDLINES = [
-  ['04425361234', 'Signal & Telecom', 'Divisional Office', 'Chennai', 'Park Town, Chennai', 'Block B, Room 12', 'ACTIVE'],
-  ['04425361235', 'Commercial', 'Chief Booking Office', 'Chennai', 'Chennai Central', 'Ground Floor, Counter Hall', 'ACTIVE'],
-  ['04425361290', 'Electrical', 'Traction Sub-Station', 'Chennai', 'Basin Bridge', null, 'INACTIVE'],
-  ['04428190011', 'Operating', 'Station Master Office', 'Chennai', 'Egmore', 'Platform 1', 'ACTIVE'],
-  ['02223001100', 'Engineering', 'Senior Section Engineer (P.Way)', 'Mumbai', 'Dadar', 'Engineering Building, 2nd Floor', 'ACTIVE'],
-  ['02223001101', 'Medical', 'Railway Hospital Enquiry', 'Mumbai', 'Byculla', 'OPD Block', 'ACTIVE'],
-  ['01123345678', 'Security (RPF)', 'RPF Post', 'Delhi', 'New Delhi Station', 'Paharganj Side', 'ACTIVE'],
-  ['01123345679', 'Personnel', 'Divisional Personnel Office', 'Delhi', 'State Entry Road', 'DRM Building, Room 204', 'ACTIVE'],
-  ['08022876543', 'Mechanical', 'Coaching Depot', 'Bengaluru', 'Yesvantpur', 'Pit Line Office', 'ACTIVE'],
-  ['03322201234', 'Accounts', 'Divisional Accounts Office', 'Howrah', 'Howrah Station', 'Accounts Wing', 'INACTIVE'],
-];
+const { generateScorSample } = require('./sample-data/scor');
 
-// Approximate coordinates for the sample offices (for the map).
-const SAMPLE_COORDS = {
-  '04425361234': [13.0839, 80.273],
-  '04425361235': [13.0827, 80.275],
-  '04425361290': [13.103, 80.273],
-  '04428190011': [13.078, 80.261],
-  '02223001100': [19.0178, 72.8478],
-  '02223001101': [18.979, 72.833],
-  '01123345678': [28.643, 77.219],
-  '01123345679': [28.644, 77.215],
-  '08022876543': [13.023, 77.55],
-  '03322201234': [22.583, 88.342],
-};
 
 async function main() {
   const { SEED_ADMIN_USERNAME, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } = process.env;
@@ -60,21 +36,10 @@ async function main() {
 
   if (process.env.SEED_SAMPLE_LANDLINES === 'true') {
     const { count } = await prisma.landline.createMany({
-      data: SAMPLE_LANDLINES.map(([landlineNumber, department, officeName, railwayDivision, location, section, operationalStatus]) => ({
-        landlineNumber,
-        department,
-        officeName,
-        railwayDivision,
-        location,
-        section,
-        operationalStatus,
-      })),
+      data: generateScorSample().map(({ landlineId, ...l }) => l),
       skipDuplicates: true,
     });
-    console.log(`Inserted ${count} sample landline record(s).`);
-    for (const [landlineNumber, [latitude, longitude]] of Object.entries(SAMPLE_COORDS)) {
-      await prisma.landline.updateMany({ where: { landlineNumber, latitude: null }, data: { latitude, longitude } });
-    }
+    console.log(`Inserted ${count} South Coast Railway sample landline record(s). Run "npm run sample:scor" for sample complaints too.`);
   }
 }
 

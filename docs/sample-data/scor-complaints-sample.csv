@@ -1,0 +1,81 @@
+﻿complaint_id,landline_number,office_name,railway_division,category,status,description,submitted_at,resolved_at,rating
+RLY-CMP-2026-0023,08518241282,Health Unit,Guntakal,Landline not working,Closed,"No tone, instrument display is blank.",2026-09-13T09:43:28.333Z,2026-09-13T23:33:51.783Z,4
+RLY-CMP-2026-0034,08912778343,Power Controller,Visakhapatnam,Other issues,Closed,Need the line shifted to the new room.,2026-09-13T14:18:01.555Z,2026-09-14T21:40:49.226Z,5
+RLY-CMP-2026-0089,08924227225,RPF Out-Post,Visakhapatnam,Outgoing calls not working,Rejected,Unable to call the control office from this line.,2026-09-13T17:27:33.657Z,,
+RLY-CMP-2026-0079,08662996847,Divisional Stores Office,Vijayawada,Outgoing calls not working,Resolved,Outgoing calls give a fast busy tone.,2026-09-13T19:05:07.195Z,2026-09-15T07:05:46.276Z,5
+RLY-CMP-2026-0050,08816209942,Enquiry Counter,Vijayawada,Landline not working,Closed,Phone is completely dead after the rain last night.,2026-09-14T15:46:23.285Z,2026-09-14T23:20:08.641Z,1
+RLY-CMP-2026-0058,08632666717,Senior Divisional Engineer Office,Guntur,Frequent disconnection,Rejected,Line drops several times a day.,2026-09-15T12:27:55.629Z,,
+RLY-CMP-2026-0085,08552271070,Divisional Security Control,Guntakal,Frequent disconnection,Rejected,Calls cut after a minute or two.,2026-09-16T10:49:11.125Z,,
+RLY-CMP-2026-0054,08912341949,Jack & Jill School,Visakhapatnam,Frequent disconnection,Resolved,Line drops several times a day.,2026-09-20T03:53:12.104Z,2026-09-21T01:40:38.708Z,5
+RLY-CMP-2026-0055,08632473896,DRM's Secretariat,Guntur,Other issues,Closed,Instrument keypad is not working properly.,2026-09-20T14:53:13.734Z,2026-09-24T17:52:37.236Z,
+RLY-CMP-2026-0086,08942255182,Safety Counsellor Office,Visakhapatnam,Landline not working,Resolved,Phone is completely dead after the rain last night.,2026-09-23T20:53:03.093Z,2026-09-24T22:58:35.794Z,5
+RLY-CMP-2026-0078,08662256121,Divisional Control Office,Vijayawada,Voice quality issues,Resolved,Voice is very faint at both ends.,2026-09-26T19:47:17.002Z,2026-09-28T19:35:59.775Z,4
+RLY-CMP-2026-0087,08662792043,Welfare Inspector Office,Vijayawada,Incoming calls not working,Rejected,Outside calls are not reaching this number.,2026-09-27T07:22:13.941Z,,
+RLY-CMP-2026-0074,08649290049,Reservation Office,Guntur,Other issues,Resolved,Ringer does not ring for incoming calls.,2026-09-29T18:12:36.245Z,2026-10-05T07:25:09.220Z,
+RLY-CMP-2026-0041,08912289033,OHE Depot,Visakhapatnam,Voice quality issues,Closed,Voice is very faint at both ends.,2026-09-30T15:17:30.834Z,2026-10-03T20:39:47.028Z,
+RLY-CMP-2026-0069,08554285426,Reservation Office,Guntakal,Landline not working,Closed,"No tone, instrument display is blank.",2026-09-30T16:28:03.956Z,2026-10-01T04:38:41.560Z,
+RLY-CMP-2026-0026,08842665829,Station Manager Office,Vijayawada,Incoming calls not working,Closed,Callers hear a busy tone even when the line is free.,2026-10-01T02:26:01.569Z,2026-10-01T19:26:47.249Z,
+RLY-CMP-2026-0027,08816240715,Station Accounts Office,Vijayawada,Outgoing calls not working,Closed,Outgoing calls give a fast busy tone.,2026-10-01T11:43:32.450Z,2026-10-02T19:17:12.806Z,5
+RLY-CMP-2026-0053,08772907956,OHE Depot,Guntakal,Voice quality issues,Rejected,Echo and humming during calls.,2026-10-01T19:40:12.449Z,,
+RLY-CMP-2026-0063,08552226199,Rajbhasha Section,Guntakal,Frequent disconnection,Resolved,Line drops several times a day.,2026-10-02T02:01:28.851Z,2026-10-03T11:05:29.019Z,1
+RLY-CMP-2026-0051,08632815693,Divisional Stores Office,Guntur,Other issues,Rejected,Instrument keypad is not working properly.,2026-10-02T19:57:52.669Z,,
+RLY-CMP-2026-0035,08912640825,Electrical Maintenance Depot,Visakhapatnam,Frequent disconnection,Resolved,Line drops several times a day.,2026-10-03T02:29:51.966Z,2026-10-05T19:34:36.138Z,
+RLY-CMP-2026-0097,08772424566,Chief Ticket Inspector,Guntakal,Outgoing calls not working,Closed,"Cannot dial out, calls drop immediately.",2026-10-03T03:30:47.436Z,2026-10-05T09:23:37.836Z,4
+RLY-CMP-2026-0029,08592235046,Stores Depot,Vijayawada,Frequent disconnection,Resolved,Calls cut after a minute or two.,2026-10-04T13:59:02.576Z,2026-10-07T16:24:44.859Z,4
+RLY-CMP-2026-0039,08632088648,Station Accounts Office,Guntur,Voice quality issues,In Progress,Voice is very faint at both ends.,2026-10-05T13:39:28.681Z,,
+RLY-CMP-2026-0095,08818243917,Signal Maintenance Depot,Vijayawada,Voice quality issues,Resolved,Echo and humming during calls.,2026-10-06T00:00:38.793Z,2026-10-08T07:43:53.328Z,
+RLY-CMP-2026-0060,08662544351,Section Engineer (Signal),Vijayawada,Frequent disconnection,Closed,Disconnects whenever a train passes nearby.,2026-10-06T17:03:45.387Z,2026-10-10T05:20:13.267Z,
+RLY-CMP-2026-0046,08912787892,Divisional Railway Hospital – Enquiry,Visakhapatnam,Landline not working,Closed,No dial tone since morning.,2026-10-06T18:08:13.508Z,2026-10-07T09:03:43.711Z,4
+RLY-CMP-2026-0072,08632088648,Station Accounts Office,Guntur,Frequent disconnection,Closed,Line drops several times a day.,2026-10-10T07:55:20.649Z,2026-10-14T18:55:08.673Z,3
+RLY-CMP-2026-0071,08632558454,Senior Divisional Electrical Engineer Office,Guntur,Other issues,Closed,Ringer does not ring for incoming calls.,2026-10-11T17:09:31.286Z,2026-10-16T21:30:52.646Z,4
+RLY-CMP-2026-0036,08552221656,Traction Sub-Station,Guntakal,Incoming calls not working,Closed,Outside calls are not reaching this number.,2026-10-13T00:40:36.048Z,2026-10-14T20:32:17.772Z,5
+RLY-CMP-2026-0042,08772558828,Chief Booking Supervisor,Guntakal,Outgoing calls not working,In Progress,"Cannot dial out, calls drop immediately.",2026-10-13T10:49:56.053Z,,
+RLY-CMP-2026-0045,08612271381,Signal Maintenance Depot,Vijayawada,Frequent disconnection,Closed,Calls cut after a minute or two.,2026-10-13T22:01:26.705Z,2026-10-17T02:03:11.255Z,5
+RLY-CMP-2026-0022,08662975333,Pay Bill Section,Vijayawada,Landline not working,Resolved,Line went dead during the shift change.,2026-10-14T04:58:44.689Z,2026-10-15T07:36:42.895Z,3
+RLY-CMP-2026-0037,08632873115,Senior Divisional Mechanical Engineer Office,Guntur,Landline not working,Resolved,Line went dead during the shift change.,2026-10-14T11:34:01.347Z,2026-10-15T15:24:57.841Z,
+RLY-CMP-2026-0028,08552226199,Rajbhasha Section,Guntakal,Landline not working,Resolved,Phone is completely dead after the rain last night.,2026-10-15T11:02:21.952Z,2026-10-16T22:03:46.899Z,4
+RLY-CMP-2026-0025,08514285618,Electrical Maintenance Depot,Guntakal,Frequent disconnection,Closed,Calls cut after a minute or two.,2026-10-18T15:32:12.605Z,2026-10-22T09:51:25.105Z,
+RLY-CMP-2026-0043,08552220304,Stores Depot,Guntakal,Landline not working,Resolved,Phone is completely dead after the rain last night.,2026-10-19T03:23:34.251Z,2026-10-19T11:22:15.730Z,5
+RLY-CMP-2026-0047,08772239975,Parcel Office,Guntakal,Landline not working,Resolved,Phone is completely dead after the rain last night.,2026-10-19T11:29:29.610Z,2026-10-20T08:27:50.180Z,2
+RLY-CMP-2026-0065,08612679812,Health Unit,Vijayawada,Other issues,Closed,Instrument keypad is not working properly.,2026-10-19T15:48:26.837Z,2026-10-21T06:15:38.576Z,5
+RLY-CMP-2026-0088,08552226199,Rajbhasha Section,Guntakal,Incoming calls not working,Resolved,Callers hear a busy tone even when the line is free.,2026-10-20T13:38:37.245Z,2026-10-23T09:32:50.800Z,4
+RLY-CMP-2026-0096,08612678177,Railway Telephone Exchange,Vijayawada,Voice quality issues,Resolved,Echo and humming during calls.,2026-10-20T14:31:55.356Z,2026-10-22T15:17:51.606Z,
+RLY-CMP-2026-0020,08832574694,Yard Master Office,Vijayawada,Frequent disconnection,Rejected,Disconnects whenever a train passes nearby.,2026-10-23T11:35:58.192Z,,
+RLY-CMP-2026-0082,08942273426,Power Controller,Visakhapatnam,Incoming calls not working,Resolved,Control office cannot reach us on this line.,2026-10-24T01:32:58.095Z,2026-10-26T00:46:40.844Z,1
+RLY-CMP-2026-0062,08552268845,Public Relations Office,Guntakal,Voice quality issues,Closed,Voice is very faint at both ends.,2026-10-24T13:06:14.901Z,2026-10-28T22:47:51.421Z,
+RLY-CMP-2026-0059,08662521970,Senior Divisional Mechanical Engineer Office,Vijayawada,Outgoing calls not working,Closed,Unable to call the control office from this line.,2026-10-28T19:23:42.505Z,2026-10-31T11:46:20.907Z,
+RLY-CMP-2026-0091,08922218458,Section Engineer (Signal),Visakhapatnam,Other issues,In Progress,Instrument keypad is not working properly.,2026-10-29T12:14:17.713Z,,
+RLY-CMP-2026-0090,08662513340,Stores Depot,Vijayawada,Outgoing calls not working,Resolved,"Cannot dial out, calls drop immediately.",2026-10-30T07:45:07.032Z,2026-11-01T14:35:57.833Z,
+RLY-CMP-2026-0048,08772617229,Carriage & Wagon Depot,Guntakal,Frequent disconnection,Closed,Calls cut after a minute or two.,2026-11-01T04:29:44.948Z,2026-11-03T19:42:38.353Z,5
+RLY-CMP-2026-0080,08832003988,Personnel Section,Vijayawada,Other issues,Resolved,Instrument keypad is not working properly.,2026-11-01T22:27:44.691Z,2026-11-06T09:50:25.876Z,5
+RLY-CMP-2026-0070,08632309806,Stores Depot,Guntur,Landline not working,Closed,No dial tone since morning.,2026-11-02T17:21:03.849Z,2026-11-03T08:23:34.966Z,5
+RLY-CMP-2026-0052,08662144927,Senior Divisional Engineer Office,Vijayawada,Landline not working,Closed,"No tone, instrument display is blank.",2026-11-03T08:43:17.325Z,2026-11-04T09:48:54.307Z,
+RLY-CMP-2026-0092,08662624806,Divisional Accounts Office,Vijayawada,Landline not working,Resolved,Line went dead during the shift change.,2026-11-06T12:26:37.279Z,2026-11-07T06:53:50.489Z,5
+RLY-CMP-2026-0093,08672267613,Welfare Inspector Office,Vijayawada,Incoming calls not working,Resolved,Control office cannot reach us on this line.,2026-11-07T03:56:26.745Z,2026-11-09T07:36:24.374Z,4
+RLY-CMP-2026-0066,08662792043,Welfare Inspector Office,Vijayawada,Landline not working,Closed,"No tone, instrument display is blank.",2026-11-07T08:56:54.033Z,2026-11-08T14:05:41.516Z,5
+RLY-CMP-2026-0044,08942255182,Safety Counsellor Office,Visakhapatnam,Outgoing calls not working,Closed,Outgoing calls give a fast busy tone.,2026-11-07T22:41:08.127Z,2026-11-09T21:16:22.144Z,
+RLY-CMP-2026-0081,08912950618,OHE Depot,Visakhapatnam,Voice quality issues,Resolved,Voice is very faint at both ends.,2026-11-08T02:02:01.260Z,2026-11-11T00:00:09.818Z,3
+RLY-CMP-2026-0076,08662013001,Divisional Safety Office,Vijayawada,Frequent disconnection,Resolved,Line drops several times a day.,2026-11-16T02:27:45.904Z,2026-11-19T04:29:01.583Z,
+RLY-CMP-2026-0075,08662858583,RPF Out-Post,Vijayawada,Incoming calls not working,Closed,Control office cannot reach us on this line.,2026-11-17T03:48:00.191Z,2026-11-19T15:04:55.502Z,5
+RLY-CMP-2026-0056,08596291390,Carriage & Wagon Depot,Guntur,Outgoing calls not working,Resolved,Outgoing calls give a fast busy tone.,2026-11-19T08:25:38.241Z,2026-11-22T04:11:11.182Z,
+RLY-CMP-2026-0032,08612271381,Signal Maintenance Depot,Vijayawada,Voice quality issues,Resolved,Echo and humming during calls.,2026-11-21T16:47:33.268Z,2026-11-24T02:39:22.283Z,4
+RLY-CMP-2026-0030,08662238576,Asha Kiran Centre,Vijayawada,Outgoing calls not working,Closed,"Cannot dial out, calls drop immediately.",2026-11-21T23:54:35.513Z,2026-11-23T07:52:46.151Z,
+RLY-CMP-2026-0049,08644206386,Power Controller,Guntur,Other issues,Resolved,Ringer does not ring for incoming calls.,2026-11-22T12:29:20.595Z,2026-11-25T13:40:28.550Z,4
+RLY-CMP-2026-0024,08912012094,DRM Office – Reception,Visakhapatnam,Other issues,Closed,Need the line shifted to the new room.,2026-11-23T14:00:15.390Z,2026-11-25T17:34:50.715Z,5
+RLY-CMP-2026-0094,08912675960,Pit Line Office,Visakhapatnam,Incoming calls not working,Closed,Control office cannot reach us on this line.,2026-11-24T03:24:36.204Z,2026-11-26T09:34:30.895Z,4
+RLY-CMP-2026-0057,08632567501,Goods Shed Office,Guntur,Other issues,Resolved,Need the line shifted to the new room.,2026-11-25T15:30:09.116Z,2026-11-30T22:04:09.803Z,5
+RLY-CMP-2026-0067,08924268007,Personnel Section,Visakhapatnam,Other issues,Closed,Ringer does not ring for incoming calls.,2026-11-26T06:55:52.573Z,2026-11-28T19:24:23.148Z,
+RLY-CMP-2026-0068,08612678177,Railway Telephone Exchange,Vijayawada,Outgoing calls not working,Resolved,Outgoing calls give a fast busy tone.,2026-11-27T05:48:38.164Z,2026-11-29T16:37:32.569Z,
+RLY-CMP-2026-0077,08552223619,Electrical Maintenance Depot,Guntakal,Other issues,In Progress,Instrument keypad is not working properly.,2026-11-27T16:47:39.260Z,,
+RLY-CMP-2026-0040,08514280171,Railway Telephone Exchange,Guntakal,Incoming calls not working,Closed,Control office cannot reach us on this line.,2026-11-28T04:23:35.018Z,2026-11-30T23:22:44.566Z,3
+RLY-CMP-2026-0098,08612365740,Carriage & Wagon Depot,Vijayawada,Other issues,Resolved,Ringer does not ring for incoming calls.,2026-11-29T17:25:24.770Z,2026-12-03T18:51:47.649Z,
+RLY-CMP-2026-0073,08632940512,Section Engineer (P.Way),Guntur,Incoming calls not working,In Progress,Callers hear a busy tone even when the line is free.,2026-11-30T03:07:52.831Z,,
+RLY-CMP-2026-0019,08592283993,OHE Depot,Vijayawada,Incoming calls not working,Closed,Control office cannot reach us on this line.,2026-12-01T02:51:09.954Z,2026-12-02T15:15:56.075Z,
+RLY-CMP-2026-0031,08924291028,Pit Line Office,Visakhapatnam,Voice quality issues,Closed,Heavy noise and crackling on calls.,2026-12-02T11:28:48.119Z,2026-12-03T21:30:22.330Z,4
+RLY-CMP-2026-0033,08924228023,Traction Sub-Station,Visakhapatnam,Landline not working,Closed,Phone is completely dead after the rain last night.,2026-12-04T15:12:58.720Z,2026-12-05T13:01:30.814Z,
+RLY-CMP-2026-0083,08662313010,Health Unit,Vijayawada,Outgoing calls not working,Resolved,Outgoing calls give a fast busy tone.,2026-12-05T04:21:45.748Z,2026-12-07T07:29:53.196Z,5
+RLY-CMP-2026-0038,08644264940,Power Controller,Guntur,Voice quality issues,In Progress,Voice is very faint at both ends.,2026-12-07T00:00:54.638Z,,
+RLY-CMP-2026-0061,08942282551,Chief Booking Supervisor,Visakhapatnam,Frequent disconnection,Resolved,Disconnects whenever a train passes nearby.,2026-12-07T18:43:52.797Z,2026-12-09T00:02:56.416Z,2
+RLY-CMP-2026-0064,08816240715,Station Accounts Office,Vijayawada,Voice quality issues,Submitted,Echo and humming during calls.,2026-12-07T21:08:44.046Z,,
+RLY-CMP-2026-0021,08812285056,Section Controller,Vijayawada,Outgoing calls not working,Resolved,Outgoing calls give a fast busy tone.,2026-12-07T22:28:30.409Z,2026-12-09T22:22:35.296Z,5
+RLY-CMP-2026-0084,08812298138,Electrical Maintenance Depot,Vijayawada,Landline not working,Under Review,Phone is completely dead after the rain last night.,2026-12-12T01:54:03.550Z,,

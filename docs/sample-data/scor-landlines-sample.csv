@@ -1,0 +1,266 @@
+﻿landline_id,landline_number,department,office_name,railway_division,location,section,operational_status,is_public,latitude,longitude
+SCOR-BZA-0001,08662342068,SCoRWWO,Asha Kiran Centre,Vijayawada,Vijayawada Junction,"First Floor, Room 252",ACTIVE,true,16.521799,80.62146
+SCOR-BZA-0002,08818204683,Signal & Telecom,Section Engineer (Signal),Vijayawada,Tadepalligudem,"Admin Block, Room 147",ACTIVE,true,16.814917,81.515376
+SCOR-BZA-0003,08662730737,Medical,Health Unit,Vijayawada,Vijayawada Junction,"Platform 2, Room 216",ACTIVE,true,16.519748,80.625105
+SCOR-BZA-0004,08674218146,Electrical,OHE Depot,Vijayawada,Gudivada Junction,"Admin Block, Room 332",ACTIVE,true,16.434929,80.990151
+SCOR-BZA-0005,08662313010,Medical,Health Unit,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.51483,80.624116
+SCOR-BZA-0006,08662407764,Medical,Health Unit,Vijayawada,Vijayawada Junction,"East Side, Room 332",ACTIVE,true,16.513261,80.616859
+SCOR-BZA-0007,08662689069,Accounts,Pay Bill Section,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.514491,80.625292
+SCOR-BZA-0008,08662109522,SCoRWWO,Asha Kiran Centre,Vijayawada,Vijayawada Junction,"Second Floor, Room 276",ACTIVE,true,16.51977,80.617362
+SCOR-BZA-0009,08672201202,Security (RPF),RPF Out-Post,Vijayawada,Machilipatnam,"East Side, Room 231",ACTIVE,true,16.193425,81.133333
+SCOR-BZA-0010,08592283993,Electrical,OHE Depot,Vijayawada,Ongole,,ACTIVE,true,15.499769,80.053259
+SCOR-BZA-0011,08812203689,Security (RPF),RPF Post,Vijayawada,Eluru,"First Floor, Room 109",ACTIVE,false,16.706928,81.094272
+SCOR-BZA-0012,08672267613,Personnel,Welfare Inspector Office,Vijayawada,Machilipatnam,"Ground Floor, Room 276",ACTIVE,true,16.190258,81.140506
+SCOR-BZA-0013,08662876139,Security (RPF),RPF Out-Post,Vijayawada,Vijayawada Junction,,ACTIVE,false,16.512834,80.6226
+SCOR-BZA-0014,08592235046,Stores,Stores Depot,Vijayawada,Ongole,"Second Floor, Room 177",ACTIVE,true,15.502287,80.055299
+SCOR-BZA-0015,08662144927,Engineering,Senior Divisional Engineer Office,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.514863,80.618104
+SCOR-BZA-0016,08818243917,Signal & Telecom,Signal Maintenance Depot,Vijayawada,Tadepalligudem,"Ground Floor, Room 304",INACTIVE,true,16.812469,81.526439
+SCOR-BZA-0017,08662859688,SCoRWWO,Jack & Jill School,Vijayawada,Vijayawada Junction,"Platform 2, Room 140",INACTIVE,true,16.513855,80.615861
+SCOR-BZA-0018,08812218686,Signal & Telecom,Section Engineer (Signal),Vijayawada,Eluru,"First Floor, Room 210",ACTIVE,true,16.708351,81.089791
+SCOR-BZA-0019,08662128997,Personnel,Divisional Personnel Office,Vijayawada,Vijayawada Junction,"Main Building, Room 331",ACTIVE,true,16.515717,80.623941
+SCOR-BZA-0020,08662087136,Stores,Divisional Stores Office,Vijayawada,Vijayawada Junction,"Main Building, Room 342",ACTIVE,true,16.520915,80.62428
+SCOR-BZA-0021,08612365740,Mechanical,Carriage & Wagon Depot,Vijayawada,Nellore,"Admin Block, Room 308",INACTIVE,true,14.441921,79.986643
+SCOR-BZA-0022,08662547708,Stores,Stores Depot,Vijayawada,Vijayawada Junction,"East Side, Room 112",ACTIVE,true,16.51661,80.624203
+SCOR-BZA-0023,08662975333,Accounts,Pay Bill Section,Vijayawada,Vijayawada Junction,"Platform 1, Room 119",ACTIVE,true,16.519007,80.620358
+SCOR-BZA-0024,08816240715,Accounts,Station Accounts Office,Vijayawada,Bhimavaram Town,,ACTIVE,true,16.542528,81.518725
+SCOR-BZA-0025,08662996847,Stores,Divisional Stores Office,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.517403,80.624727
+SCOR-BZA-0026,08662792043,Personnel,Welfare Inspector Office,Vijayawada,Vijayawada Junction,"First Floor, Room 240",INACTIVE,true,16.518126,80.618878
+SCOR-BZA-0027,08662624806,Accounts,Divisional Accounts Office,Vijayawada,Vijayawada Junction,"East Side, Room 331",INACTIVE,true,16.513786,80.616648
+SCOR-BZA-0028,08662090624,Commercial,Chief Ticket Inspector,Vijayawada,Vijayawada Junction,"Ground Floor, Room 185",ACTIVE,true,16.518214,80.625028
+SCOR-BZA-0029,08672273831,Security (RPF),RPF Out-Post,Vijayawada,Machilipatnam,"Main Building, Room 172",ACTIVE,true,16.191809,81.143719
+SCOR-BZA-0030,08662409656,Signal & Telecom,Senior Divisional Signal & Telecom Engineer Office,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.514083,80.620488
+SCOR-BZA-0031,08662758711,Safety,Safety Counsellor Office,Vijayawada,Vijayawada Junction,"Platform 1, Room 139",INACTIVE,true,16.519013,80.617294
+SCOR-BZA-0032,08662997886,Mechanical,Senior Divisional Mechanical Engineer Office,Vijayawada,Vijayawada Junction,"Platform 2, Room 271",ACTIVE,true,16.515589,80.623336
+SCOR-BZA-0033,08812285056,Operating,Section Controller,Vijayawada,Eluru,"Ground Floor, Room 269",ACTIVE,true,16.709044,81.09405
+SCOR-BZA-0034,08842726138,Electrical,Power Controller,Vijayawada,Samalkot Junction,,ACTIVE,true,17.056739,82.167307
+SCOR-BZA-0035,08612271381,Signal & Telecom,Signal Maintenance Depot,Vijayawada,Nellore,,INACTIVE,true,14.437221,79.982275
+SCOR-BZA-0036,08662196318,Personnel,Personnel Section,Vijayawada,Vijayawada Junction,"Second Floor, Room 178",ACTIVE,true,16.51645,80.617825
+SCOR-BZA-0037,08832574694,Operating,Yard Master Office,Vijayawada,Rajahmundry,"Second Floor, Room 305",ACTIVE,true,17.005074,81.806056
+SCOR-BZA-0038,08812212224,Signal & Telecom,Section Engineer (Telecom),Vijayawada,Eluru,"West Side, Room 334",ACTIVE,true,16.715205,81.092736
+SCOR-BZA-0039,08832003988,Personnel,Personnel Section,Vijayawada,Rajahmundry,"First Floor, Room 281",ACTIVE,true,17.000493,81.802129
+SCOR-BZA-0040,08854267421,Commercial,Goods Shed Office,Vijayawada,Tuni,"Second Floor, Room 228",ACTIVE,true,17.353736,82.549817
+SCOR-BZA-0041,08662851039,Accounts,Cash Office,Vijayawada,Vijayawada Junction,"Platform 1, Room 101",ACTIVE,true,16.519275,80.614954
+SCOR-BZA-0042,08662024684,Security (RPF),Divisional Security Control,Vijayawada,Vijayawada Junction,"Ground Floor, Room 307",ACTIVE,true,16.521274,80.624669
+SCOR-BZA-0043,08662122057,Security (RPF),Divisional Security Control,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.515468,80.621771
+SCOR-BZA-0044,08612711716,Signal & Telecom,Section Engineer (Telecom),Vijayawada,Nellore,"West Side, Room 335",ACTIVE,true,14.440186,79.984888
+SCOR-BZA-0045,08842665829,Commercial,Station Manager Office,Vijayawada,Samalkot Junction,"Ground Floor, Room 313",ACTIVE,true,17.055434,82.172237
+SCOR-BZA-0046,08662238576,SCoRWWO,Asha Kiran Centre,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.513741,80.623673
+SCOR-BZA-0047,08662521970,Mechanical,Senior Divisional Mechanical Engineer Office,Vijayawada,Vijayawada Junction,"West Side, Room 208",ACTIVE,true,16.516746,80.6251
+SCOR-BZA-0048,08854232901,Stores,Stores Depot,Vijayawada,Tuni,"Platform 2, Room 255",ACTIVE,true,17.354821,82.54084
+SCOR-BZA-0049,08816281796,Commercial,Parcel Office,Vijayawada,Bhimavaram Town,"East Side, Room 284",ACTIVE,true,16.53898,81.520669
+SCOR-BZA-0050,08662836193,Security (RPF),Divisional Security Control,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.516426,80.622345
+SCOR-BZA-0051,08662571574,Operating,Divisional Control Office,Vijayawada,Vijayawada Junction,"West Side, Room 282",ACTIVE,true,16.518976,80.624084
+SCOR-BZA-0052,08818276188,Stores,Stores Depot,Vijayawada,Tadepalligudem,"Ground Floor, Room 318",ACTIVE,true,16.810197,81.519069
+SCOR-BZA-0053,08662225784,Mechanical,Diesel Loco Shed,Vijayawada,Vijayawada Junction,"West Side, Room 202",ACTIVE,true,16.517179,80.621035
+SCOR-BZA-0054,08612678177,Signal & Telecom,Railway Telephone Exchange,Vijayawada,Nellore,"Admin Block, Room 238",INACTIVE,true,14.446292,79.992155
+SCOR-BZA-0055,08662013001,Safety,Divisional Safety Office,Vijayawada,Vijayawada Junction,"First Floor, Room 309",ACTIVE,true,16.517202,80.622832
+SCOR-BZA-0056,08832331846,Operating,Station Master Office,Vijayawada,Rajahmundry,,ACTIVE,true,16.995428,81.79953
+SCOR-BZA-0057,08612679812,Medical,Health Unit,Vijayawada,Nellore,"West Side, Room 232",ACTIVE,true,14.437229,79.990324
+SCOR-BZA-0058,08662783387,Safety,Safety Counsellor Office,Vijayawada,Vijayawada Junction,"First Floor, Room 200",ACTIVE,true,16.521102,80.619943
+SCOR-BZA-0059,08662155487,Personnel,Welfare Inspector Office,Vijayawada,Vijayawada Junction,"West Side, Room 294",ACTIVE,true,16.512443,80.61994
+SCOR-BZA-0060,08592213993,Engineering,Section Engineer (P.Way),Vijayawada,Ongole,"Ground Floor, Room 196",ACTIVE,true,15.505718,80.054303
+SCOR-BZA-0061,08842316504,Signal & Telecom,Railway Telephone Exchange,Vijayawada,Samalkot Junction,"Second Floor, Room 280",ACTIVE,true,17.058997,82.168832
+SCOR-BZA-0062,08662544655,Mechanical,Sick Line Office,Vijayawada,Vijayawada Junction,"Platform 1, Room 333",ACTIVE,true,16.511701,80.618165
+SCOR-BZA-0063,08812273904,Signal & Telecom,Signal Maintenance Depot,Vijayawada,Eluru,,ACTIVE,true,16.714567,81.09898
+SCOR-BZA-0064,08672253303,Commercial,Station Manager Office,Vijayawada,Machilipatnam,,ACTIVE,true,16.186387,81.143114
+SCOR-BZA-0065,08662421289,Accounts,Pay Bill Section,Vijayawada,Vijayawada Junction,"First Floor, Room 267",ACTIVE,true,16.52313,80.622276
+SCOR-BZA-0066,08816209942,Commercial,Enquiry Counter,Vijayawada,Bhimavaram Town,"East Side, Room 267",ACTIVE,true,16.544514,81.519852
+SCOR-BZA-0067,08832059599,Commercial,Chief Ticket Inspector,Vijayawada,Rajahmundry,"First Floor, Room 280",ACTIVE,true,17.002377,81.803411
+SCOR-BZA-0068,08672232197,Electrical,OHE Depot,Vijayawada,Machilipatnam,"West Side, Room 285",ACTIVE,true,16.182045,81.143009
+SCOR-BZA-0069,08842648615,Signal & Telecom,Section Engineer (Telecom),Vijayawada,Samalkot Junction,,ACTIVE,true,17.058426,82.172287
+SCOR-BZA-0070,08662513340,Stores,Stores Depot,Vijayawada,Vijayawada Junction,"Admin Block, Room 153",ACTIVE,true,16.523084,80.620164
+SCOR-BZA-0071,08674250928,Commercial,Chief Booking Supervisor,Vijayawada,Gudivada Junction,,ACTIVE,true,16.434801,80.991516
+SCOR-BZA-0072,08662055857,Electrical,OHE Depot,Vijayawada,Vijayawada Junction,"West Side, Room 171",ACTIVE,true,16.515635,80.615058
+SCOR-BZA-0073,08662727332,Engineering,Section Engineer (Works),Vijayawada,Vijayawada Junction,"Second Floor, Room 217",ACTIVE,true,16.516554,80.625338
+SCOR-BZA-0074,08818289368,Signal & Telecom,Section Engineer (Telecom),Vijayawada,Tadepalligudem,"Second Floor, Room 156",ACTIVE,true,16.811702,81.518084
+SCOR-BZA-0075,08816259032,Signal & Telecom,Railway Telephone Exchange,Vijayawada,Bhimavaram Town,"Second Floor, Room 195",INACTIVE,true,16.54407,81.525835
+SCOR-BZA-0076,08662738407,Security (RPF),Divisional Security Control,Vijayawada,Vijayawada Junction,"West Side, Room 156",ACTIVE,false,16.521669,80.624846
+SCOR-BZA-0077,08662149171,Engineering,Bridge Inspector Office,Vijayawada,Vijayawada Junction,"Platform 2, Room 135",ACTIVE,true,16.518903,80.623956
+SCOR-BZA-0078,08662027868,Stores,Stores Depot,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.520293,80.621961
+SCOR-BZA-0079,08662544351,Signal & Telecom,Section Engineer (Signal),Vijayawada,Vijayawada Junction,"Main Building, Room 324",INACTIVE,true,16.513405,80.623388
+SCOR-BZA-0080,08662722308,General Administration,DRM Office – Reception,Vijayawada,Vijayawada Junction,,ACTIVE,true,16.520044,80.625461
+SCOR-BZA-0081,08662256121,Operating,Divisional Control Office,Vijayawada,Vijayawada Junction,,INACTIVE,true,16.514201,80.620785
+SCOR-BZA-0082,08812298138,Electrical,Electrical Maintenance Depot,Vijayawada,Eluru,"East Side, Room 331",ACTIVE,true,16.713882,81.09345
+SCOR-BZA-0083,08832457226,Safety,Safety Counsellor Office,Vijayawada,Rajahmundry,"Second Floor, Room 181",ACTIVE,true,17.001018,81.79972
+SCOR-BZA-0084,08832085268,Operating,Section Controller,Vijayawada,Rajahmundry,"Platform 1, Room 135",ACTIVE,true,16.997881,81.803324
+SCOR-BZA-0085,08672284743,Accounts,Cash Office,Vijayawada,Machilipatnam,"Platform 1, Room 114",ACTIVE,true,16.189578,81.142101
+SCOR-BZA-0086,08592270597,Operating,Section Controller,Vijayawada,Ongole,"Platform 1, Room 210",ACTIVE,true,15.508955,80.045651
+SCOR-BZA-0087,08854296429,Commercial,Parcel Office,Vijayawada,Tuni,"Ground Floor, Room 171",ACTIVE,true,17.358946,82.544144
+SCOR-BZA-0088,08662858583,Security (RPF),RPF Out-Post,Vijayawada,Vijayawada Junction,"Ground Floor, Room 261",ACTIVE,true,16.513459,80.616169
+SCOR-BZA-0089,08662332982,SCoRWWO,SCoRWWO Office,Vijayawada,Vijayawada Junction,"Platform 2, Room 250",ACTIVE,true,16.521904,80.624577
+SCOR-BZA-0090,08842216905,Mechanical,Coaching Depot,Vijayawada,Samalkot Junction,,ACTIVE,true,17.051126,82.171342
+SCOR-VSKP-0001,08924291028,Mechanical,Pit Line Office,Visakhapatnam,Anakapalle,"Ground Floor, Room 321",INACTIVE,true,17.685672,83.00397
+SCOR-VSKP-0002,08912547698,Signal & Telecom,Signal Maintenance Depot,Visakhapatnam,Visakhapatnam,"West Side, Room 264",ACTIVE,true,17.72621,83.288516
+SCOR-VSKP-0003,08942220483,Signal & Telecom,Section Engineer (Signal),Visakhapatnam,Srikakulam Road,"East Side, Room 237",ACTIVE,true,18.404336,83.899032
+SCOR-VSKP-0004,08912632819,Commercial,Divisional Commercial Manager Office,Visakhapatnam,Visakhapatnam,"Platform 1, Room 261",ACTIVE,true,17.72082,83.293369
+SCOR-VSKP-0005,08912013507,Safety,Safety Counsellor Office,Visakhapatnam,Visakhapatnam,"West Side, Room 240",ACTIVE,true,17.721469,83.285343
+SCOR-VSKP-0006,08924268007,Personnel,Personnel Section,Visakhapatnam,Anakapalle,"East Side, Room 157",ACTIVE,true,17.689167,83.004387
+SCOR-VSKP-0007,08924292808,Commercial,Enquiry Counter,Visakhapatnam,Anakapalle,,ACTIVE,true,17.686499,83.009524
+SCOR-VSKP-0008,08912787892,Medical,Divisional Railway Hospital – Enquiry,Visakhapatnam,Visakhapatnam,"Main Building, Room 225",ACTIVE,true,17.716446,83.283964
+SCOR-VSKP-0009,08922266722,Safety,Safety Counsellor Office,Visakhapatnam,Vizianagaram Junction,"Platform 2, Room 128",ACTIVE,true,18.105807,83.401075
+SCOR-VSKP-0010,08912702095,Medical,Health Unit,Visakhapatnam,Visakhapatnam,,ACTIVE,true,17.724095,83.294145
+SCOR-VSKP-0011,08922220609,Operating,Station Master Office,Visakhapatnam,Vizianagaram Junction,"Platform 1, Room 331",ACTIVE,true,18.111685,83.399964
+SCOR-VSKP-0012,08922293417,Safety,Safety Counsellor Office,Visakhapatnam,Vizianagaram Junction,"First Floor, Room 339",ACTIVE,true,18.112315,83.392413
+SCOR-VSKP-0013,08922279263,Signal & Telecom,Signal Maintenance Depot,Visakhapatnam,Vizianagaram Junction,"First Floor, Room 237",ACTIVE,true,18.108799,83.393946
+SCOR-VSKP-0014,08912675960,Mechanical,Pit Line Office,Visakhapatnam,Visakhapatnam,"Platform 2, Room 299",ACTIVE,true,17.727102,83.293507
+SCOR-VSKP-0015,08924274063,Personnel,Welfare Inspector Office,Visakhapatnam,Anakapalle,"Admin Block, Room 155",ACTIVE,true,17.690193,83.003072
+SCOR-VSKP-0016,08912574130,Personnel,Divisional Personnel Office,Visakhapatnam,Visakhapatnam,"Main Building, Room 241",INACTIVE,true,17.726883,83.29172
+SCOR-VSKP-0017,08922211230,Operating,Yard Master Office,Visakhapatnam,Vizianagaram Junction,"West Side, Room 329",ACTIVE,true,18.106393,83.39765
+SCOR-VSKP-0018,08912429373,Security (RPF),RPF Post,Visakhapatnam,Duvvada,"Ground Floor, Room 237",ACTIVE,false,17.705255,83.15119
+SCOR-VSKP-0019,08912887280,Mechanical,Diesel Loco Shed,Visakhapatnam,Visakhapatnam,"Admin Block, Room 159",ACTIVE,true,17.727329,83.286159
+SCOR-VSKP-0020,08922216836,Engineering,Bridge Inspector Office,Visakhapatnam,Vizianagaram Junction,"Main Building, Room 282",ACTIVE,true,18.107147,83.396195
+SCOR-VSKP-0021,08924228023,Electrical,Traction Sub-Station,Visakhapatnam,Anakapalle,"Platform 2, Room 119",INACTIVE,true,17.688731,83.005133
+SCOR-VSKP-0022,08912341949,SCoRWWO,Jack & Jill School,Visakhapatnam,Visakhapatnam,"First Floor, Room 174",INACTIVE,true,17.719599,83.286784
+SCOR-VSKP-0023,08912172799,Personnel,Divisional Personnel Office,Visakhapatnam,Visakhapatnam,,ACTIVE,true,17.720024,83.292831
+SCOR-VSKP-0024,08912640825,Electrical,Electrical Maintenance Depot,Visakhapatnam,Visakhapatnam,"Main Building, Room 183",ACTIVE,true,17.717783,83.294526
+SCOR-VSKP-0025,08942255182,Safety,Safety Counsellor Office,Visakhapatnam,Srikakulam Road,"Second Floor, Room 233",INACTIVE,true,18.414265,83.89832
+SCOR-VSKP-0026,08922269918,Signal & Telecom,Railway Telephone Exchange,Visakhapatnam,Vizianagaram Junction,"Main Building, Room 266",INACTIVE,true,18.10942,83.392212
+SCOR-VSKP-0027,08912352700,Operating,Station Master Office,Visakhapatnam,Duvvada,,ACTIVE,true,17.695128,83.151122
+SCOR-VSKP-0028,08942273426,Electrical,Power Controller,Visakhapatnam,Srikakulam Road,"Ground Floor, Room 144",INACTIVE,true,18.404152,83.900139
+SCOR-VSKP-0029,08912089845,Accounts,Divisional Accounts Office,Visakhapatnam,Visakhapatnam,"Platform 1, Room 135",ACTIVE,true,17.723809,83.295263
+SCOR-VSKP-0030,08912289033,Electrical,OHE Depot,Visakhapatnam,Simhachalam,"Second Floor, Room 319",ACTIVE,true,17.765586,83.253146
+SCOR-VSKP-0031,08912288827,SCoRWWO,SCoRWWO Office,Visakhapatnam,Visakhapatnam,"Main Building, Room 244",ACTIVE,true,17.722664,83.284772
+SCOR-VSKP-0032,08912301690,Signal & Telecom,Section Engineer (Telecom),Visakhapatnam,Visakhapatnam,"Main Building, Room 192",ACTIVE,true,17.724757,83.294969
+SCOR-VSKP-0033,08924219025,Stores,Stores Depot,Visakhapatnam,Anakapalle,"Platform 2, Room 331",ACTIVE,true,17.695165,83.008085
+SCOR-VSKP-0034,08912778343,Electrical,Power Controller,Visakhapatnam,Duvvada,"West Side, Room 298",INACTIVE,true,17.704637,83.152634
+SCOR-VSKP-0035,08912745970,Security (RPF),Divisional Security Control,Visakhapatnam,Visakhapatnam,,ACTIVE,true,17.722948,83.292441
+SCOR-VSKP-0036,08912198317,Personnel,Divisional Personnel Office,Visakhapatnam,Visakhapatnam,"Platform 1, Room 264",ACTIVE,true,17.717466,83.294186
+SCOR-VSKP-0037,08912325539,Stores,Stores Depot,Visakhapatnam,Simhachalam,,ACTIVE,true,17.763281,83.246928
+SCOR-VSKP-0038,08922218458,Signal & Telecom,Section Engineer (Signal),Visakhapatnam,Vizianagaram Junction,"Main Building, Room 342",ACTIVE,true,18.106066,83.398881
+SCOR-VSKP-0039,08912231524,Personnel,Pension Cell,Visakhapatnam,Visakhapatnam,"Platform 1, Room 237",ACTIVE,true,17.724425,83.291717
+SCOR-VSKP-0040,08912722770,Engineering,Section Engineer (Works),Visakhapatnam,Visakhapatnam,"West Side, Room 172",ACTIVE,true,17.722312,83.287918
+SCOR-VSKP-0041,08912512650,Security (RPF),Divisional Security Control,Visakhapatnam,Visakhapatnam,"Platform 2, Room 161",ACTIVE,true,17.717672,83.289147
+SCOR-VSKP-0042,08924227225,Security (RPF),RPF Out-Post,Visakhapatnam,Anakapalle,"Ground Floor, Room 310",ACTIVE,false,17.696703,83.000449
+SCOR-VSKP-0043,08912132596,Safety,Safety Counsellor Office,Visakhapatnam,Visakhapatnam,,ACTIVE,true,17.72541,83.293571
+SCOR-VSKP-0044,08912575099,Personnel,Welfare Inspector Office,Visakhapatnam,Visakhapatnam,,ACTIVE,true,17.721434,83.285018
+SCOR-VSKP-0045,08912012094,General Administration,DRM Office – Reception,Visakhapatnam,Visakhapatnam,"Second Floor, Room 268",ACTIVE,true,17.726401,83.289646
+SCOR-VSKP-0046,08912750594,Engineering,Section Engineer (Works),Visakhapatnam,Visakhapatnam,"First Floor, Room 245",ACTIVE,true,17.718796,83.289888
+SCOR-VSKP-0047,08912634622,Stores,Divisional Stores Office,Visakhapatnam,Visakhapatnam,"First Floor, Room 279",ACTIVE,true,17.718175,83.2908
+SCOR-VSKP-0048,08912381620,Operating,Deputy Station Superintendent,Visakhapatnam,Visakhapatnam,"Ground Floor, Room 332",ACTIVE,true,17.720473,83.285743
+SCOR-VSKP-0049,08942252207,Commercial,Parcel Office,Visakhapatnam,Srikakulam Road,"Main Building, Room 252",ACTIVE,true,18.414574,83.903152
+SCOR-VSKP-0050,08912977113,Security (RPF),RPF Post,Visakhapatnam,Visakhapatnam,"Second Floor, Room 285",ACTIVE,false,17.723999,83.286719
+SCOR-VSKP-0051,08912644612,Security (RPF),Divisional Security Control,Visakhapatnam,Visakhapatnam,,ACTIVE,false,17.718668,83.285438
+SCOR-VSKP-0052,08942282551,Commercial,Chief Booking Supervisor,Visakhapatnam,Srikakulam Road,,ACTIVE,true,18.407053,83.897665
+SCOR-VSKP-0053,08942248365,Electrical,Power Controller,Visakhapatnam,Srikakulam Road,"West Side, Room 221",ACTIVE,true,18.412301,83.901275
+SCOR-VSKP-0054,08922279180,Signal & Telecom,Railway Telephone Exchange,Visakhapatnam,Vizianagaram Junction,"First Floor, Room 335",ACTIVE,true,18.103299,83.395716
+SCOR-VSKP-0055,08924223848,Medical,Health Unit,Visakhapatnam,Anakapalle,"Second Floor, Room 332",INACTIVE,true,17.691511,83.009531
+SCOR-VSKP-0056,08912818198,Engineering,Section Engineer (Works),Visakhapatnam,Duvvada,"Platform 1, Room 190",ACTIVE,true,17.69644,83.148949
+SCOR-VSKP-0057,08912539214,Accounts,Station Accounts Office,Visakhapatnam,Visakhapatnam,,ACTIVE,true,17.718031,83.286909
+SCOR-VSKP-0058,08912950618,Electrical,OHE Depot,Visakhapatnam,Duvvada,"Admin Block, Room 185",INACTIVE,true,17.703965,83.149228
+SCOR-VSKP-0059,08912863279,Engineering,Section Engineer (P.Way),Visakhapatnam,Visakhapatnam,,ACTIVE,true,17.727413,83.29242
+SCOR-VSKP-0060,08912587424,Stores,Stores Depot,Visakhapatnam,Visakhapatnam,"Main Building, Room 325",ACTIVE,true,17.722335,83.291474
+SCOR-VSKP-0061,08912419410,Mechanical,Diesel Loco Shed,Visakhapatnam,Visakhapatnam,"First Floor, Room 127",INACTIVE,true,17.720784,83.290365
+SCOR-VSKP-0062,08912198443,Operating,Divisional Control Office,Visakhapatnam,Visakhapatnam,"Platform 1, Room 288",ACTIVE,true,17.722539,83.289578
+SCOR-VSKP-0063,08912186731,Commercial,Goods Shed Office,Visakhapatnam,Visakhapatnam,"Admin Block, Room 304",ACTIVE,true,17.72056,83.295213
+SCOR-VSKP-0064,08922258814,Signal & Telecom,Railway Telephone Exchange,Visakhapatnam,Vizianagaram Junction,"Second Floor, Room 116",INACTIVE,true,18.107638,83.397886
+SCOR-VSKP-0065,08912712016,Commercial,Chief Booking Supervisor,Visakhapatnam,Simhachalam,"Platform 1, Room 270",ACTIVE,true,17.764948,83.250483
+SCOR-GNT-0001,08632666717,Engineering,Senior Divisional Engineer Office,Guntur,Guntur Junction,"East Side, Room 118",ACTIVE,true,16.30234,80.440777
+SCOR-GNT-0002,08632645040,Signal & Telecom,Section Engineer (Telecom),Guntur,Guntur Junction,,ACTIVE,true,16.311722,80.431293
+SCOR-GNT-0003,08632704718,Signal & Telecom,Senior Divisional Signal & Telecom Engineer Office,Guntur,Guntur Junction,"Platform 1, Room 131",ACTIVE,true,16.306339,80.432159
+SCOR-GNT-0004,08644207090,Safety,Safety Counsellor Office,Guntur,Tenali Junction,,ACTIVE,true,16.24362,80.637673
+SCOR-GNT-0005,08648245334,Operating,Yard Master Office,Guntur,Repalle,,ACTIVE,true,16.022795,80.833834
+SCOR-GNT-0006,08644264940,Electrical,Power Controller,Guntur,Tenali Junction,"Second Floor, Room 281",ACTIVE,true,16.237872,80.637864
+SCOR-GNT-0007,08647207488,Security (RPF),RPF Out-Post,Guntur,Narasaraopet,"Admin Block, Room 192",ACTIVE,false,16.229822,80.050479
+SCOR-GNT-0008,08632088648,Accounts,Station Accounts Office,Guntur,Guntur Junction,"First Floor, Room 112",INACTIVE,true,16.312534,80.438136
+SCOR-GNT-0009,08632873115,Mechanical,Senior Divisional Mechanical Engineer Office,Guntur,Guntur Junction,"Platform 2, Room 344",ACTIVE,true,16.304131,80.433838
+SCOR-GNT-0010,08632142794,Stores,Divisional Stores Office,Guntur,Guntur Junction,"Ground Floor, Room 105",ACTIVE,true,16.308595,80.430674
+SCOR-GNT-0011,08632037072,Personnel,Personnel Section,Guntur,Guntur Junction,"East Side, Room 115",ACTIVE,true,16.303494,80.435586
+SCOR-GNT-0012,08596292914,Accounts,Cash Office,Guntur,Markapur Road,"West Side, Room 115",INACTIVE,true,15.741018,79.272305
+SCOR-GNT-0013,08632567501,Commercial,Goods Shed Office,Guntur,Guntur Junction,"Main Building, Room 150",ACTIVE,true,16.306421,80.431759
+SCOR-GNT-0014,08644206386,Electrical,Power Controller,Guntur,Tenali Junction,,ACTIVE,true,16.240799,80.634406
+SCOR-GNT-0015,08632098582,Security (RPF),RPF Out-Post,Guntur,Guntur Junction,"Ground Floor, Room 111",ACTIVE,false,16.304546,80.436009
+SCOR-GNT-0016,08647210617,Operating,Yard Master Office,Guntur,Narasaraopet,"West Side, Room 232",ACTIVE,true,16.234166,80.046814
+SCOR-GNT-0017,08632740166,Safety,Safety Counsellor Office,Guntur,Guntur Junction,,ACTIVE,true,16.311723,80.440467
+SCOR-GNT-0018,08644264787,Operating,Yard Master Office,Guntur,Tenali Junction,,ACTIVE,true,16.23658,80.641471
+SCOR-GNT-0019,08632940512,Engineering,Section Engineer (P.Way),Guntur,Guntur Junction,"West Side, Room 215",INACTIVE,true,16.304747,80.436621
+SCOR-GNT-0020,08644246476,Mechanical,Pit Line Office,Guntur,Tenali Junction,"West Side, Room 240",ACTIVE,true,16.240435,80.64095
+SCOR-GNT-0021,08632558454,Electrical,Senior Divisional Electrical Engineer Office,Guntur,Guntur Junction,"Second Floor, Room 307",ACTIVE,true,16.304732,80.43762
+SCOR-GNT-0022,08647238688,Signal & Telecom,Signal Maintenance Depot,Guntur,Narasaraopet,"Main Building, Room 174",INACTIVE,true,16.23914,80.04412
+SCOR-GNT-0023,08632309806,Stores,Stores Depot,Guntur,Guntur Junction,,ACTIVE,true,16.30316,80.433404
+SCOR-GNT-0024,08649259665,Safety,Safety Counsellor Office,Guntur,Nadikudi Junction,"East Side, Room 140",ACTIVE,true,16.609287,79.706702
+SCOR-GNT-0025,08632722853,Medical,Divisional Railway Hospital – Pharmacy,Guntur,Guntur Junction,"Second Floor, Room 285",INACTIVE,true,16.308834,80.436978
+SCOR-GNT-0026,08649273751,Accounts,Station Accounts Office,Guntur,Nadikudi Junction,"Platform 2, Room 231",ACTIVE,true,16.604363,79.707899
+SCOR-GNT-0027,08632036290,Operating,Deputy Station Superintendent,Guntur,Guntur Junction,,ACTIVE,true,16.306265,80.440785
+SCOR-GNT-0028,08649262682,Safety,Safety Counsellor Office,Guntur,Nadikudi Junction,"Admin Block, Room 213",ACTIVE,true,16.613642,79.708832
+SCOR-GNT-0029,08632110700,Electrical,Power Controller,Guntur,Guntur Junction,,ACTIVE,true,16.307407,80.44157
+SCOR-GNT-0030,08647215664,Mechanical,Sick Line Office,Guntur,Narasaraopet,,INACTIVE,true,16.233559,80.053305
+SCOR-GNT-0031,08632948351,Personnel,Personnel Section,Guntur,Guntur Junction,"Platform 2, Room 291",ACTIVE,true,16.308995,80.430792
+SCOR-GNT-0032,08647211394,Commercial,Station Manager Office,Guntur,Narasaraopet,"Platform 1, Room 272",ACTIVE,true,16.237536,80.053102
+SCOR-GNT-0033,08632633418,Stores,Stores Depot,Guntur,Guntur Junction,,ACTIVE,true,16.304019,80.431135
+SCOR-GNT-0034,08648295971,Signal & Telecom,Section Engineer (Signal),Guntur,Repalle,"Platform 2, Room 246",ACTIVE,true,16.014332,80.823199
+SCOR-GNT-0035,08632838436,Operating,Section Controller,Guntur,Guntur Junction,"Platform 1, Room 203",ACTIVE,true,16.304647,80.435606
+SCOR-GNT-0036,08632815693,Stores,Divisional Stores Office,Guntur,Guntur Junction,"Admin Block, Room 103",ACTIVE,true,16.304967,80.435234
+SCOR-GNT-0037,08632743035,Security (RPF),Divisional Security Control,Guntur,Guntur Junction,"Platform 2, Room 274",ACTIVE,true,16.304108,80.440586
+SCOR-GNT-0038,08632637563,Security (RPF),Divisional Security Control,Guntur,Guntur Junction,,ACTIVE,true,16.307052,80.435351
+SCOR-GNT-0039,08632958204,Accounts,Pay Bill Section,Guntur,Guntur Junction,"Main Building, Room 246",ACTIVE,true,16.31007,80.437541
+SCOR-GNT-0040,08632574427,Stores,Divisional Stores Office,Guntur,Guntur Junction,"Platform 2, Room 261",INACTIVE,true,16.309288,80.432319
+SCOR-GNT-0041,08632473896,General Administration,DRM's Secretariat,Guntur,Guntur Junction,,ACTIVE,true,16.308471,80.433847
+SCOR-GNT-0042,08632151317,Security (RPF),RPF Out-Post,Guntur,Guntur Junction,,ACTIVE,true,16.310222,80.439615
+SCOR-GNT-0043,08596291390,Mechanical,Carriage & Wagon Depot,Guntur,Markapur Road,"East Side, Room 303",ACTIVE,true,15.73883,79.265433
+SCOR-GNT-0044,08632747768,Safety,Safety Counsellor Office,Guntur,Guntur Junction,,INACTIVE,true,16.306214,80.439897
+SCOR-GNT-0045,08632316981,Commercial,Enquiry Counter,Guntur,Guntur Junction,"Admin Block, Room 192",ACTIVE,true,16.309375,80.442055
+SCOR-GNT-0046,08632712372,Commercial,Chief Booking Supervisor,Guntur,Guntur Junction,"Platform 2, Room 217",ACTIVE,true,16.308177,80.436704
+SCOR-GNT-0047,08649290049,Commercial,Reservation Office,Guntur,Nadikudi Junction,"Admin Block, Room 327",ACTIVE,true,16.613749,79.710877
+SCOR-GNT-0048,08632993474,Safety,Safety Counsellor Office,Guntur,Guntur Junction,"East Side, Room 152",ACTIVE,true,16.306482,80.432638
+SCOR-GNT-0049,08632783092,SCoRWWO,Jack & Jill School,Guntur,Guntur Junction,"First Floor, Room 140",ACTIVE,true,16.305572,80.436501
+SCOR-GNT-0050,08648299796,Electrical,Traction Sub-Station,Guntur,Repalle,"Platform 2, Room 130",ACTIVE,true,16.021677,80.824961
+SCOR-GTL-0001,08514280171,Signal & Telecom,Railway Telephone Exchange,Guntakal,Nandyal,"Ground Floor, Room 193",INACTIVE,true,15.47294,78.487642
+SCOR-GTL-0002,08552271070,Security (RPF),Divisional Security Control,Guntakal,Guntakal Junction,"Ground Floor, Room 114",ACTIVE,false,15.16595,77.375252
+SCOR-GTL-0003,08772684200,Operating,Section Controller,Guntakal,Tirupati,"East Side, Room 231",ACTIVE,true,13.628526,79.423757
+SCOR-GTL-0004,08772062815,Engineering,Bridge Inspector Office,Guntakal,Renigunta Junction,"East Side, Room 215",ACTIVE,true,13.643248,79.508379
+SCOR-GTL-0005,08552240272,SCoRWWO,Jack & Jill School,Guntakal,Guntakal Junction,,ACTIVE,true,15.169625,77.37675
+SCOR-GTL-0006,08516255786,Stores,Stores Depot,Guntakal,Dhone Junction,"Admin Block, Room 341",ACTIVE,true,15.389226,77.871154
+SCOR-GTL-0007,08552220304,Stores,Stores Depot,Guntakal,Guntakal Junction,"Main Building, Room 220",INACTIVE,true,15.174228,77.383258
+SCOR-GTL-0008,08552226199,General Administration,Rajbhasha Section,Guntakal,Guntakal Junction,,ACTIVE,true,15.173691,77.37947
+SCOR-GTL-0009,08552272474,Operating,Yard Master Office,Guntakal,Guntakal Junction,"West Side, Room 146",ACTIVE,true,15.165709,77.384976
+SCOR-GTL-0010,08552250430,Safety,Divisional Safety Office,Guntakal,Guntakal Junction,"Second Floor, Room 159",ACTIVE,true,15.171913,77.376362
+SCOR-GTL-0011,08552284138,Security (RPF),RPF Out-Post,Guntakal,Guntakal Junction,"West Side, Room 321",ACTIVE,true,15.170484,77.37995
+SCOR-GTL-0012,08554202550,Personnel,Personnel Section,Guntakal,Anantapur,"Platform 2, Room 348",INACTIVE,true,14.675966,77.605953
+SCOR-GTL-0013,08772418471,Stores,Stores Depot,Guntakal,Renigunta Junction,"West Side, Room 104",ACTIVE,true,13.637213,79.506348
+SCOR-GTL-0014,08772755174,Electrical,Power Controller,Guntakal,Renigunta Junction,,ACTIVE,true,13.63604,79.511371
+SCOR-GTL-0015,08552281810,SCoRWWO,Jack & Jill School,Guntakal,Guntakal Junction,,ACTIVE,true,15.173057,77.383415
+SCOR-GTL-0016,08518286651,Safety,Safety Counsellor Office,Guntakal,Kurnool City,"First Floor, Room 276",ACTIVE,true,15.833006,78.037415
+SCOR-GTL-0017,08516232689,Stores,Stores Depot,Guntakal,Dhone Junction,"Main Building, Room 197",INACTIVE,true,15.392476,77.868638
+SCOR-GTL-0018,08552287182,Signal & Telecom,Section Engineer (Signal),Guntakal,Guntakal Junction,"Main Building, Room 190",ACTIVE,true,15.166993,77.377041
+SCOR-GTL-0019,08552235753,Accounts,Pay Bill Section,Guntakal,Guntakal Junction,"East Side, Room 156",ACTIVE,true,15.171738,77.379571
+SCOR-GTL-0020,08552266073,Signal & Telecom,Railway Telephone Exchange,Guntakal,Guntakal Junction,"Main Building, Room 119",ACTIVE,true,15.17181,77.377202
+SCOR-GTL-0021,08552207761,Signal & Telecom,Section Engineer (Telecom),Guntakal,Guntakal Junction,"West Side, Room 246",INACTIVE,true,15.171875,77.383749
+SCOR-GTL-0022,08516233451,Electrical,Traction Sub-Station,Guntakal,Dhone Junction,"Admin Block, Room 241",ACTIVE,true,15.39561,77.873623
+SCOR-GTL-0023,08772272847,Commercial,Chief Ticket Inspector,Guntakal,Renigunta Junction,"East Side, Room 190",ACTIVE,true,13.634537,79.514683
+SCOR-GTL-0024,08552255693,Personnel,Welfare Inspector Office,Guntakal,Guntakal Junction,"Second Floor, Room 205",ACTIVE,true,15.165748,77.378178
+SCOR-GTL-0025,08554264781,Engineering,Section Engineer (P.Way),Guntakal,Anantapur,"Admin Block, Room 118",ACTIVE,true,14.684473,77.601223
+SCOR-GTL-0026,08552221656,Electrical,Traction Sub-Station,Guntakal,Guntakal Junction,,INACTIVE,true,15.169,77.383118
+SCOR-GTL-0027,08772617229,Mechanical,Carriage & Wagon Depot,Guntakal,Tirupati,"Main Building, Room 151",INACTIVE,true,13.629001,79.418359
+SCOR-GTL-0028,08552283341,Engineering,Senior Divisional Engineer Office,Guntakal,Guntakal Junction,"Platform 2, Room 111",ACTIVE,true,15.16612,77.375447
+SCOR-GTL-0029,08772103343,Security (RPF),RPF Post,Guntakal,Tirupati,"East Side, Room 188",ACTIVE,false,13.63092,79.423281
+SCOR-GTL-0030,08554285426,Commercial,Reservation Office,Guntakal,Anantapur,"Main Building, Room 212",ACTIVE,true,14.684619,77.60146
+SCOR-GTL-0031,08772558828,Commercial,Chief Booking Supervisor,Guntakal,Renigunta Junction,"Platform 2, Room 117",ACTIVE,true,13.644956,79.507337
+SCOR-GTL-0032,08512263120,Accounts,Station Accounts Office,Guntakal,Adoni,"First Floor, Room 199",ACTIVE,true,15.625278,77.270462
+SCOR-GTL-0033,08552255458,Security (RPF),RPF Post,Guntakal,Guntakal Junction,,ACTIVE,true,15.172926,77.379118
+SCOR-GTL-0034,08772907956,Electrical,OHE Depot,Guntakal,Renigunta Junction,"Main Building, Room 307",ACTIVE,true,13.64504,79.505609
+SCOR-GTL-0035,08514241133,Operating,Yard Master Office,Guntakal,Nandyal,"Admin Block, Room 167",ACTIVE,true,15.482631,78.488752
+SCOR-GTL-0036,08554247914,Safety,Safety Counsellor Office,Guntakal,Anantapur,"East Side, Room 200",ACTIVE,true,14.679381,77.595856
+SCOR-GTL-0037,08552204096,Signal & Telecom,Railway Telephone Exchange,Guntakal,Guntakal Junction,"Ground Floor, Room 139",ACTIVE,true,15.165836,77.383644
+SCOR-GTL-0038,08518279194,Mechanical,Carriage & Wagon Depot,Guntakal,Kurnool City,"Second Floor, Room 208",ACTIVE,true,15.829808,78.031366
+SCOR-GTL-0039,08552275676,Operating,Senior Divisional Operations Manager Office,Guntakal,Guntakal Junction,"Ground Floor, Room 120",ACTIVE,true,15.167939,77.37893
+SCOR-GTL-0040,08512287360,Mechanical,Coaching Depot,Guntakal,Adoni,,ACTIVE,true,15.629703,77.272078
+SCOR-GTL-0041,08518218997,Operating,Station Master Office,Guntakal,Kurnool City,"Second Floor, Room 117",ACTIVE,true,15.827139,78.034524
+SCOR-GTL-0042,08514282576,Operating,Section Controller,Guntakal,Nandyal,"Platform 1, Room 187",ACTIVE,true,15.476293,78.483263
+SCOR-GTL-0043,08552231568,General Administration,DRM's Secretariat,Guntakal,Guntakal Junction,,ACTIVE,true,15.167199,77.377513
+SCOR-GTL-0044,08562242630,Personnel,Personnel Section,Guntakal,Kadapa,,ACTIVE,true,14.465714,78.828906
+SCOR-GTL-0045,08772358589,Safety,Safety Counsellor Office,Guntakal,Tirupati,"East Side, Room 212",ACTIVE,true,13.626471,79.420881
+SCOR-GTL-0046,08552268845,General Administration,Public Relations Office,Guntakal,Guntakal Junction,"Ground Floor, Room 267",ACTIVE,true,15.175641,77.376047
+SCOR-GTL-0047,08552223619,Electrical,Electrical Maintenance Depot,Guntakal,Guntakal Junction,,ACTIVE,true,15.17557,77.38217
+SCOR-GTL-0048,08518241282,Medical,Health Unit,Guntakal,Kurnool City,"Admin Block, Room 129",ACTIVE,true,15.827219,78.033449
+SCOR-GTL-0049,08552296507,Electrical,Senior Divisional Electrical Engineer Office,Guntakal,Guntakal Junction,"First Floor, Room 109",ACTIVE,true,15.169834,77.376909
+SCOR-GTL-0050,08514285618,Electrical,Electrical Maintenance Depot,Guntakal,Nandyal,"East Side, Room 198",ACTIVE,true,15.476242,78.484398
+SCOR-GTL-0051,08552219763,Stores,Divisional Stores Office,Guntakal,Guntakal Junction,"Platform 2, Room 105",ACTIVE,true,15.170744,77.381321
+SCOR-GTL-0052,08772830444,Security (RPF),RPF Out-Post,Guntakal,Tirupati,,ACTIVE,true,13.623234,79.422114
+SCOR-GTL-0053,08552211705,Operating,Divisional Control Office,Guntakal,Guntakal Junction,,ACTIVE,true,15.175207,77.384822
+SCOR-GTL-0054,08772424566,Commercial,Chief Ticket Inspector,Guntakal,Tirupati,"Admin Block, Room 241",INACTIVE,true,13.624657,79.417614
+SCOR-GTL-0055,08514292913,Stores,Stores Depot,Guntakal,Nandyal,"Main Building, Room 237",ACTIVE,true,15.478379,78.481189
+SCOR-GTL-0056,08772239975,Commercial,Parcel Office,Guntakal,Renigunta Junction,"Second Floor, Room 121",ACTIVE,true,13.639843,79.513191
+SCOR-GTL-0057,08562212045,Medical,Health Unit,Guntakal,Kadapa,"Platform 2, Room 239",ACTIVE,true,14.471388,78.823385
+SCOR-GTL-0058,08772819641,Electrical,OHE Depot,Guntakal,Renigunta Junction,,ACTIVE,true,13.64454,79.513032
+SCOR-GTL-0059,08772284858,Signal & Telecom,Section Engineer (Telecom),Guntakal,Tirupati,"East Side, Room 244",ACTIVE,true,13.631194,79.414799
+SCOR-GTL-0060,08562215960,Operating,Yard Master Office,Guntakal,Kadapa,,ACTIVE,true,14.467875,78.82841
