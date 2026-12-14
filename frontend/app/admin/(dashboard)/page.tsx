@@ -110,6 +110,18 @@ export default function DashboardPage() {
         <Kpi label="Resolved this week" value={t.resolvedThisWeek} icon={<CheckCircle2 className="h-5 w-5" />} tone="green" delta={[t.resolvedThisWeek, t.resolvedLastWeek]} />
       </div>
 
+      {data.chronicLines > 0 && (
+        <Link
+          href="/admin/repeat-faults"
+          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 hover:bg-red-100"
+        >
+          <span>
+            <strong>{data.chronicLines} landline{data.chronicLines === 1 ? '' : 's'}</strong> had 3 or more complaints in the last 30 days — likely a cable or exchange fault, not a one-off.
+          </span>
+          <span className="shrink-0 font-semibold">View repeat faults →</span>
+        </Link>
+      )}
+
       {/* Pipeline */}
       <Panel title="Complaint pipeline" action={<Link href="/admin/complaints" className="text-sm font-semibold text-navy-700 hover:underline">Open list</Link>}>
         <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="Complaints by status">

@@ -1,5 +1,6 @@
 'use client';
 
+import { SaveButton } from '@/components/saved/SaveButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, List, LocateFixed, MapPin, Map as MapIcon, Phone, Search } from 'lucide-react';
@@ -190,6 +191,7 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
                     <p className="font-mono text-sm font-semibold text-navy-900">{item.landlineNumber}</p>
                     <p className="truncate text-xs text-slate-600">{item.officeName} · {item.location}</p>
                   </div>
+                  <SaveButton compact item={{ landlineNumber: item.landlineNumber, officeName: item.officeName, department: item.department, railwayDivision: item.railwayDivision, location: item.location }} />
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-bold text-rail-600 tabular-nums">{km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}</p>
                     <button
@@ -255,6 +257,9 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
                               </td>
                               <td className="w-28 px-4 py-3">
                                 <LineStatusBadge status={r.operationalStatus} />
+                              </td>
+                              <td className="w-10 py-3">
+                                <SaveButton compact item={{ landlineNumber: r.landlineNumber, officeName: r.officeName, department: r.department, railwayDivision: r.railwayDivision, location: r.location }} />
                               </td>
                               <td className="w-32 px-4 py-3 text-right">
                                 {r.latitude != null ? (

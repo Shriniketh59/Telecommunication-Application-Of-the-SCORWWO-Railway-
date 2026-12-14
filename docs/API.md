@@ -110,6 +110,9 @@ Returns the verified complaint again while the `rly_track` cookie is valid (`401
 ### `POST /api/track/feedback`
 `{ "rating": 1-5, "comment"?: string }` — needs the `rly_track` cookie from OTP verification. Allowed once, only when the complaint is RESOLVED or CLOSED.
 
+### `GET /api/track/messages` · `POST /api/track/messages`
+Two-way chat for the verified complaint (tracking cookie required). POST is multipart: `body` (1–1000 chars) and optional `attachment` (JPG/PNG/WEBP/PDF). Internal staff notes and staff names are never returned. Closed/rejected complaints refuse new messages; max 20 citizen messages a day.
+
 ### `POST /api/track/end`
 Clears the tracking cookie.
 
@@ -213,6 +216,19 @@ CLOSED       → (terminal; internal remarks only)
 Every update writes a `complaint_history` row (previous/new status, internal remarks, public remarks, admin, timestamp) and an audit log entry.
 
 ---
+
+### Chat, field work and quality checks
+| Method & path | Roles | Notes |
+|---|---|---|
+| `GET /complaints/:id/messages` | all (STAFF: own jobs) | Full thread incl. internal notes |
+| `POST /complaints/:id/messages` | SUPER_ADMIN, ADMIN, STAFF | multipart `body`, `internal`, `attachment`; public replies SMS the citizen |
+| `GET /complaints/:id/messages/:mid/attachment` | all (scoped) | |
+| `GET /my-jobs` | SUPER_ADMIN, ADMIN, STAFF | Caller's open assigned complaints with office location |
+| `POST /complaints/:id/field` | assignee | `step` = `EN_ROUTE` \| `ON_SITE` \| `FIXED` (FIXED needs `note` or `photo`; resolves the complaint) |
+| `GET /repeat-faults?days=30&min=3` | all | Lines with repeated complaints in the window |
+| `GET /data-quality` | SUPER_ADMIN, ADMIN, VIEWER | Missing map location, inactive lines with open complaints, duplicates, team gaps |
+
+New complaints are auto-assigned to the active STAFF member whose `homeDivision` matches the line's division and who has the fewest open jobs (set the division on the Users page).
 
 ## Internal search service (Python, not public)
 

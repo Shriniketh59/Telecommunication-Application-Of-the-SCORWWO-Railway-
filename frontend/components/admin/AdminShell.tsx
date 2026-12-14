@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Zap, BarChart3, MessageSquareText, Search, UsersRound, Bell, ClipboardList, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
+import { Zap, Wrench, Repeat2, ShieldAlert, BarChart3, MessageSquareText, Search, UsersRound, Bell, ClipboardList, Globe, LayoutDashboard, LogOut, Megaphone, Menu, Phone, UserRound, Users, X } from 'lucide-react';
 import { BrandLogos } from '@/components/layout/Brand';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
@@ -19,17 +19,20 @@ const ALL: Role[] = ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'VIEWER'];
 const NAV: { href: string; label: string; icon: typeof Phone; exact?: boolean; roles: Role[] }[] = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true, roles: ALL },
   { href: '/admin/complaints', label: 'Complaints', icon: ClipboardList, roles: ALL },
+  { href: '/admin/jobs', label: 'My field jobs', icon: Wrench, roles: ['SUPER_ADMIN', 'ADMIN', 'STAFF'] },
+  { href: '/admin/repeat-faults', label: 'Repeat faults', icon: Repeat2, roles: ALL },
   { href: '/admin/landlines', label: 'Landlines', icon: Phone, roles: ALL },
   { href: '/admin/outages', label: 'Outages', icon: Zap, roles: ALL },
   { href: '/admin/notices', label: 'Notices & news', icon: Megaphone, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { href: '/admin/reports', label: 'Reports', icon: BarChart3, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
   { href: '/admin/team', label: 'Team workload', icon: UsersRound, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
   { href: '/admin/templates', label: 'Saved replies', icon: MessageSquareText, roles: ['SUPER_ADMIN', 'ADMIN', 'STAFF'] },
+  { href: '/admin/data-quality', label: 'Data checks', icon: ShieldAlert, roles: ['SUPER_ADMIN', 'ADMIN', 'VIEWER'] },
   { href: '/admin/users', label: 'Users', icon: Users, roles: ['SUPER_ADMIN'] },
   { href: '/admin/profile', label: 'My profile', icon: UserRound, roles: ALL },
 ];
 
-const LIVE_TYPES = ['complaint.created', 'complaint.updated', 'complaint.escalated', 'outage.changed'];
+const LIVE_TYPES = ['complaint.created', 'complaint.updated', 'complaint.escalated', 'complaint.message', 'outage.changed'];
 
 /** Opens the server-sent event stream and re-broadcasts events inside the page. */
 function useLiveStream(enabled: boolean) {
@@ -45,6 +48,7 @@ function useLiveStream(enabled: boolean) {
         const data = JSON.parse((msg as MessageEvent).data);
         window.dispatchEvent(new CustomEvent('rly-live', { detail: { type, data } }));
         if (type === 'complaint.created') toast.info(`New complaint ${data.complaintNumber} for line ${data.landlineNumber}`);
+        if (type === 'complaint.message' && data.from === 'CITIZEN') toast.info(`New citizen message on ${data.complaintNumber}`);
         if (type === 'complaint.escalated') toast.error(`${data.count} complaint(s) just went past their deadline`);
       });
     }

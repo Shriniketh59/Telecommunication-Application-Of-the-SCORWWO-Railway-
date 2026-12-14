@@ -80,6 +80,11 @@ async function getOverview(actor) {
   ]);
 
   return {
+    chronicLines: Number(
+      (
+        await prisma.$queryRaw`SELECT COUNT(*) AS n FROM (SELECT landline_id FROM complaints WHERE created_at >= ${new Date(now - 30 * DAY)} GROUP BY landline_id HAVING COUNT(*) >= 3) t`
+      )[0].n,
+    ),
     trends: {
       newThisWeek, newLastWeek, resolvedThisWeek, resolvedLastWeek,
     },

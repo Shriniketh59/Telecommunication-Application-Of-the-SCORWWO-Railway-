@@ -24,6 +24,17 @@ enum NoticeCategory {
   EVENT
 }
 
+enum MessageSender {
+  CITIZEN
+  STAFF
+}
+
+enum FieldStatus {
+  EN_ROUTE
+  ON_SITE
+  FIXED
+}
+
 enum OutageStatus {
   ACTIVE
   RESOLVED
@@ -74,6 +85,8 @@ model Admin {
   // TOTP two-step login. Secret is AES-256-GCM encrypted.
   totpSecret          String?   @map("totp_secret") @db.VarChar(255)
   totpEnabled         Boolean   @default(false) @map("totp_enabled")
+  // Division a field staff member covers (used for auto-assignment).
+  homeDivision        String?   @map("home_division") @db.VarChar(120)
   createdAt           DateTime  @default(now()) @map("created_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
 
@@ -83,6 +96,7 @@ model Admin {
   noticesCreated     Notice[]           @relation("NoticeAuthor")
   outagesCreated     Outage[]           @relation("OutageAuthor")
   replyTemplates     ReplyTemplate[]    @relation("TemplateAuthor")
+  messages           ComplaintMessage[] @relation("MessageAuthor")
 
   @@map("admins")
 }
@@ -138,6 +152,9 @@ model Complaint {
   dueAt             DateTime?         @map("due_at")
   escalatedAt       DateTime?         @map("escalated_at")
   resolvedAt        DateTime?         @map("resolved_at")
+  // Field visit progress reported by the assigned staff member.
+  fieldStatus       FieldStatus?      @map("field_status")
+  fieldUpdatedAt    DateTime?         @map("field_updated_at")
   createdAt         DateTime          @default(now()) @map("created_at")
   updatedAt         DateTime          @updatedAt @map("updated_at")
 
@@ -147,6 +164,7 @@ model Complaint {
   otps          OtpVerification[]
   notifications AdminNotification[]
   feedback      ComplaintFeedback?
+  messages      ComplaintMessage[]
 
   @@index([status])
   @@index([assignedToId])
@@ -303,4 +321,26 @@ model ReplyTemplate {
   createdBy Admin? @relation("TemplateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@map("reply_templates")
+}
+
+/// Conversation on a complaint between the citizen and railway staff.
+/// `internal` messages (e.g. repair photos, staff notes) are never shown to the citizen.
+model ComplaintMessage {
+  id             String        @id @default(uuid()) @db.Uuid
+  complaintId    String        @map("complaint_id") @db.Uuid
+  sender         MessageSender
+  adminId        String?       @map("admin_id") @db.Uuid
+  body           String        @db.VarChar(1000)
+  internal       Boolean       @default(false)
+  attachmentPath String?       @map("attachment_path") @db.VarChar(255)
+  attachmentName String?       @map("attachment_name") @db.VarChar(255)
+  attachmentMime String?       @map("attachment_mime") @db.VarChar(100)
+  attachmentSize Int?          @map("attachment_size")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  admin     Admin?    @relation("MessageAuthor", fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_messages")
 }

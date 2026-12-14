@@ -9,6 +9,8 @@ import { SelectField, TextArea, TextField } from '@/components/ui/Field';
 import { MapView } from '@/components/map/MapView';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
 import { ComplaintTimeline } from '@/components/complaints/ComplaintTimeline';
+import { ChatThread } from '@/components/complaints/ChatThread';
+import { useLiveRefresh } from '@/hooks/useLiveRefresh';
 import { ErrorState, Spinner } from '@/components/ui/States';
 import { ConfirmDialog } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
@@ -16,7 +18,7 @@ import { useAdminSession } from '@/hooks/useAdminSession';
 import { adminApi } from '@/services/adminApi';
 import { ApiError, errorMessage } from '@/services/api';
 import { CATEGORY_LABELS, STATUS_LABELS, STATUS_TRANSITIONS, formatDateTime } from '@/services/constants';
-import type { AdminComplaint, ComplaintStatus, ReplyTemplate } from '@/types';
+import type { AdminComplaint, AdminMessage, ComplaintStatus, ReplyTemplate } from '@/types';
 
 export default function ComplaintDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -46,6 +48,12 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="font-mono text-2xl font-bold text-navy-900">{c.complaintNumber}</h1>
         <ComplaintStatusBadge status={c.status} />
+        {c.fieldStatus && (
+          <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-800 ring-1 ring-sky-200">
+            Field: {FIELD_LABEL[c.fieldStatus]}
+            {c.fieldUpdatedAt ? ` · ${formatDateTime(c.fieldUpdatedAt)}` : ''}
+          </span>
+        )}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-5">
@@ -129,6 +137,8 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
             </Card>
           )}
 
+          <MessagesPanel complaintId={c.id} canWrite={canWorkComplaints} closed={c.status === 'CLOSED' || c.status === 'REJECTED'} />
+
           <Card>
             <CardHeader title="Status history" description="Every change with timestamp and responsible admin." />
             <div className="px-5 py-5">
@@ -158,6 +168,63 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
     </>
+  );
+}
+
+const FIELD_LABEL = { EN_ROUTE: 'On the way', ON_SITE: 'On site', FIXED: 'Fixed' } as const;
+
+function MessagesPanel({ complaintId, canWrite, closed }: { complaintId: string; canWrite: boolean; closed: boolean }) {
+  const toast = useToast();
+  const [items, setItems] = useState<AdminMessage[] | null>(null);
+  const load = useCallback(() => {
+    adminApi.messages(complaintId).then((r) => setItems(r.items)).catch(() => setItems((v) => v ?? []));
+  }, [complaintId]);
+  useEffect(load, [load]);
+  useLiveRefresh((e) => {
+    if ((e.data as { id?: string }).id === complaintId) load();
+  }, ['complaint.message']);
+
+  return (
+    <Card>
+      <CardHeader title="Messages with citizen" description="Public replies are sent to the citizen with an SMS alert. Internal notes stay inside the team." />
+      {items === null ? (
+        <Spinner label="Loading messages…" />
+      ) : (
+        <ChatThread
+          allowInternal
+          items={items.map((m) => ({
+            id: m.id,
+            mine: m.sender === 'STAFF',
+            who: m.sender === 'CITIZEN' ? 'Citizen' : (m.author?.username ?? 'Staff'),
+            body: m.body,
+            at: m.createdAt,
+            internal: m.internal,
+            attachment: m.attachment ? (
+              <a href={adminApi.messageAttachmentUrl(complaintId, m.id)} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                📎 {m.attachment.name}
+              </a>
+            ) : undefined,
+          }))}
+          disabledReason={!canWrite ? 'Your role can read messages but not reply.' : undefined}
+          placeholder={closed ? 'Complaint closed — internal notes only' : 'Reply to the citizen…'}
+          onSend={async (body, file, internal) => {
+            const form = new FormData();
+            form.set('body', body);
+            form.set('internal', String(internal || closed));
+            if (file) form.set('attachment', file);
+            try {
+              const r = await adminApi.sendMessage(complaintId, form);
+              setItems((v) => [...(v ?? []), r.message]);
+              toast.success(r.message.internal ? 'Note added' : 'Reply sent — citizen notified by SMS');
+              return true;
+            } catch (err) {
+              toast.error(errorMessage(err));
+              return false;
+            }
+          }}
+        />
+      )}
+    </Card>
   );
 }
 

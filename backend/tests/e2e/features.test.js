@@ -264,7 +264,7 @@ test('reports: totals, monthly, SLA compliance and ratings; staff blocked', asyn
   assert.ok(r.data.totals.resolved >= 1);
   assert.ok(r.data.monthly.length >= 1);
   assert.ok(r.data.feedback.count >= 1);
-  assert.ok(r.data.topLandlines.some((t) => t.landlineNumber === LANDLINE));
+  assert.ok(r.data.topLandlines.length >= 1 && r.data.topLandlines.every((t, i, a) => i === 0 || a[i - 1].count >= t.count), 'top lines sorted by count');
   assert.equal(typeof r.data.totals.slaCompliancePercent, 'number');
 
   assert.equal((await staffA.req('GET', '/api/admin/reports')).status, 403);

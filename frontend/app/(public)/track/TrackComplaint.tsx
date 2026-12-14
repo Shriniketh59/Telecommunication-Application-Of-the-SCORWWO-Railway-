@@ -8,6 +8,9 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { TextField } from '@/components/ui/Field';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
 import { ComplaintTimeline } from '@/components/complaints/ComplaintTimeline';
+import { ChatThread } from '@/components/complaints/ChatThread';
+import { MessagesSquare } from 'lucide-react';
+import type { CitizenMessage } from '@/types';
 import { Spinner } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { publicApi } from '@/services/publicApi';
@@ -349,6 +352,8 @@ function ComplaintResult({ complaint: initial, onDone }: { complaint: TrackedCom
         </div>
       </Card>
 
+      <CitizenChat closed={c.status === 'CLOSED' || c.status === 'REJECTED'} />
+
       {(c.canGiveFeedback || c.feedback) && (
         <Card>
           <CardHeader title="Your feedback" description={c.feedback ? 'Thank you — your rating has been recorded.' : 'Your complaint is resolved. Please rate the service.'} />
@@ -382,5 +387,57 @@ function Item({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="text-xs text-slate-500">{label}</dt>
       <dd className="mt-0.5 font-medium text-slate-800">{value}</dd>
     </div>
+  );
+}
+
+function CitizenChat({ closed }: { closed: boolean }) {
+  const toast = useToast();
+  const [items, setItems] = useState<CitizenMessage[] | null>(null);
+  useEffect(() => {
+    const load = () => publicApi.trackMessages().then((r) => setItems(r.items)).catch(() => setItems((v) => v ?? []));
+    load();
+    const t = setInterval(load, 30000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <Card>
+      <CardHeader
+        title={
+          <span className="inline-flex items-center gap-2">
+            <MessagesSquare className="h-5 w-5 text-rail-600" aria-hidden /> Messages with the railway
+          </span>
+        }
+        description="Add details or a photo, or answer a question from the lineman. You get an SMS when the railway replies."
+      />
+      {items === null ? (
+        <div className="flex justify-center py-6"><Spinner /></div>
+      ) : (
+        <ChatThread
+          items={items.map((m) => ({
+            id: m.id,
+            mine: m.from === 'you',
+            who: m.from === 'you' ? 'You' : 'Railway',
+            body: m.body,
+            at: m.createdAt,
+            attachment: m.attachmentName ? <span>📎 {m.attachmentName}</span> : undefined,
+          }))}
+          disabledReason={closed ? 'This complaint is closed, so new messages are turned off.' : undefined}
+          placeholder="Type your message (max 1000 characters)"
+          onSend={async (body, file) => {
+            const form = new FormData();
+            form.set('body', body);
+            if (file) form.set('attachment', file);
+            try {
+              const r = await publicApi.sendTrackMessage(form);
+              setItems((v) => [...(v ?? []), r.message]);
+              return true;
+            } catch (err) {
+              toast.error(errorMessage(err));
+              return false;
+            }
+          }}
+        />
+      )}
+    </Card>
   );
 }

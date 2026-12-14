@@ -36,6 +36,8 @@ router.use(async (req, _res, next) => {
 
 // Productivity tools: bulk actions, reply templates, workload, history, quick search
 router.use(require('./adminToolsRoutes'));
+// Chat, field jobs, repeat faults, data quality
+router.use(require('./adminWorkRoutes'));
 
 // Dashboard
 router.get('/dashboard', authorize(...ALL), dashboard.overview);
@@ -168,7 +170,16 @@ router.post(
 router.patch(
   '/users/:id',
   authorize(ROLES.SUPER_ADMIN),
-  validate({ params: uuidParam, body: z.object({ role: roleEnum.optional(), isActive: z.boolean().optional() }).strict() }),
+  validate({
+    params: uuidParam,
+    body: z
+      .object({
+        role: roleEnum.optional(),
+        isActive: z.boolean().optional(),
+        homeDivision: z.union([z.string().trim().max(120), z.null()]).optional().transform((v) => (v === undefined ? undefined : v || null)),
+      })
+      .strict(),
+  }),
   extras.updateUser,
 );
 router.post('/users/:id/reset-password', authorize(ROLES.SUPER_ADMIN), validate({ params: uuidParam }), extras.resetUserPassword);

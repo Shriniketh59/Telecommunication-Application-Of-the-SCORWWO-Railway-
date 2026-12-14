@@ -40,7 +40,7 @@ async function saveAttachment(file) {
 }
 
 async function createComplaint({ landlineNumber, mobileNumber, complaintCategory, description }, file) {
-  const landline = await prisma.landline.findUnique({ where: { landlineNumber }, select: { id: true, landlineNumber: true } });
+  const landline = await prisma.landline.findUnique({ where: { landlineNumber }, select: { id: true, landlineNumber: true, railwayDivision: true } });
   if (!landline) {
     throw new HttpError(404, 'This landline number is not in the railway directory. Please check the number and try again.');
   }
@@ -79,11 +79,16 @@ async function createComplaint({ landlineNumber, mobileNumber, complaintCategory
     await notifyNewComplaint(complaint, landline.landlineNumber).catch((err) =>
       console.error('[notify] failed to create admin notification', err),
     );
+    const assignee = await autoAssign(complaint.id, landline.railwayDivision).catch((err) => {
+      console.error('[assign] auto-assign failed', err);
+      return null;
+    });
     publish('complaint.created', {
       id: complaint.id,
       complaintNumber: complaint.complaintNumber,
       landlineNumber: landline.landlineNumber,
       category: complaint.complaintCategory,
+      assignedToId: assignee?.id ?? null,
     });
 
     return {
@@ -131,6 +136,8 @@ function adminView(c, role) {
     dueAt: c.dueAt,
     escalatedAt: c.escalatedAt,
     resolvedAt: c.resolvedAt,
+    fieldStatus: c.fieldStatus ?? null,
+    fieldUpdatedAt: c.fieldUpdatedAt ?? null,
     overdue: isOverdue(c),
     feedback: c.feedback ?? null,
     createdAt: c.createdAt,
@@ -375,6 +382,27 @@ async function runEscalation(now = new Date()) {
 }
 
 /**
+ * Auto-assignment: give a new complaint to the active field staff member of the
+ * line's division with the fewest open complaints. No-op if the division has no staff.
+ */
+async function autoAssign(complaintId, railwayDivision) {
+  const staff = await prisma.admin.findMany({
+    where: { isActive: true, role: ROLES.STAFF, homeDivision: { equals: railwayDivision, mode: 'insensitive' } },
+    select: { id: true, username: true, _count: { select: { assignedComplaints: { where: { status: { in: OPEN_STATUSES } } } } } },
+  });
+  if (!staff.length) return null;
+  staff.sort((a, b) => a._count.assignedComplaints - b._count.assignedComplaints || a.username.localeCompare(b.username));
+  const pick = staff[0];
+  await prisma.$transaction([
+    prisma.complaint.update({ where: { id: complaintId }, data: { assignedToId: pick.id, assignedAt: new Date() } }),
+    prisma.complaintHistory.create({
+      data: { complaintId, previousStatus: 'SUBMITTED', newStatus: 'SUBMITTED', remarks: `Auto-assigned to ${pick.username} (${railwayDivision} division).` },
+    }),
+  ]);
+  return pick;
+}
+
+/**
  * Pre-check before a citizen files a complaint: is the line known, is it already
  * reported, is there a known outage? Returns no complaint IDs or personal data.
  */
@@ -403,6 +431,8 @@ async function checkLandline(landlineNumber) {
 }
 
 module.exports = {
+  saveAttachment,
+  autoAssign,
   checkLandline,
   runEscalation,
   listAssignable,

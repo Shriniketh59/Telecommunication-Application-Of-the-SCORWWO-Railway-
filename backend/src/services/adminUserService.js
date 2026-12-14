@@ -10,6 +10,7 @@ const publicFields = {
   role: true,
   isActive: true,
   totpEnabled: true,
+  homeDivision: true,
   mustChangePassword: true,
   lastLoginAt: true,
   lockedUntil: true,
@@ -50,7 +51,7 @@ async function create({ username, email, role }) {
   return { admin, temporaryPassword: password };
 }
 
-async function update(actorId, id, { role, isActive }) {
+async function update(actorId, id, { role, isActive, homeDivision }) {
   const target = await prisma.admin.findUnique({ where: { id } });
   if (!target) throw new HttpError(404, 'Account not found');
   if (id === actorId && (role !== undefined || isActive === false)) {
@@ -65,8 +66,9 @@ async function update(actorId, id, { role, isActive }) {
     data: {
       ...(role !== undefined ? { role } : {}),
       ...(isActive !== undefined ? { isActive } : {}),
-      // Role or access changes end existing sessions.
-      tokenVersion: { increment: 1 },
+      ...(homeDivision !== undefined ? { homeDivision } : {}),
+      // Role or access changes end existing sessions (a division change does not).
+      ...(role !== undefined || isActive !== undefined ? { tokenVersion: { increment: 1 } } : {}),
       // Deactivated staff should not keep complaints.
       ...(isActive === false ? { assignedComplaints: { set: [] } } : {}),
     },

@@ -45,6 +45,15 @@ railway-landline-portal/
 
 > The map uses OpenStreetMap's public tile server, which is fine for light use. For heavy production traffic, use your own tile server or a commercial tile provider (see the OpenStreetMap tile usage policy) and change the URL in `frontend/components/map/LeafletMap.tsx`.
 
+### Added in the December 14 update
+- **Complaint chat** — citizens and staff message each other on a complaint (with photos); internal notes stay private; SMS on every railway reply.
+- **My saved numbers** — star any number; kept on the device, with call, share and "add to contacts" (vCard).
+- **Installable app + offline** — web app manifest, service worker caching the directory and saved numbers, offline notice.
+- **Auto-assign by division** — new complaints go to the least-busy lineman of that division.
+- **Field staff quick actions** — "On the way → Reached → Fixed (photo/note)" on a phone-friendly *My field jobs* page.
+- **Repeat-fault alerts** — lines with 3+ complaints in 30 days, flagged on the dashboard.
+- **Data checks** — missing map points, inactive lines with open complaints, duplicate entries, divisions without staff.
+
 ## Architecture
 
 ```

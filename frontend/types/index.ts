@@ -158,6 +158,7 @@ export interface AdminAccount {
   role: AdminRole;
   isActive: boolean;
   totpEnabled: boolean;
+  homeDivision: string | null;
   mustChangePassword: boolean;
   lastLoginAt: string | null;
   lockedUntil: string | null;
@@ -215,6 +216,8 @@ export interface AdminComplaint {
   escalatedAt: string | null;
   resolvedAt: string | null;
   overdue: boolean;
+  fieldStatus: 'EN_ROUTE' | 'ON_SITE' | 'FIXED' | null;
+  fieldUpdatedAt: string | null;
   openReportsForLine?: number;
   feedback: Feedback | null;
   createdAt: string;
@@ -231,6 +234,7 @@ export interface AdminComplaint {
 }
 
 export interface DashboardOverview {
+  chronicLines: number;
   trends: { newThisWeek: number; newLastWeek: number; resolvedThisWeek: number; resolvedLastWeek: number };
   atRisk: {
     id: string;
@@ -370,4 +374,59 @@ export interface HistoryEntry {
 export interface QuickSearchResult {
   complaints: { id: string; complaintNumber: string; status: ComplaintStatus; statusLabel: string; landline: { landlineNumber: string; officeName: string } }[];
   landlines: { id: string; landlineNumber: string; officeName: string; railwayDivision: string }[];
+}
+
+export interface CitizenMessage {
+  id: string;
+  from: 'you' | 'railway';
+  body: string;
+  attachmentName: string | null;
+  createdAt: string;
+}
+
+export interface AdminMessage {
+  id: string;
+  sender: 'CITIZEN' | 'STAFF';
+  body: string;
+  internal: boolean;
+  author: { username: string; role: AdminRole } | null;
+  attachment: { name: string; mime: string; size: number } | null;
+  createdAt: string;
+}
+
+export interface FieldJob {
+  id: string;
+  complaintNumber: string;
+  status: ComplaintStatus;
+  statusLabel: string;
+  complaintCategory: ComplaintCategory;
+  description: string;
+  dueAt: string | null;
+  overdue: boolean;
+  fieldStatus: 'EN_ROUTE' | 'ON_SITE' | 'FIXED' | null;
+  fieldUpdatedAt: string | null;
+  landline: { landlineNumber: string; officeName: string; location: string; section: string | null; latitude: number | null; longitude: number | null };
+}
+
+export interface RepeatFault {
+  id: string;
+  landlineNumber: string;
+  officeName: string;
+  department: string;
+  railwayDivision: string;
+  location: string;
+  operationalStatus: 'ACTIVE' | 'INACTIVE';
+  complaints: number;
+  open: number;
+  lastAt: string;
+  topCategory: ComplaintCategory;
+}
+
+export interface DataQuality {
+  missingLocation: { count: number; items: { id: string; landlineNumber: string; officeName: string; railwayDivision: string }[] };
+  inactiveWithOpen: { id: string; landlineNumber: string; officeName: string; railwayDivision: string; openComplaints: number }[];
+  possibleDuplicates: { key: string; officeName: string; location: string; department: string; count: number; numbers: string[] }[];
+  unassignedOverADay: number;
+  staffWithoutDivision: { id: string; username: string }[];
+  divisionsWithoutStaff: string[];
 }

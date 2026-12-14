@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Building2, Copy, Map as MapIcon, MapPin, MessageSquareWarning, Network, Phone, PhoneCall, Users } from 'lucide-react';
 import { LineStatusBadge } from '@/components/ui/Badges';
 import { useToast } from '@/components/ui/Toast';
+import { SaveButton } from '@/components/saved/SaveButton';
 import type { LandlineSearchResult, Outage } from '@/types';
 import { outageCovers } from '@/services/outages';
 import { formatDateTime } from '@/services/constants';
@@ -58,6 +59,7 @@ export function LandlineCard({ item, outages = [] }: { item: LandlineSearchResul
         >
           <PhoneCall className="h-3.5 w-3.5" aria-hidden /> Call
         </a>
+        <SaveButton item={{ landlineNumber: item.landlineNumber, officeName: item.officeName, department: item.department, railwayDivision: item.railwayDivision, location: item.location }} />
         <button
           type="button"
           onClick={copy}

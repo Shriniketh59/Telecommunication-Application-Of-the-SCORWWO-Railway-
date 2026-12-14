@@ -1,5 +1,6 @@
 import { apiFetch } from './api';
 import type {
+  CitizenMessage,
   ComplaintCheck,
   ComplaintCreated,
   Outage,
@@ -43,6 +44,9 @@ export const publicApi = {
   trackedComplaint: () => apiFetch<{ complaint: TrackedComplaint }>('/track/complaint'),
 
   endTracking: () => apiFetch<{ message: string }>('/track/end', { method: 'POST' }),
+
+  trackMessages: () => apiFetch<{ items: CitizenMessage[] }>('/track/messages'),
+  sendTrackMessage: (form: FormData) => apiFetch<{ message: CitizenMessage }>('/track/messages', { method: 'POST', form }),
 
   submitFeedback: (rating: number, comment: string) =>
     apiFetch<{ complaint: TrackedComplaint; message: string }>('/track/feedback', { method: 'POST', json: { rating, comment } }),

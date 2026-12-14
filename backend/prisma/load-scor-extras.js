@@ -23,15 +23,15 @@ const D = 24 * H;
 const now = Date.now();
 
 const TEAM = [
-  ['bza.admin', 'ADMIN'],
-  ['vskp.admin', 'ADMIN'],
-  ['bza.lineman1', 'STAFF'],
-  ['bza.lineman2', 'STAFF'],
-  ['vskp.lineman1', 'STAFF'],
-  ['gnt.lineman1', 'STAFF'],
-  ['gtl.lineman1', 'STAFF'],
-  ['gtl.lineman2', 'STAFF'],
-  ['drm.viewer', 'VIEWER'],
+  ['bza.admin', 'ADMIN', null],
+  ['vskp.admin', 'ADMIN', null],
+  ['bza.lineman1', 'STAFF', 'Vijayawada'],
+  ['bza.lineman2', 'STAFF', 'Vijayawada'],
+  ['vskp.lineman1', 'STAFF', 'Visakhapatnam'],
+  ['gnt.lineman1', 'STAFF', 'Guntur'],
+  ['gtl.lineman1', 'STAFF', 'Guntakal'],
+  ['gtl.lineman2', 'STAFF', 'Guntakal'],
+  ['drm.viewer', 'VIEWER', null],
 ];
 
 const OUTAGES = [
@@ -88,7 +88,7 @@ const MORE_REPLIES = [
 async function main() {
   // Team accounts
   const team = [];
-  for (const [username, role] of TEAM) {
+  for (const [username, role, homeDivision] of TEAM) {
     let a = await prisma.admin.findUnique({ where: { username } });
     if (!a) {
       a = await prisma.admin.create({
@@ -102,6 +102,7 @@ async function main() {
         },
       });
     }
+    if (homeDivision && a.homeDivision !== homeDivision) a = await prisma.admin.update({ where: { id: a.id }, data: { homeDivision } });
     team.push(a);
   }
   console.log(`Team accounts ready: ${team.length}`);

@@ -3,7 +3,11 @@ import type {
   Admin,
   AdminAccount,
   AdminNotice,
+  AdminMessage,
   AdminOutage,
+  DataQuality,
+  FieldJob,
+  RepeatFault,
   HistoryEntry,
   QuickSearchResult,
   ReplyTemplate,
@@ -100,6 +104,16 @@ export const adminApi = {
   ) => apiFetch<{ complaint: AdminComplaint; message: string }>(`/admin/complaints/${id}`, { ...opts, method: 'PATCH', json: data }),
   attachmentUrl: (id: string) => `/api/admin/complaints/${id}/attachment`,
 
+  // Chat, field work, quality
+  messages: (id: string) => apiFetch<{ items: AdminMessage[] }>(`/admin/complaints/${id}/messages`, opts),
+  sendMessage: (id: string, form: FormData) => apiFetch<{ message: AdminMessage }>(`/admin/complaints/${id}/messages`, { ...opts, method: 'POST', form }),
+  messageAttachmentUrl: (id: string, mid: string) => `/api/admin/complaints/${id}/messages/${mid}/attachment`,
+  myJobs: () => apiFetch<{ items: FieldJob[] }>('/admin/my-jobs', opts),
+  fieldAction: (id: string, form: FormData) =>
+    apiFetch<{ complaint: AdminComplaint; message: string }>(`/admin/complaints/${id}/field`, { ...opts, method: 'POST', form }),
+  repeatFaults: (days = 30, min = 3) => apiFetch<{ days: number; min: number; items: RepeatFault[] }>(`/admin/repeat-faults?${qs({ days, min })}`, opts),
+  dataQuality: () => apiFetch<DataQuality>('/admin/data-quality', opts),
+
   // Productivity tools
   bulkComplaints: (data: {
     ids: string[];
@@ -146,7 +160,7 @@ export const adminApi = {
   users: () => apiFetch<{ items: AdminAccount[] }>('/admin/users', opts),
   createUser: (data: { username: string; email: string; role: AdminRole }) =>
     apiFetch<{ admin: AdminAccount; temporaryPassword: string; message: string }>('/admin/users', { ...opts, method: 'POST', json: data }),
-  updateUser: (id: string, data: { role?: AdminRole; isActive?: boolean }) =>
+  updateUser: (id: string, data: { role?: AdminRole; isActive?: boolean; homeDivision?: string | null }) =>
     apiFetch<{ admin: AdminAccount; message: string }>(`/admin/users/${id}`, { ...opts, method: 'PATCH', json: data }),
   resetUserPassword: (id: string) =>
     apiFetch<{ temporaryPassword: string; message: string }>(`/admin/users/${id}/reset-password`, { ...opts, method: 'POST' }),

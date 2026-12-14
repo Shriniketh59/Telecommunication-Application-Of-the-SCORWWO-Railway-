@@ -24,6 +24,8 @@ const ROLES: { value: AdminRole; note: string }[] = [
 
 type Pending = { kind: 'toggle' | 'reset' | 'reset2fa'; user: AdminAccount } | null;
 
+const DIVISIONS = ['Vijayawada', 'Guntur', 'Guntakal', 'Visakhapatnam'];
+
 export default function UsersPage() {
   const toast = useToast();
   const { admin, isSuper } = useAdminSession();
@@ -55,6 +57,16 @@ export default function UsersPage() {
     } catch (e) {
       toast.error(errorMessage(e));
       load();
+    }
+  };
+
+  const changeDivision = async (u: AdminAccount, homeDivision: string) => {
+    try {
+      await adminApi.updateUser(u.id, { homeDivision: homeDivision || null });
+      toast.success(homeDivision ? `${u.username} now gets new ${homeDivision} complaints` : `${u.username} removed from auto-assign`);
+      load();
+    } catch (e) {
+      toast.error(errorMessage(e));
     }
   };
 
@@ -129,7 +141,23 @@ export default function UsersPage() {
                             </option>
                           ))}
                         </FilterSelect>
-                        {u.role === 'STAFF' && <p className="mt-1 text-xs text-slate-500">{u._count?.assignedComplaints ?? 0} assigned complaint(s)</p>}
+                        {u.role === 'STAFF' && (
+                          <>
+                            <FilterSelect
+                              className="mt-1.5"
+                              value={u.homeDivision ?? ''}
+                              disabled={!u.isActive}
+                              onChange={(e) => changeDivision(u, e.target.value)}
+                              aria-label={`Auto-assign division for ${u.username}`}
+                            >
+                              <option value="">No division (manual only)</option>
+                              {DIVISIONS.map((d) => (
+                                <option key={d} value={d}>Auto-assign: {d}</option>
+                              ))}
+                            </FilterSelect>
+                            <p className="mt-1 text-xs text-slate-500">{u._count?.assignedComplaints ?? 0} assigned complaint(s)</p>
+                          </>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <p className={u.totpEnabled ? 'font-semibold text-emerald-700' : 'text-slate-500'}>{u.totpEnabled ? '2-step on' : '2-step off'}</p>
