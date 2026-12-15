@@ -266,14 +266,6 @@ export interface DashboardOverview {
     byStatus: Partial<Record<ComplaintStatus, number>>;
     byCategory: Partial<Record<ComplaintCategory, number>>;
   };
-  recentComplaints: {
-    id: string;
-    complaintNumber: string;
-    status: ComplaintStatus;
-    complaintCategory: ComplaintCategory;
-    createdAt: string;
-    landline: { landlineNumber: string; officeName: string };
-  }[];
 }
 
 export interface AdminNotification {

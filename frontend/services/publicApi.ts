@@ -25,7 +25,7 @@ export const publicApi = {
   suggest: (q: string, signal?: AbortSignal) =>
     apiFetch<{ suggestions: Suggestion[] }>(`/search/suggest?${new URLSearchParams({ q })}`, { signal }),
 
-  stats: () => apiFetch<PublicStats>('/stats'),
+  stats: () => apiFetch<PublicStats>('/stats', { cacheable: true }),
   outages: () => apiFetch<{ items: Outage[] }>('/outages'),
   checkLandline: (landline: string, signal?: AbortSignal) =>
     apiFetch<ComplaintCheck>(`/complaints/check?${qs({ landline })}`, { signal }),
@@ -54,8 +54,8 @@ export const publicApi = {
   notices: (params: { page?: number; pageSize?: number; category?: NoticeCategory | '' }) =>
     apiFetch<Paginated<PublicNotice>>(`/notices?${qs(params)}`),
   notice: (id: string) => apiFetch<{ notice: PublicNotice }>(`/notices/${id}`),
-  noticeTicker: () => apiFetch<{ items: { id: string; title: string; linkUrl: string | null }[] }>('/notices/ticker'),
+  noticeTicker: () => apiFetch<{ items: { id: string; title: string; linkUrl: string | null }[] }>('/notices/ticker', { cacheable: true }),
 
-  directory: (params: { division?: string; department?: string }) => apiFetch<DirectoryResponse>(`/directory?${qs(params)}`),
+  directory: () => apiFetch<DirectoryResponse>('/directory', { cacheable: true }),
   directoryPdfUrl: (params: { division?: string; department?: string }) => `/api/directory/pdf?${qs(params)}`,
 };

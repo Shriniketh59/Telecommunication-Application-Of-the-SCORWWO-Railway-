@@ -48,7 +48,7 @@ async function update(req, res) {
 }
 
 async function downloadAttachment(req, res) {
-  const { filePath, name, mime } = await complaintService.getAttachment(req.validated.params.id);
+  const { filePath, name, mime } = await complaintService.getAttachment(req.validated.params.id, req.admin);
   if (!fs.existsSync(filePath)) throw new HttpError(404, 'Attachment file is missing on the server');
   await logAudit(req, { action: 'COMPLAINT_ATTACHMENT_DOWNLOADED', entityType: 'Complaint', entityId: req.validated.params.id });
   res.setHeader('Content-Type', mime);

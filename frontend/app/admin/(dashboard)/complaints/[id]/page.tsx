@@ -180,9 +180,7 @@ function MessagesPanel({ complaintId, canWrite, closed }: { complaintId: string;
     adminApi.messages(complaintId).then((r) => setItems(r.items)).catch(() => setItems((v) => v ?? []));
   }, [complaintId]);
   useEffect(load, [load]);
-  useLiveRefresh((e) => {
-    if ((e.data as { id?: string }).id === complaintId) load();
-  }, ['complaint.message']);
+  useLiveRefresh(load, ['complaint.message'], complaintId);
 
   return (
     <Card>

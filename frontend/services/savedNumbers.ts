@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export interface SavedNumber {
   landlineNumber: string;
@@ -15,18 +15,26 @@ const KEY = 'rly_saved_numbers';
 const EVENT = 'rly-saved-changed';
 const MAX = 100;
 
+const EMPTY: SavedNumber[] = [];
+// The parsed list is kept, so a page with hundreds of stars reads storage once.
+let raw: string | null = null;
+let list = EMPTY;
+
 function read(): SavedNumber[] {
-  if (typeof window === 'undefined') return [];
+  const now = localStorage.getItem(KEY);
+  if (now === raw) return list;
+  raw = now;
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((x) => x && typeof x.landlineNumber === 'string') : [];
+    const v = JSON.parse(now ?? '[]');
+    list = Array.isArray(v) ? v.filter((x) => x && typeof x.landlineNumber === 'string') : EMPTY;
   } catch {
-    return [];
+    list = EMPTY;
   }
+  return list;
 }
 
-function write(list: SavedNumber[]) {
-  localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX)));
+function write(next: SavedNumber[]) {
+  localStorage.setItem(KEY, JSON.stringify(next.slice(0, MAX)));
   window.dispatchEvent(new Event(EVENT));
 }
 
@@ -44,21 +52,21 @@ export function removeSaved(n: string) {
   write(read().filter((s) => s.landlineNumber !== n));
 }
 
-/** Saved numbers, kept in sync across components and tabs. */
-export function useSavedNumbers() {
-  const [list, setList] = useState<SavedNumber[]>([]);
-  useEffect(() => {
-    const sync = () => setList(read());
-    sync();
-    window.addEventListener(EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-  return list;
+function subscribe(onChange: () => void) {
+  window.addEventListener(EVENT, onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener(EVENT, onChange);
+    window.removeEventListener('storage', onChange);
+  };
 }
+
+/** Saved numbers, kept in sync across components and tabs. */
+export const useSavedNumbers = () => useSyncExternalStore(subscribe, read, () => EMPTY);
+
+/** True/false only, so starring one number redraws one star. */
+export const useIsSaved = (landlineNumber: string) =>
+  useSyncExternalStore(subscribe, () => read().some((s) => s.landlineNumber === landlineNumber), () => false);
 
 export function vCard(s: SavedNumber) {
   const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${s.officeName}`, `ORG:South Coast Railway${s.department ? `;${s.department}` : ''}`, `TEL;TYPE=WORK,VOICE:${s.landlineNumber}`];

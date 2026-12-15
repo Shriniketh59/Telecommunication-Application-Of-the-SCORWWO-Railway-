@@ -18,7 +18,6 @@ const ov = require('../validators/outageValidators');
 const { subscribe } = require('../services/liveEvents');
 const { logAudit } = require('../services/auditService');
 const env = require('../config/env');
-const prisma = require('../config/prisma');
 const HttpError = require('../utils/httpError');
 
 const router = Router();
@@ -28,9 +27,8 @@ const ALL = Object.values(ROLES);
 router.use(authenticate, csrfProtection);
 
 // Accounts created or reset by a super admin must set their own password first.
-router.use(async (req, _res, next) => {
-  const a = await prisma.admin.findUnique({ where: { id: req.admin.id }, select: { mustChangePassword: true } });
-  if (a?.mustChangePassword) return next(new HttpError(403, 'Please change your temporary password before continuing.'));
+router.use((req, _res, next) => {
+  if (req.admin.mustChangePassword) return next(new HttpError(403, 'Please change your temporary password before continuing.'));
   next();
 });
 

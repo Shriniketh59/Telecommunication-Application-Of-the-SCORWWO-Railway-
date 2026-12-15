@@ -1,6 +1,7 @@
 const ExcelJS = require('exceljs');
 const { parse } = require('csv-parse/sync');
 const prisma = require('../config/prisma');
+const { invalidate } = require('../utils/cache');
 const HttpError = require('../utils/httpError');
 const { createLandlineSchema } = require('../validators/landlineValidators');
 
@@ -184,6 +185,8 @@ async function importLandlines(file, mode) {
     created = res.count;
     skipped += toCreate.length - res.count;
   }
+
+  if (created || updated) invalidate('directory', 'stats');
 
   errors.sort((a, b) => a.row - b.row);
   return {

@@ -28,7 +28,7 @@ export function SearchBar({ initialQuery = '', size = 'lg', autoFocus }: Props) 
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const debounced = useDebounce(value, 200);
+  const debounced = useDebounce(value, 300);
 
   useEffect(() => setValue(initialQuery), [initialQuery]);
 
@@ -50,8 +50,10 @@ export function SearchBar({ initialQuery = '', size = 'lg', autoFocus }: Props) 
     const isText = HAS_LETTER.test(text);
     const q = isText ? text : normalizeDigits(text);
     const ok = isText ? q.length >= 2 && q.length <= 60 : /^\d{2,15}$/.test(q);
-    if (!ok) {
+    // Nothing to suggest for the text the page opened with.
+    if (!ok || debounced === initialQuery) {
       setSuggestions([]);
+      setLoading(false);
       return;
     }
     const ctrl = new AbortController();
@@ -62,10 +64,10 @@ export function SearchBar({ initialQuery = '', size = 'lg', autoFocus }: Props) 
         setSuggestions(r.suggestions);
         setActive(-1);
       })
-      .catch(() => setSuggestions([]))
+      .catch(() => !ctrl.signal.aborted && setSuggestions([]))
       .finally(() => !ctrl.signal.aborted && setLoading(false));
     return () => ctrl.abort();
-  }, [debounced]);
+  }, [debounced, initialQuery]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

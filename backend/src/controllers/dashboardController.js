@@ -8,11 +8,11 @@ async function overview(req, res) {
 
 async function notifications(req, res) {
   const unreadOnly = req.query.unread === 'true';
-  res.json(await notificationService.listNotifications({ unreadOnly }));
+  res.json(await notificationService.listNotifications(req.admin, { unreadOnly }));
 }
 
-async function markNotificationsRead(_req, res) {
-  const count = await notificationService.markAllRead();
+async function markNotificationsRead(req, res) {
+  const count = await notificationService.markAllRead(req.admin);
   res.json({ updated: count });
 }
 

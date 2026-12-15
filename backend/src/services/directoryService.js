@@ -1,18 +1,14 @@
 const PDFDocument = require('pdfkit');
 const prisma = require('../config/prisma');
+const { cached } = require('../utils/cache');
 
 const MAX_ROWS = 5000;
 
-/** Public directory listing (only records approved for public access). */
-async function listDirectory({ division, department } = {}) {
-  const where = {
-    isPublic: true,
-    ...(division ? { railwayDivision: { equals: division, mode: 'insensitive' } } : {}),
-    ...(department ? { department: { equals: department, mode: 'insensitive' } } : {}),
-  };
-  const [items, divisions, departments] = await prisma.$transaction([
+/** Every public line. One query serves all visitors for a minute, or until a line changes. */
+const publicLines = () =>
+  cached('directory', 60, () =>
     prisma.landline.findMany({
-      where,
+      where: { isPublic: true },
       orderBy: [{ railwayDivision: 'asc' }, { department: 'asc' }, { officeName: 'asc' }],
       take: MAX_ROWS,
       select: {
@@ -27,15 +23,16 @@ async function listDirectory({ division, department } = {}) {
         longitude: true,
       },
     }),
-    prisma.landline.findMany({ where: { isPublic: true }, distinct: ['railwayDivision'], select: { railwayDivision: true }, orderBy: { railwayDivision: 'asc' } }),
-    prisma.landline.findMany({ where: { isPublic: true }, distinct: ['department'], select: { department: true }, orderBy: { department: 'asc' } }),
-  ]);
-  return {
-    items,
-    total: items.length,
-    divisions: divisions.map((d) => d.railwayDivision),
-    departments: departments.map((d) => d.department),
-  };
+  );
+
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const unique = (rows, key) => [...new Set(rows.map((r) => r[key]))].sort();
+
+/** Public directory listing (only records approved for public access). */
+async function listDirectory({ division, department } = {}) {
+  const all = await publicLines();
+  const items = all.filter((l) => (!division || same(l.railwayDivision, division)) && (!department || same(l.department, department)));
+  return { items, total: items.length, divisions: unique(all, 'railwayDivision'), departments: unique(all, 'department') };
 }
 
 /** Streams the public directory as an A4 PDF, grouped by division. */

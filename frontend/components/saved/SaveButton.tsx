@@ -1,11 +1,11 @@
 'use client';
 
 import { Star } from 'lucide-react';
-import { toggleSaved, useSavedNumbers, type SavedNumber } from '@/services/savedNumbers';
+import { toggleSaved, useIsSaved, type SavedNumber } from '@/services/savedNumbers';
 import { useToast } from '@/components/ui/Toast';
 
 export function SaveButton({ item, compact = false }: { item: Omit<SavedNumber, 'savedAt'>; compact?: boolean }) {
-  const saved = useSavedNumbers().some((s) => s.landlineNumber === item.landlineNumber);
+  const saved = useIsSaved(item.landlineNumber);
   const toast = useToast();
   const label = saved ? `Remove ${item.landlineNumber} from saved numbers` : `Save ${item.landlineNumber}`;
   return (

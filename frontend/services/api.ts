@@ -24,6 +24,8 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** Redirect to the admin login page on 401 (admin pages only). */
   adminAuth?: boolean;
+  /** Let the browser reuse the answer for as long as the API's Cache-Control allows. */
+  cacheable?: boolean;
 }
 
 /** All browser calls go to same-origin /api/*, proxied by Next.js to the Express gateway. */
@@ -45,7 +47,7 @@ export async function apiFetch<T>(path: string, opts: RequestOptions = {}): Prom
 
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body, signal: opts.signal, credentials: 'same-origin', cache: 'no-store' });
+    res = await fetch(`/api${path}`, { method, headers, body, signal: opts.signal, credentials: 'same-origin', cache: opts.cacheable ? 'default' : 'no-store' });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
     throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.');

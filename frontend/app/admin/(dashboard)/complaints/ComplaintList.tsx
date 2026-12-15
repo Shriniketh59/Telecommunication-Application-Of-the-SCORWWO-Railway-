@@ -77,7 +77,7 @@ export function ComplaintList({ initialStatus, initialAssigned, initialOverdue }
         description="Review, update and resolve citizen complaints."
         actions={
           <a
-            href={adminApi.complaintsExportUrl({ q: debouncedQ.trim() || undefined, status: status || undefined, category: category || undefined })}
+            href={adminApi.complaintsExportUrl({ q: debouncedQ.trim() || undefined, status: status || undefined, category: category || undefined, assigned: assigned || undefined, overdue: overdue ? 'true' : undefined })}
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-navy-800 hover:bg-slate-50"
             download
           >

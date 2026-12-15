@@ -8,7 +8,7 @@ const { z } = require('zod');
 const prisma = require('../config/prisma');
 const validate = require('../middleware/validate');
 const { authorize } = require('../middleware/auth');
-const { attachmentUpload } = require('../middleware/upload');
+const { attachmentUpload, sniffMatches } = require('../middleware/upload');
 const { ROLES, OPEN_STATUSES, COMPLAINT_ROLES, COMPLAINT_STATUSES } = require('../config/constants');
 const { uuidParam, text, optionalText, booleanish } = require('../validators/common');
 const messageService = require('../services/messageService');
@@ -89,6 +89,9 @@ router.post(
     if (req.admin.role === ROLES.STAFF && c.assignedToId !== req.admin.id) throw new HttpError(403, 'This job is not assigned to you');
     if (!OPEN_STATUSES.includes(c.status)) throw new HttpError(400, 'This complaint is no longer open');
     if (step === 'FIXED' && !req.file && !note) throw new HttpError(400, 'Add a photo or a short note about the repair');
+
+    // Check the photo first, so a bad file never leaves the job half updated.
+    if (req.file && !sniffMatches(req.file.buffer, req.file.mimetype)) throw new HttpError(400, 'The photo content does not match its file type');
 
     // Status moves with the field step (each change keeps history, live event and SMS).
     if (step === 'FIXED') {

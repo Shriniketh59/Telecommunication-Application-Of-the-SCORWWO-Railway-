@@ -84,7 +84,7 @@ export const adminApi = {
   },
   importTemplateUrl: '/api/admin/landlines/import/template',
   landlinesExportUrl: (params: { q?: string; status?: string; division?: string }) => `/api/admin/landlines/export?${qs(params)}`,
-  complaintsExportUrl: (params: { q?: string; status?: string; category?: string }) => `/api/admin/complaints/export?${qs(params)}`,
+  complaintsExportUrl: (params: { q?: string; status?: string; category?: string; assigned?: string; overdue?: string }) => `/api/admin/complaints/export?${qs(params)}`,
 
   // Complaints
   complaints: (params: { page?: number; pageSize?: number; q?: string; status?: string; category?: string; assigned?: string; overdue?: string }) =>

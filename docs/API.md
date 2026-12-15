@@ -111,7 +111,7 @@ Returns the verified complaint again while the `rly_track` cookie is valid (`401
 `{ "rating": 1-5, "comment"?: string }` — needs the `rly_track` cookie from OTP verification. Allowed once, only when the complaint is RESOLVED or CLOSED.
 
 ### `GET /api/track/messages` · `POST /api/track/messages`
-Two-way chat for the verified complaint (tracking cookie required). POST is multipart: `body` (1–1000 chars) and optional `attachment` (JPG/PNG/WEBP/PDF). Internal staff notes and staff names are never returned. Closed/rejected complaints refuse new messages; max 20 citizen messages a day.
+Two-way chat for the verified complaint (tracking cookie required). POST is multipart: `body` (1–1000 chars) and optional `attachment` (JPG/PNG/PDF). Internal staff notes and staff names are never returned. Closed/rejected complaints refuse new messages; max 20 citizen messages a day.
 
 ### `POST /api/track/end`
 Clears the tracking cookie.

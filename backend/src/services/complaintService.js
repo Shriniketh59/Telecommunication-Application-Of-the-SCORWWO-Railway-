@@ -6,13 +6,12 @@ const env = require('../config/env');
 const HttpError = require('../utils/httpError');
 const { encrypt, decrypt, hmac } = require('../utils/crypto');
 const { maskMobile, normalizeLandline } = require('../utils/normalize');
-const { STATUS_TRANSITIONS, ROLES, SLA_HOURS, OPEN_STATUSES } = require('../config/constants');
+const { STATUS_TRANSITIONS, ROLES, SLA_HOURS, OPEN_STATUSES, COMPLAINT_STATUSES, complaintScope } = require('../config/constants');
 const { sniffMatches, ATTACHMENT_TYPES } = require('../middleware/upload');
 const { notifyNewComplaint } = require('./notificationService');
 const { publish } = require('./liveEvents');
 const { sendStatusUpdate } = require('./smsService');
 const outageService = require('./outageService');
-const { COMPLAINT_STATUSES } = require('../config/constants');
 
 const attachmentDir = () => path.join(env.uploadDirAbsolute, 'complaints');
 
@@ -173,18 +172,17 @@ const landlineSelect = {
 };
 const assigneeSelect = { select: { id: true, username: true, role: true } };
 
-/** STAFF only ever see complaints assigned to them. */
-const scopeFor = (actor) => (actor.role === ROLES.STAFF ? { assignedToId: actor.id } : {});
-
 async function listComplaints({ page, pageSize, q, status, category, sortDir, assigned, overdue }, actor) {
-  const where = { ...scopeFor(actor) };
+  const where = {};
   if (status) where.status = status;
   if (category) where.complaintCategory = category;
   if (assigned === 'me') where.assignedToId = actor.id;
   else if (assigned === 'unassigned') where.assignedToId = null;
+  Object.assign(where, complaintScope(actor)); // last, so no filter can widen it
   if (overdue) {
     where.dueAt = { lt: new Date() };
-    where.status = status && OPEN_STATUSES.includes(status) ? status : { in: OPEN_STATUSES };
+    // Only open complaints can be overdue, so a closed status + overdue matches nothing.
+    where.status = { in: OPEN_STATUSES.filter((s) => !status || s === status) };
   }
   if (q) {
     const digits = normalizeLandline(q);
@@ -224,7 +222,7 @@ async function listComplaints({ page, pageSize, q, status, category, sortDir, as
 
 async function getComplaintForAdmin(id, actor) {
   const c = await prisma.complaint.findFirst({
-    where: { id, ...scopeFor(actor) },
+    where: { id, ...complaintScope(actor) },
     include: {
       landline: landlineSelect,
       assignedTo: assigneeSelect,
@@ -305,6 +303,11 @@ async function updateComplaintTx(id, input, admin) {
     if (input.dueAt !== undefined && admin.role !== ROLES.STAFF) data.dueAt = input.dueAt;
     if (nextStatus === 'RESOLVED') data.resolvedAt = new Date();
     else if (nextStatus && OPEN_STATUSES.includes(nextStatus)) data.resolvedAt = null;
+    // Reopened: the earlier "Fixed" no longer applies.
+    if (nextStatus && OPEN_STATUSES.includes(nextStatus) && !OPEN_STATUSES.includes(current.status)) {
+      data.fieldStatus = null;
+      data.fieldUpdatedAt = null;
+    }
     if (nextStatus) data.status = nextStatus;
     if (input.internalRemarks) data.adminRemarks = input.internalRemarks;
     if (input.resolutionRemarks) data.resolutionRemarks = input.resolutionRemarks;
@@ -341,9 +344,9 @@ async function updateComplaintTx(id, input, admin) {
   });
 }
 
-async function getAttachment(id) {
-  const c = await prisma.complaint.findUnique({
-    where: { id },
+async function getAttachment(id, actor) {
+  const c = await prisma.complaint.findFirst({
+    where: { id, ...complaintScope(actor) },
     select: { attachmentPath: true, attachmentName: true, attachmentMime: true },
   });
   if (!c || !c.attachmentPath) throw new HttpError(404, 'No attachment for this complaint');
@@ -362,22 +365,21 @@ async function runEscalation(now = new Date()) {
     select: { id: true, complaintNumber: true, assignedTo: { select: { username: true } }, landline: { select: { landlineNumber: true } } },
     take: 500,
   });
-  for (const c of overdue) {
-    await prisma.$transaction([
-      prisma.complaint.update({ where: { id: c.id }, data: { escalatedAt: now } }),
-      prisma.adminNotification.create({
-        data: {
-          type: 'SLA_BREACH',
-          title: `Overdue: ${c.complaintNumber}`,
-          message: `Complaint for landline ${c.landline.landlineNumber} has passed its resolution target${
-            c.assignedTo ? ` (assigned to ${c.assignedTo.username})` : ' and is not assigned'
-          }.`,
-          complaintId: c.id,
-        },
-      }),
-    ]);
-  }
-  if (overdue.length) publish('complaint.escalated', { count: overdue.length });
+  if (!overdue.length) return 0;
+  await prisma.$transaction([
+    prisma.complaint.updateMany({ where: { id: { in: overdue.map((c) => c.id) } }, data: { escalatedAt: now } }),
+    prisma.adminNotification.createMany({
+      data: overdue.map((c) => ({
+        type: 'SLA_BREACH',
+        title: `Overdue: ${c.complaintNumber}`,
+        message: `Complaint for landline ${c.landline.landlineNumber} has passed its resolution target${
+          c.assignedTo ? ` (assigned to ${c.assignedTo.username})` : ' and is not assigned'
+        }.`,
+        complaintId: c.id,
+      })),
+    }),
+  ]);
+  publish('complaint.escalated', { count: overdue.length });
   return overdue.length;
 }
 
@@ -412,19 +414,19 @@ async function checkLandline(landlineNumber) {
     select: { id: true, landlineNumber: true, officeName: true, railwayDivision: true, isPublic: true },
   });
   if (!line) return { found: false, openReports: 0, latest: null, outages: [] };
-  const [openReports, latest, outages] = await Promise.all([
-    prisma.complaint.count({ where: { landlineId: line.id, status: { in: OPEN_STATUSES } } }),
-    prisma.complaint.findFirst({
+  const [open, outages] = await Promise.all([
+    prisma.complaint.findMany({
       where: { landlineId: line.id, status: { in: OPEN_STATUSES } },
       orderBy: { createdAt: 'desc' },
       select: { status: true, createdAt: true, updatedAt: true },
     }),
     outageService.activeFor(line.landlineNumber, line.railwayDivision),
   ]);
+  const latest = open[0];
   return {
     found: true,
     officeName: line.isPublic ? line.officeName : null,
-    openReports,
+    openReports: open.length,
     latest: latest ? { status: latest.status, statusLabel: COMPLAINT_STATUSES[latest.status], reportedAt: latest.createdAt, updatedAt: latest.updatedAt } : null,
     outages,
   };

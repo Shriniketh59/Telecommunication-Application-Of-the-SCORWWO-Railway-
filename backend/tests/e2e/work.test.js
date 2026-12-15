@@ -226,3 +226,38 @@ test('repeat faults: lines with 3+ complaints in 30 days', async () => {
   const dash = await superC.req('GET', '/api/admin/dashboard');
   assert.ok(dash.data.chronicLines >= 1);
 });
+
+test('field staff cannot reach complaints that are not theirs', async () => {
+  const c = await prisma.complaint.findUnique({ where: { id: complaintId } });
+  const otherC = c.assignedToId === ids.staff1 ? staff2C : staff1C;
+  await prisma.complaint.update({ where: { id: complaintId }, data: { attachmentPath: 'x.png', attachmentName: 'x.png', attachmentMime: 'image/png' } });
+
+  const att = await otherC.req('GET', `/api/admin/complaints/${complaintId}/attachment`);
+  assert.equal(att.status, 404);
+  assert.equal(att.data.error, 'No attachment for this complaint');
+
+  const free = await otherC.req('GET', '/api/admin/complaints?assigned=unassigned&pageSize=100');
+  const otherId = otherC === staff1C ? ids.staff1 : ids.staff2;
+  assert.ok(free.data.items.every((x) => x.assignedTo?.id === otherId), 'the unassigned filter does not widen the scope');
+
+  const notes = await otherC.req('GET', '/api/admin/notifications');
+  assert.ok(notes.data.items.every((x) => x.complaint?.id !== complaintId));
+  await otherC.req('POST', '/api/admin/notifications/read-all');
+  assert.ok((await prisma.adminNotification.count({ where: { complaintId, isRead: false } })) > 0, "marking read leaves other people's notices alone");
+});
+
+test('a photo that is not really an image changes nothing', async () => {
+  const job = await prisma.complaint.findFirst({ where: { landlineId: ids.landline, status: 'SUBMITTED' } });
+  const ownerC = job.assignedToId === ids.staff1 ? staff1C : staff2C;
+  const form = new FormData();
+  form.set('step', 'FIXED');
+  form.set('photo', new Blob(['not an image'], { type: 'image/png' }), 'fake.png');
+  assert.equal((await ownerC.req('POST', `/api/admin/complaints/${job.id}/field`, { form })).status, 400);
+  assert.equal((await prisma.complaint.findUnique({ where: { id: job.id } })).status, 'SUBMITTED');
+});
+
+test('reopening a fixed complaint clears the field step', async () => {
+  const r = await superC.req('PATCH', `/api/admin/complaints/${complaintId}`, { json: { status: 'IN_PROGRESS' } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.complaint.fieldStatus, null);
+});

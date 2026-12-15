@@ -22,14 +22,14 @@ async function authenticate(req, _res, next) {
 
   const admin = await prisma.admin.findUnique({
     where: { id: payload.sub },
-    select: { id: true, username: true, email: true, role: true, isActive: true, tokenVersion: true },
+    select: { id: true, username: true, email: true, role: true, isActive: true, tokenVersion: true, mustChangePassword: true },
   });
   // tokenVersion changes on logout, so old tokens stop working.
   if (!admin || !admin.isActive || admin.tokenVersion !== payload.tv) {
     throw new HttpError(401, 'Session expired or invalid. Please sign in again.');
   }
 
-  req.admin = { id: admin.id, username: admin.username, email: admin.email, role: admin.role };
+  req.admin = { id: admin.id, username: admin.username, email: admin.email, role: admin.role, mustChangePassword: admin.mustChangePassword };
   next();
 }
 

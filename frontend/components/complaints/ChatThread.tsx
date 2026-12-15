@@ -32,10 +32,13 @@ export function ChatThread({
   const [file, setFile] = useState<File | null>(null);
   const [internal, setInternal] = useState(false);
   const [busy, setBusy] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => end.current?.scrollIntoView({ block: 'nearest' }), [items.length]);
+  // Scroll the thread itself, never the page.
+  useEffect(() => {
+    thread.current?.scrollTo({ top: thread.current.scrollHeight });
+  }, [items.length]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -52,7 +55,7 @@ export function ChatThread({
 
   return (
     <div>
-      <div className="max-h-96 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
+      <div ref={thread} className="max-h-96 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
         {items.length === 0 && <p className="py-6 text-center text-sm text-slate-500">No messages yet.</p>}
         {items.map((m) => (
           <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
@@ -71,7 +74,6 @@ export function ChatThread({
             </div>
           </div>
         ))}
-        <div ref={end} />
       </div>
       {disabledReason ? (
         <p className="border-t border-slate-100 px-5 py-3 text-sm text-slate-500">{disabledReason}</p>
@@ -90,7 +92,7 @@ export function ChatThread({
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
               <Paperclip className="h-3.5 w-3.5" aria-hidden /> {file ? 'Change file' : 'Attach photo / PDF'}
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </label>
             {file && (
               <span className="inline-flex items-center gap-1 text-xs text-slate-600">

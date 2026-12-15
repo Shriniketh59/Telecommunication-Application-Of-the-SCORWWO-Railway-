@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { TextField } from '@/components/ui/Field';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
+import { pollWhileVisible } from '@/services/poll';
 import { ComplaintTimeline } from '@/components/complaints/ComplaintTimeline';
 import { ChatThread } from '@/components/complaints/ChatThread';
 import { MessagesSquare } from 'lucide-react';
@@ -396,8 +397,7 @@ function CitizenChat({ closed }: { closed: boolean }) {
   useEffect(() => {
     const load = () => publicApi.trackMessages().then((r) => setItems(r.items)).catch(() => setItems((v) => v ?? []));
     load();
-    const t = setInterval(load, 30000);
-    return () => clearInterval(t);
+    return pollWhileVisible(load, 30_000);
   }, []);
   return (
     <Card>

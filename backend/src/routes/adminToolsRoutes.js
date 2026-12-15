@@ -8,9 +8,10 @@ const { z } = require('zod');
 const prisma = require('../config/prisma');
 const validate = require('../middleware/validate');
 const { authorize } = require('../middleware/auth');
-const { ROLES, WRITE_ROLES, OPEN_STATUSES, COMPLAINT_STATUSES } = require('../config/constants');
+const { ROLES, WRITE_ROLES, OPEN_STATUSES, COMPLAINT_STATUSES, complaintScope } = require('../config/constants');
 const { uuidParam, text, optionalText } = require('../validators/common');
 const complaintService = require('../services/complaintService');
+const outageService = require('../services/outageService');
 const { logAudit } = require('../services/auditService');
 const HttpError = require('../utils/httpError');
 const { normalizeLandline } = require('../utils/normalize');
@@ -139,9 +140,8 @@ router.get('/landlines/:id/overview', authorize(...ALL), validate({ params: uuid
   const id = req.validated.params.id;
   const line = await prisma.landline.findUnique({ where: { id } });
   if (!line) throw new HttpError(404, 'Landline record not found');
-  const scope = req.admin.role === ROLES.STAFF ? { assignedToId: req.admin.id } : {};
   const complaints = await prisma.complaint.findMany({
-    where: { landlineId: id, ...scope },
+    where: { landlineId: id, ...complaintScope(req.admin) },
     orderBy: { createdAt: 'desc' },
     take: 100,
     select: {
@@ -152,7 +152,7 @@ router.get('/landlines/:id/overview', authorize(...ALL), validate({ params: uuid
   });
   const resolved = complaints.filter((c) => c.resolvedAt);
   const ratings = complaints.filter((c) => c.feedback).map((c) => c.feedback.rating);
-  const outages = await require('../services/outageService').activeFor(line.landlineNumber, line.railwayDivision);
+  const outages = await outageService.activeFor(line.landlineNumber, line.railwayDivision);
   res.json({
     landline: line,
     stats: {
@@ -177,11 +177,10 @@ router.get(
   async (req, res) => {
     const { q } = req.validated.query;
     const digits = normalizeLandline(q);
-    const scope = req.admin.role === ROLES.STAFF ? { assignedToId: req.admin.id } : {};
     const [complaints, landlines] = await Promise.all([
       prisma.complaint.findMany({
         where: {
-          ...scope,
+          ...complaintScope(req.admin),
           OR: [{ complaintNumber: { contains: q.toUpperCase() } }, ...(digits ? [{ landline: { landlineNumber: { contains: digits } } }] : [])],
         },
         orderBy: { createdAt: 'desc' },

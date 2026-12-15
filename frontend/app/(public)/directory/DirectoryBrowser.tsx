@@ -41,11 +41,11 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
     setLoading(true);
     setError('');
     publicApi
-      .directory({ division: division || undefined, department: department || undefined })
+      .directory()
       .then(setData)
       .catch((e) => setError(errorMessage(e)))
       .finally(() => setLoading(false));
-  }, [division, department]);
+  }, []);
 
   useEffect(load, [load]);
 
@@ -56,7 +56,7 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords;
-        const list = (data?.items ?? [])
+        const list = items
           .filter((i) => i.latitude != null && i.longitude != null)
           .map((i) => ({ item: i, km: distanceKm(latitude, longitude, i.latitude!, i.longitude!) }))
           .sort((a, b) => a.km - b.km)
@@ -74,12 +74,14 @@ export function DirectoryBrowser({ initialView, focus, initialDivision }: { init
 
   const items = useMemo(() => {
     const f = filter.trim().toLowerCase();
-    if (!data) return [];
-    if (!f) return data.items;
-    return data.items.filter((i) =>
-      [i.landlineNumber, i.officeName, i.department, i.location, i.section ?? ''].some((v) => v.toLowerCase().includes(f)),
+    const d = division.toLowerCase();
+    return (data?.items ?? []).filter(
+      (i) =>
+        (!d || i.railwayDivision.toLowerCase() === d) &&
+        (!department || i.department === department) &&
+        (!f || [i.landlineNumber, i.officeName, i.department, i.location, i.section ?? ''].some((v) => v.toLowerCase().includes(f))),
     );
-  }, [data, filter]);
+  }, [data, division, department, filter]);
 
   // division -> department -> entries
   const grouped = useMemo(() => {

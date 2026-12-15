@@ -11,6 +11,7 @@ import { formatDateTime, humanize } from '@/services/constants';
 import { Spinner } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
+import { pollWhileVisible } from '@/services/poll';
 import { QuickSearch } from './QuickSearch';
 import type { AdminNotification } from '@/types';
 
@@ -209,10 +210,10 @@ function Notifications() {
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 60_000);
-    return () => clearInterval(t);
+    // New notices arrive on the live stream; this is only a backup.
+    return pollWhileVisible(load, 5 * 60_000);
   }, [load]);
-  useLiveRefresh(load, ['complaint.created', 'complaint.escalated']);
+  useLiveRefresh(load, ['complaint.created', 'complaint.escalated', 'complaint.message']);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);

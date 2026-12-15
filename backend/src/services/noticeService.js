@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
 const HttpError = require('../utils/httpError');
+const { cached, invalidate } = require('../utils/cache');
 
 /** Published, already live and not expired. */
 const liveWhere = () => {
@@ -43,14 +44,15 @@ async function getPublic(id) {
   return notice;
 }
 
-async function ticker() {
-  return prisma.notice.findMany({
-    where: { ...liveWhere(), showInTicker: true },
-    select: { id: true, title: true, linkUrl: true },
-    orderBy: [{ isPinned: 'desc' }, { publishedAt: 'desc' }],
-    take: 10,
-  });
-}
+const ticker = () =>
+  cached('ticker', 60, () =>
+    prisma.notice.findMany({
+      where: { ...liveWhere(), showInTicker: true },
+      select: { id: true, title: true, linkUrl: true },
+      orderBy: [{ isPinned: 'desc' }, { publishedAt: 'desc' }],
+      take: 10,
+    }),
+  );
 
 async function listAdmin({ page, pageSize, status, category, q }) {
   const where = {
@@ -72,25 +74,30 @@ async function listAdmin({ page, pageSize, status, category, q }) {
 }
 
 async function create(data, adminId) {
-  return prisma.notice.create({
+  const notice = await prisma.notice.create({
     data: { ...data, createdById: adminId, publishedAt: data.status === 'PUBLISHED' ? new Date() : null },
   });
+  invalidate('ticker');
+  return notice;
 }
 
 async function update(id, data) {
   const current = await prisma.notice.findUnique({ where: { id } });
   if (!current) throw new HttpError(404, 'Notice not found');
   const publishing = data.status === 'PUBLISHED' && current.status !== 'PUBLISHED';
-  return prisma.notice.update({
+  const notice = await prisma.notice.update({
     where: { id },
     data: { ...data, ...(publishing ? { publishedAt: new Date() } : {}) },
   });
+  invalidate('ticker');
+  return notice;
 }
 
 async function remove(id) {
   const current = await prisma.notice.findUnique({ where: { id } });
   if (!current) throw new HttpError(404, 'Notice not found');
   await prisma.notice.delete({ where: { id } });
+  invalidate('ticker');
   return current;
 }
 

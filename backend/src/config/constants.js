@@ -66,7 +66,11 @@ const JWT = Object.freeze({
   TWO_FACTOR_AUDIENCE: 'rly-2fa',
 });
 
+/** Complaint filter: STAFF only ever see complaints assigned to them. */
+const complaintScope = (actor) => (actor.role === ROLES.STAFF ? { assignedToId: actor.id } : {});
+
 module.exports = {
+  complaintScope,
   ROLES,
   WRITE_ROLES,
   COMPLAINT_ROLES,

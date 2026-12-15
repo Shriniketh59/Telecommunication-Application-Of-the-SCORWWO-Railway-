@@ -6,7 +6,7 @@ const HttpError = require('../utils/httpError');
 const { decrypt } = require('../utils/crypto');
 const { publish } = require('./liveEvents');
 const { sendSms } = require('./smsService');
-const { ROLES } = require('../config/constants');
+const { complaintScope } = require('../config/constants');
 const { saveAttachment } = require('./complaintService');
 
 const CLOSED = ['CLOSED', 'REJECTED'];
@@ -61,11 +61,9 @@ async function addCitizenMessage(complaintId, body, file) {
   return citizenView(m);
 }
 
-const scopeFor = (actor) => (actor.role === ROLES.STAFF ? { assignedToId: actor.id } : {});
-
 async function assertAccess(complaintId, actor) {
   const c = await prisma.complaint.findFirst({
-    where: { id: complaintId, ...scopeFor(actor) },
+    where: { id: complaintId, ...complaintScope(actor) },
     select: { id: true, status: true, complaintNumber: true, assignedToId: true, mobileNumber: true },
   });
   if (!c) throw new HttpError(404, 'Complaint not found');

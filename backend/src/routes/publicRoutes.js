@@ -9,7 +9,10 @@ const { getPublicStats } = require('../services/dashboardService');
 const noticeService = require('../services/noticeService');
 const outageService = require('../services/outageService');
 const complaintService = require('../services/complaintService');
-const { landlineNumber } = require('../validators/common');
+const messageService = require('../services/messageService');
+const { verifyTrackingToken } = require('../services/trackingService');
+const { COOKIES } = require('../config/constants');
+const { landlineNumber, text } = require('../validators/common');
 const directoryService = require('../services/directoryService');
 const { publicListQuery } = require('../validators/noticeValidators');
 const { feedbackSchema } = require('../validators/complaintValidators');
@@ -50,7 +53,7 @@ router.get('/directory', limiters.searchLimiter, validate({ query: directoryQuer
   res.set('Cache-Control', 'public, max-age=60');
   res.json(await directoryService.listDirectory(req.validated.query));
 });
-router.get('/directory/pdf', limiters.complaintLimiter, validate({ query: directoryQuery }), async (req, res) => {
+router.get('/directory/pdf', limiters.pdfLimiter, validate({ query: directoryQuery }), async (req, res) => {
   await directoryService.streamDirectoryPdf(res, req.validated.query);
 });
 
@@ -81,18 +84,18 @@ router.get('/track/complaint', complaints.getTrackedComplaint);
 router.post('/track/end', complaints.endTracking);
 // Two-way chat on a verified complaint (tracking cookie required)
 router.get('/track/messages', async (req, res) => {
-  const complaintId = require('../services/trackingService').verifyTrackingToken(req.cookies?.rly_track);
+  const complaintId = verifyTrackingToken(req.cookies?.[COOKIES.TRACK]);
   res.set('Cache-Control', 'no-store');
-  res.json({ items: await require('../services/messageService').listForCitizen(complaintId) });
+  res.json({ items: await messageService.listForCitizen(complaintId) });
 });
 router.post(
   '/track/messages',
-  limiters.complaintLimiter,
+  limiters.messageLimiter,
   attachmentUpload.single('attachment'),
-  validate({ body: z.object({ body: require('../validators/common').text(1, 1000, 'Message') }) }),
+  validate({ body: z.object({ body: text(1, 1000, 'Message') }) }),
   async (req, res) => {
-    const complaintId = require('../services/trackingService').verifyTrackingToken(req.cookies?.rly_track);
-    const message = await require('../services/messageService').addCitizenMessage(complaintId, req.validated.body.body, req.file);
+    const complaintId = verifyTrackingToken(req.cookies?.[COOKIES.TRACK]);
+    const message = await messageService.addCitizenMessage(complaintId, req.validated.body.body, req.file);
     res.status(201).json({ message });
   },
 );

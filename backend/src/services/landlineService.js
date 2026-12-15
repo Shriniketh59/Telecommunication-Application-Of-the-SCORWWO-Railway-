@@ -1,6 +1,7 @@
 const prisma = require('../config/prisma');
 const HttpError = require('../utils/httpError');
 const { normalizeLandline } = require('../utils/normalize');
+const { invalidate } = require('../utils/cache');
 
 async function listLandlines({ page, pageSize, q, status, division, department, sortBy, sortDir }) {
   const where = {};
@@ -54,7 +55,9 @@ async function isDuplicate(landlineNumber, excludeId) {
 
 async function createLandline(data) {
   await assertUnique(data.landlineNumber);
-  return prisma.landline.create({ data });
+  const landline = await prisma.landline.create({ data });
+  invalidate('directory', 'stats');
+  return landline;
 }
 
 async function updateLandline(id, data) {
@@ -63,6 +66,7 @@ async function updateLandline(id, data) {
     await assertUnique(data.landlineNumber, id);
   }
   const after = await prisma.landline.update({ where: { id }, data });
+  invalidate('directory', 'stats');
   return { before, after };
 }
 
@@ -75,6 +79,7 @@ async function deleteLandline(id) {
     );
   }
   await prisma.landline.delete({ where: { id } });
+  invalidate('directory', 'stats');
   return landline;
 }
 

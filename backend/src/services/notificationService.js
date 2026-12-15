@@ -1,6 +1,6 @@
 const prisma = require('../config/prisma');
 const env = require('../config/env');
-const { COMPLAINT_CATEGORIES } = require('../config/constants');
+const { COMPLAINT_CATEGORIES, ROLES } = require('../config/constants');
 
 /**
  * Admin notification channels:
@@ -39,8 +39,12 @@ async function notifyNewComplaint(complaint, landlineNumber) {
   }
 }
 
-async function listNotifications({ unreadOnly = false, limit = 20 } = {}) {
-  const where = unreadOnly ? { isRead: false } : {};
+/** Field staff only get notifications about complaints assigned to them. */
+const scopeFor = (actor) => (actor.role === ROLES.STAFF ? { complaint: { assignedToId: actor.id } } : {});
+
+async function listNotifications(actor, { unreadOnly = false, limit = 20 } = {}) {
+  const scope = scopeFor(actor);
+  const where = unreadOnly ? { ...scope, isRead: false } : scope;
   const [items, unreadCount] = await prisma.$transaction([
     prisma.adminNotification.findMany({
       where,
@@ -48,13 +52,13 @@ async function listNotifications({ unreadOnly = false, limit = 20 } = {}) {
       take: limit,
       include: { complaint: { select: { id: true, complaintNumber: true, status: true } } },
     }),
-    prisma.adminNotification.count({ where: { isRead: false } }),
+    prisma.adminNotification.count({ where: { ...scope, isRead: false } }),
   ]);
   return { items, unreadCount };
 }
 
-async function markAllRead() {
-  const { count } = await prisma.adminNotification.updateMany({ where: { isRead: false }, data: { isRead: true } });
+async function markAllRead(actor) {
+  const { count } = await prisma.adminNotification.updateMany({ where: { ...scopeFor(actor), isRead: false }, data: { isRead: true } });
   return count;
 }
 
