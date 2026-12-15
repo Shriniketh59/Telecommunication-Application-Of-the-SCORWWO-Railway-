@@ -82,7 +82,10 @@ Complaint categories and attachment settings.
 
 Rate limit: 10 / hour / IP.
 
-### `POST /api/track/request-otp`
+### `POST /api/track` (website)
+`{ landlineNumber, mobileNumber, complaintNumber? }` → `200 { complaint, complaints }` and sets the same `rly_track` cookie as the OTP route. Opens the newest complaint for the pair; pass `complaintNumber` to open another from `complaints`. Any mismatch returns the same `404`. Limit: 20 / 15 min / IP.
+
+### `POST /api/track/request-otp` (mobile app)
 `{ "complaintNumber": "RLY-CMP-2026-0001", "mobileNumber": "9876543210" }`
 
 Always returns the same `200` message whether or not the pair matches (prevents complaint enumeration). An OTP is sent only when it matches. Limits: 5 requests / 15 min / IP, and 3 OTPs / 15 min / complaint.

@@ -22,7 +22,7 @@ const directoryQuery = z.object({
   division: z.string().trim().max(120).optional(),
   department: z.string().trim().max(120).optional(),
 });
-const { createComplaintSchema, requestOtpSchema, verifyOtpSchema } = require('../validators/complaintValidators');
+const { createComplaintSchema, trackSchema, requestOtpSchema, verifyOtpSchema } = require('../validators/complaintValidators');
 
 const router = Router();
 
@@ -77,7 +77,9 @@ router.post(
   complaints.createComplaint,
 );
 
-// Complaint tracking (complaint ID + registered mobile + OTP)
+// Website tracking: landline number + registered mobile
+router.post('/track', limiters.trackLimiter, validate({ body: trackSchema }), complaints.track);
+// Mobile app tracking: complaint ID + registered mobile + OTP
 router.post('/track/request-otp', limiters.otpRequestLimiter, validate({ body: requestOtpSchema }), complaints.requestOtp);
 router.post('/track/verify', limiters.otpVerifyLimiter, validate({ body: verifyOtpSchema }), complaints.verifyOtp);
 router.get('/track/complaint', complaints.getTrackedComplaint);

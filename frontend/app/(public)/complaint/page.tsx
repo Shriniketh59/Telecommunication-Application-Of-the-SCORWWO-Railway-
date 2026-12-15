@@ -11,7 +11,7 @@ export default async function ComplaintPage({ searchParams }: { searchParams: Pr
       <PageBanner
         crumb="Register complaint"
         title="Register a landline complaint"
-        description="No account needed. You will receive a complaint ID — keep it with your mobile number to track progress."
+        description="No account needed. Track progress any time with the landline number and your mobile number."
       />
       <div className="relative mx-auto -mt-12 max-w-3xl px-4 pb-12 sm:px-6">
         <ComplaintForm initialLandline={landline.replace(/[^\d\s\-()+]/g, '').slice(0, 20)} />

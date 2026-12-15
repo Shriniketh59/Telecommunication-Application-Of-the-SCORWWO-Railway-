@@ -69,7 +69,7 @@ const NOTICES = [
   ['EVENT', "International Women's Day celebrations", 'Programme honouring women employees at the Diesel Loco Shed, Vijayawada. All staff and families are welcome.', null, false, false, 14],
   ['CIRCULAR', 'Telephone exchange maintenance schedule', 'Planned maintenance is carried out on the first Sunday of every month between 06:00 and 08:00.', null, false, true, 20],
   ['NEWS', 'New nearest-office finder on the directory', 'Use "Nearest to me" on the Directory page to find the closest railway office landline.', '/directory', false, false, 25],
-  ['NOTICE', 'Track your complaint with OTP', 'Complainants can see progress using the complaint ID and the registered mobile number.', '/track', false, false, 31],
+  ['NOTICE', 'Track your complaint online', 'Complainants can see progress using the landline number and the registered mobile number.', '/track', false, false, 31],
   ['EVENT', 'Jack & Jill School annual day', 'Annual day of Jack & Jill School, run by SCoRWWO, at the railway institute.', null, false, false, 40],
 ];
 const DRAFTS = [

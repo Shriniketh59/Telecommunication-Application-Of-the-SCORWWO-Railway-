@@ -52,6 +52,8 @@ const updateComplaintSchema = z
     path: ['rejectionReason'],
   });
 
+const trackSchema = z.object({ landlineNumber, mobileNumber, complaintNumber: complaintNumber.optional() });
+
 const requestOtpSchema = z.object({ complaintNumber, mobileNumber });
 
 const verifyOtpSchema = z.object({
@@ -75,6 +77,7 @@ module.exports = {
   createComplaintSchema,
   listComplaintsQuery,
   updateComplaintSchema,
+  trackSchema,
   requestOtpSchema,
   verifyOtpSchema,
 };

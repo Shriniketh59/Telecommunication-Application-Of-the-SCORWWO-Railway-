@@ -144,6 +144,26 @@ test('auto-assign: new complaints go to the division staff with the fewest open 
   assert.ok(hist);
 });
 
+test('track: landline and mobile number open the complaint without an OTP', async () => {
+  const visitor = client();
+  const track = (json) => visitor.req('POST', '/api/track', { json });
+  const r = await track({ landlineNumber: LANDLINE, mobileNumber: MOBILE });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.complaints.length, 2);
+  assert.equal(r.data.complaint.complaintNumber, r.data.complaints[0].complaintNumber, 'newest first');
+  assert.ok(!JSON.stringify(r.data).includes(MOBILE));
+
+  const older = await track({ landlineNumber: LANDLINE, mobileNumber: MOBILE, complaintNumber });
+  assert.equal(older.data.complaint.complaintNumber, complaintNumber);
+  assert.equal((await visitor.req('GET', '/api/track/complaint')).data.complaint.complaintNumber, complaintNumber);
+
+  const wrongMobile = await track({ landlineNumber: LANDLINE, mobileNumber: '9000000001' });
+  const wrongLine = await track({ landlineNumber: '0999999999', mobileNumber: MOBILE });
+  assert.equal(wrongMobile.status, 404);
+  assert.deepEqual(wrongMobile.data, wrongLine.data);
+  assert.equal((await track({ landlineNumber: LANDLINE, mobileNumber: '9000000001', complaintNumber })).status, 404);
+});
+
 test('chat: citizen and staff talk; internal notes stay hidden; staff reply sends SMS', async () => {
   // citizen verifies with OTP
   await citizen.req('POST', '/api/track/request-otp', { json: { complaintNumber, mobileNumber: MOBILE } });

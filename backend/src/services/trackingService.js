@@ -103,13 +103,36 @@ async function verifyOtp({ complaintNumber, mobileNumber, otp }) {
   });
   if (consumed.count !== 1) throw new HttpError(400, INVALID_OTP);
 
-  const token = jwt.sign({ sub: match.complaint.id }, env.JWT_SECRET, {
+  return { token: signTrackingToken(match.complaint.id), complaint: await getPublicComplaint(match.complaint.id) };
+}
+
+const signTrackingToken = (complaintId) =>
+  jwt.sign({ sub: complaintId }, env.JWT_SECRET, {
     algorithm: 'HS256',
     expiresIn: env.TRACKING_SESSION_MINUTES * 60,
     issuer: JWT.ISSUER,
     audience: JWT.TRACK_AUDIENCE,
   });
-  return { token, complaint: await getPublicComplaint(match.complaint.id) };
+
+/**
+ * Website tracking: landline number + the mobile number used for the complaint, no OTP.
+ * Opens the newest complaint, or `complaintNumber` when the citizen picks another one.
+ */
+async function lookup({ landlineNumber, mobileNumber, complaintNumber }) {
+  const complaints = await prisma.complaint.findMany({
+    where: { mobileNumberHash: mobileHash(mobileNumber), landline: { landlineNumber } },
+    orderBy: { createdAt: 'desc' },
+    take: 20,
+    select: { id: true, complaintNumber: true, status: true, createdAt: true },
+  });
+  const chosen = complaintNumber ? complaints.find((c) => c.complaintNumber === complaintNumber) : complaints[0];
+  // One answer for every mismatch, so it never says which of the two numbers was right.
+  if (!chosen) throw new HttpError(404, 'No complaint found for this landline and mobile number. Please check both numbers.');
+  return {
+    token: signTrackingToken(chosen.id),
+    complaint: await getPublicComplaint(chosen.id),
+    complaints: complaints.map(({ id, ...c }) => c),
+  };
 }
 
 function verifyTrackingToken(token) {
@@ -121,7 +144,7 @@ function verifyTrackingToken(token) {
       audience: JWT.TRACK_AUDIENCE,
     }).sub;
   } catch {
-    throw new HttpError(401, 'Your verification has expired. Please verify again.');
+    throw new HttpError(401, 'Your session has expired. Please track the complaint again.');
   }
 }
 
@@ -172,4 +195,4 @@ async function submitFeedback(complaintId, { rating, comment }) {
   return getPublicComplaint(complaintId);
 }
 
-module.exports = { requestOtp, verifyOtp, verifyTrackingToken, getPublicComplaint, submitFeedback, GENERIC_OTP_MESSAGE };
+module.exports = { lookup, requestOtp, verifyOtp, verifyTrackingToken, getPublicComplaint, submitFeedback, GENERIC_OTP_MESSAGE };

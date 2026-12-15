@@ -13,6 +13,7 @@ import type {
   SearchResponse,
   Suggestion,
   TrackedComplaint,
+  TrackedSummary,
 } from '@/types';
 
 const qs = (p: Record<string, string | number | undefined>) =>
@@ -35,11 +36,8 @@ export const publicApi = {
   createComplaint: (form: FormData) =>
     apiFetch<{ message: string; complaint: ComplaintCreated }>('/complaints', { method: 'POST', form }),
 
-  requestOtp: (complaintNumber: string, mobileNumber: string) =>
-    apiFetch<{ message: string }>('/track/request-otp', { method: 'POST', json: { complaintNumber, mobileNumber } }),
-
-  verifyOtp: (complaintNumber: string, mobileNumber: string, otp: string) =>
-    apiFetch<{ complaint: TrackedComplaint }>('/track/verify', { method: 'POST', json: { complaintNumber, mobileNumber, otp } }),
+  track: (json: { landlineNumber: string; mobileNumber: string; complaintNumber?: string }) =>
+    apiFetch<{ complaint: TrackedComplaint; complaints: TrackedSummary[] }>('/track', { method: 'POST', json }),
 
   trackedComplaint: () => apiFetch<{ complaint: TrackedComplaint }>('/track/complaint'),
 

@@ -21,6 +21,7 @@ module.exports = {
   // Chat and PDF have their own counters so they never use up someone's complaint allowance.
   messageLimiter: make(60, scale(30), 'Too many messages. Please try again later.'),
   pdfLimiter: make(60, scale(20), 'Too many downloads. Please try again later.'),
+  trackLimiter: make(15, scale(20), 'Too many tracking attempts. Please try again in 15 minutes.'),
   otpRequestLimiter: make(15, scale(5), 'Too many OTP requests. Please try again in 15 minutes.'),
   otpVerifyLimiter: make(15, scale(15), 'Too many verification attempts. Please try again later.'),
 };

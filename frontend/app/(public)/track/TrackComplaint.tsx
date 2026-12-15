@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, KeyRound, LogOut, MapPin, MessageSquareText, Phone, ShieldCheck, Star, XCircle } from 'lucide-react';
+import { Check, LogOut, MapPin, MessageSquareText, Phone, ShieldCheck, Star, XCircle } from 'lucide-react';
 import { MapView } from '@/components/map/MapView';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -16,76 +16,46 @@ import { Spinner } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { publicApi } from '@/services/publicApi';
 import { errorMessage } from '@/services/api';
-import { COMPLAINT_ID_PATTERN, formatDateTime, normalizeMobile } from '@/services/constants';
-import type { TrackedComplaint } from '@/types';
+import { STATUS_LABELS, formatDateTime, normalizeDigits, normalizeMobile } from '@/services/constants';
+import type { TrackedComplaint, TrackedSummary } from '@/types';
 
-type Step = 'checking' | 'details' | 'otp' | 'result';
-const RESEND_SECONDS = 60;
-
-export function TrackComplaint({ initialId }: { initialId: string }) {
+export function TrackComplaint({ initialLandline }: { initialLandline: string }) {
   const toast = useToast();
-  const [step, setStep] = useState<Step>('checking');
-  const [complaintNumber, setComplaintNumber] = useState(initialId.toUpperCase());
+  const [checking, setChecking] = useState(true);
+  const [landline, setLandline] = useState(initialLandline);
   const [mobile, setMobile] = useState('');
-  const [otp, setOtp] = useState('');
-  const [errors, setErrors] = useState<{ id?: string; mobile?: string; otp?: string }>({});
+  const [errors, setErrors] = useState<{ landline?: string; mobile?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [cooldown, setCooldown] = useState(0);
   const [complaint, setComplaint] = useState<TrackedComplaint | null>(null);
+  const [found, setFound] = useState<TrackedSummary[]>([]);
 
-  // Resume a still-valid verification (e.g. after a page refresh).
+  // Keep showing the complaint after a page refresh, unless a landline was passed in to track.
   useEffect(() => {
+    if (initialLandline) return setChecking(false);
     publicApi
       .trackedComplaint()
-      .then(({ complaint }) => {
-        setComplaint(complaint);
-        setStep('result');
-      })
-      .catch(() => setStep('details'));
-  }, []);
+      .then((r) => setComplaint(r.complaint))
+      .catch(() => {})
+      .finally(() => setChecking(false));
+  }, [initialLandline]);
 
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
-
-  const requestOtp = async (ev?: FormEvent) => {
-    ev?.preventDefault();
+  const track = async (complaintNumber?: string) => {
+    const landlineNumber = normalizeDigits(landline);
+    const mobileNumber = normalizeMobile(mobile);
     const e: typeof errors = {};
-    const id = complaintNumber.trim().toUpperCase();
-    if (!COMPLAINT_ID_PATTERN.test(id)) e.id = 'Complaint ID looks like RLY-CMP-2026-0001.';
-    if (!normalizeMobile(mobile)) e.mobile = 'Enter the 10-digit mobile number used for the complaint.';
+    if (!/^\d{6,15}$/.test(landlineNumber)) e.landline = 'Enter the landline number with its STD code.';
+    if (!mobileNumber) e.mobile = 'Enter the 10-digit mobile number used for the complaint.';
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (e.landline || !mobileNumber) return;
 
     setBusy(true);
     try {
-      const res = await publicApi.requestOtp(id, normalizeMobile(mobile)!);
-      setComplaintNumber(id);
-      setNotice(res.message);
-      setStep('otp');
-      setOtp('');
-      setCooldown(RESEND_SECONDS);
+      const r = await publicApi.track({ landlineNumber, mobileNumber, complaintNumber });
+      setComplaint(r.complaint);
+      setFound(r.complaints);
     } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const verify = async (ev: FormEvent) => {
-    ev.preventDefault();
-    if (!/^\d{6}$/.test(otp)) return setErrors({ otp: 'Enter the 6-digit OTP.' });
-    setBusy(true);
-    try {
-      const res = await publicApi.verifyOtp(complaintNumber, normalizeMobile(mobile)!, otp);
-      setComplaint(res.complaint);
-      setStep('result');
-      setErrors({});
-    } catch (err) {
-      setErrors({ otp: errorMessage(err) });
+      if (complaint) toast.error(errorMessage(err));
+      else setErrors({ form: errorMessage(err) });
     } finally {
       setBusy(false);
     }
@@ -94,96 +64,94 @@ export function TrackComplaint({ initialId }: { initialId: string }) {
   const finish = async () => {
     await publicApi.endTracking().catch(() => {});
     setComplaint(null);
-    setOtp('');
+    setFound([]);
+    setLandline('');
     setMobile('');
-    setNotice('');
-    setStep('details');
   };
 
-  if (step === 'checking') return <Spinner />;
+  if (checking) return <Spinner />;
 
-  if (step === 'result' && complaint) return <ComplaintResult complaint={complaint} onDone={finish} />;
+  if (complaint)
+    return (
+      <>
+        {found.length > 1 && (
+          <Card className="mt-6 p-5">
+            <label htmlFor="pick-complaint" className="text-sm font-medium text-slate-700">
+              You have {found.length} complaints for this landline
+            </label>
+            <select
+              id="pick-complaint"
+              value={complaint.complaintNumber}
+              disabled={busy}
+              onChange={(e) => track(e.target.value)}
+              className="mt-2 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-navy-500 focus:ring-2 focus:ring-navy-200 focus:outline-none"
+            >
+              {found.map((c) => (
+                <option key={c.complaintNumber} value={c.complaintNumber}>
+                  {c.complaintNumber} · {STATUS_LABELS[c.status]} · {formatDateTime(c.createdAt)}
+                </option>
+              ))}
+            </select>
+          </Card>
+        )}
+        <ComplaintResult key={complaint.complaintNumber} complaint={complaint} onDone={finish} />
+      </>
+    );
 
   return (
     <Card className="mt-6 p-5 sm:p-6">
-      {step === 'details' && (
-        <form onSubmit={requestOtp} noValidate className="space-y-5">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <TextField
-              label="Complaint ID"
-              required
-              placeholder="RLY-CMP-2026-0001"
-              autoCapitalize="characters"
-              maxLength={30}
-              value={complaintNumber}
-              onChange={(e) => {
-                setComplaintNumber(e.target.value.toUpperCase());
-                setErrors((s) => ({ ...s, id: undefined }));
-              }}
-              error={errors.id}
-            />
-            <TextField
-              label="Registered mobile number"
-              required
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              maxLength={16}
-              value={mobile}
-              onChange={(e) => {
-                setMobile(e.target.value);
-                setErrors((s) => ({ ...s, mobile: undefined }));
-              }}
-              error={errors.mobile}
-            />
-          </div>
-          <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
-              <ShieldCheck className="h-4 w-4 text-navy-500" aria-hidden /> Details are shown only after OTP verification.
-            </p>
-            <Button type="submit" loading={busy}>
-              Send OTP
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {step === 'otp' && (
-        <form onSubmit={verify} noValidate className="space-y-5">
-          <div className="rounded-lg bg-navy-50 px-4 py-3 text-sm text-navy-900" role="status">
-            {notice}
-          </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          track();
+        }}
+        noValidate
+        className="space-y-5"
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
           <TextField
-            label="Enter OTP"
+            label="Landline number"
             required
+            type="tel"
             inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            placeholder="6-digit code"
-            className="max-w-48 font-mono text-lg tracking-[0.4em]"
-            value={otp}
+            placeholder="0866-2575038"
+            maxLength={20}
+            value={landline}
             onChange={(e) => {
-              setOtp(e.target.value.replace(/\D/g, ''));
-              setErrors((s) => ({ ...s, otp: undefined }));
+              setLandline(e.target.value);
+              setErrors((s) => ({ ...s, landline: undefined, form: undefined }));
             }}
-            error={errors.otp}
-            autoFocus
+            error={errors.landline}
           />
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setStep('details')}>
-                Change details
-              </Button>
-              <Button variant="ghost" disabled={cooldown > 0 || busy} onClick={() => requestOtp()}>
-                {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
-              </Button>
-            </div>
-            <Button type="submit" loading={busy}>
-              <KeyRound className="h-4 w-4" aria-hidden /> Verify &amp; view
-            </Button>
-          </div>
-        </form>
-      )}
+          <TextField
+            label="Registered mobile number"
+            required
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            maxLength={16}
+            value={mobile}
+            onChange={(e) => {
+              setMobile(e.target.value);
+              setErrors((s) => ({ ...s, mobile: undefined, form: undefined }));
+            }}
+            error={errors.mobile}
+          />
+        </div>
+        {errors.form && (
+          <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            {errors.form}
+          </p>
+        )}
+        <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
+          <p className="flex items-center gap-1.5 text-xs text-slate-500">
+            <ShieldCheck className="h-4 w-4 text-navy-500" aria-hidden /> Both numbers must match the complaint.
+          </p>
+          <Button type="submit" loading={busy}>
+            Track
+          </Button>
+        </div>
+      </form>
     </Card>
   );
 }
@@ -375,7 +343,7 @@ function ComplaintResult({ complaint: initial, onDone }: { complaint: TrackedCom
 
       <div className="flex justify-end">
         <Button variant="secondary" onClick={onDone}>
-          <LogOut className="h-4 w-4" aria-hidden /> Done — clear verification
+          <LogOut className="h-4 w-4" aria-hidden /> Done
         </Button>
       </div>
     </div>

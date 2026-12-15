@@ -35,6 +35,13 @@ const trackCookie = () => ({
   maxAge: env.TRACKING_SESSION_MINUTES * 60 * 1000,
 });
 
+async function track(req, res) {
+  const { token, ...result } = await trackingService.lookup(req.validated.body);
+  res.cookie(COOKIES.TRACK, token, trackCookie());
+  res.set('Cache-Control', 'no-store');
+  res.json(result);
+}
+
 async function verifyOtp(req, res) {
   const { token, complaint } = await trackingService.verifyOtp(req.validated.body);
   res.cookie(COOKIES.TRACK, token, trackCookie());
@@ -62,4 +69,4 @@ function endTracking(_req, res) {
   res.json({ message: 'Done' });
 }
 
-module.exports = { createComplaint, getMeta, requestOtp, verifyOtp, getTrackedComplaint, endTracking, submitFeedback };
+module.exports = { track, createComplaint, getMeta, requestOtp, verifyOtp, getTrackedComplaint, endTracking, submitFeedback };

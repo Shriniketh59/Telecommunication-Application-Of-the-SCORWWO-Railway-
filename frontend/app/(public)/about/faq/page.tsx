@@ -27,14 +27,14 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: 'How do I track my complaint?',
     a: (
       <>
-        Open <Link href="/track" className="font-semibold text-navy-700 hover:underline">Track Complaint</Link>, enter your complaint ID and the
-        mobile number you used. We send a 6-digit OTP to that number. After you enter it you can see the status, remarks and full timeline.
+        Open <Link href="/track" className="font-semibold text-navy-700 hover:underline">Track Complaint</Link>, enter the landline number
+        and the mobile number you used, then press Track. You can see the status, remarks and full timeline.
       </>
     ),
   },
   {
-    q: 'Why do I need an OTP?',
-    a: 'So that only the person who registered the complaint can see its details. Someone who knows only the complaint ID cannot open it.',
+    q: 'Who can see my complaint?',
+    a: 'Railway staff, and anyone who enters both the landline number and the mobile number used for the complaint. One number alone does not open it.',
   },
   {
     q: 'What do the complaint statuses mean?',

@@ -31,7 +31,6 @@ export const STATUS_TRANSITIONS: Record<ComplaintStatus, ComplaintStatus[]> = {
 };
 
 export const LANDLINE_INPUT_PATTERN = /^[\d\s\-().+/]*$/;
-export const COMPLAINT_ID_PATTERN = /^RLY-CMP-\d{4}-\d{4,}$/i;
 
 export function normalizeDigits(value: string) {
   return value.replace(/[\s\-().+/]/g, '');

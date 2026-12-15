@@ -142,14 +142,14 @@ export function ComplaintForm({ initialLandline }: { initialLandline: string }) 
           <dd className="font-semibold text-navy-900">Submitted</dd>
         </dl>
         <p className="mx-auto mt-4 max-w-md text-sm text-slate-600">
-          Save this ID. To check progress you will need it together with the mobile number you entered; we will send an OTP to that number.
+          To check progress, use Track Complaint with this landline number and the mobile number you entered.
         </p>
         <p className="mt-4 hidden text-xs text-slate-500 print:block">Track online at this website (Track Complaint) · Railway Helpline 139</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3 print:hidden">
           <Button variant="secondary" onClick={() => window.print()}>
             <Printer className="h-4 w-4" aria-hidden /> Print / Save as PDF
           </Button>
-          <Link href={`/track?id=${encodeURIComponent(created.complaintNumber)}`} className="inline-flex h-10 items-center rounded-lg bg-navy-700 px-4 text-sm font-medium text-white hover:bg-navy-800">
+          <Link href={`/track?landline=${encodeURIComponent(created.landlineNumber)}`} className="inline-flex h-10 items-center rounded-lg bg-navy-700 px-4 text-sm font-medium text-white hover:bg-navy-800">
             Track this complaint
           </Link>
           <Button

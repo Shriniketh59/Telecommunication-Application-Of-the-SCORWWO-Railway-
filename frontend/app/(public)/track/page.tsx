@@ -4,17 +4,17 @@ import { TrackComplaint } from './TrackComplaint';
 
 export const metadata: Metadata = { title: 'Track a complaint' };
 
-export default async function TrackPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
-  const { id = '' } = await searchParams;
+export default async function TrackPage({ searchParams }: { searchParams: Promise<{ landline?: string }> }) {
+  const { landline = '' } = await searchParams;
   return (
     <>
       <PageBanner
         crumb="Track complaint"
         title="Track your complaint"
-        description="Enter your complaint ID and the mobile number used when registering. We will send a one-time password (OTP) to that number."
+        description="Enter the landline number and the mobile number you used when registering the complaint."
       />
       <div className="relative mx-auto -mt-12 max-w-3xl px-4 pb-12 sm:px-6">
-        <TrackComplaint initialId={id.replace(/[^A-Za-z0-9-]/g, '').slice(0, 30)} />
+        <TrackComplaint initialLandline={String(landline).replace(/[^0-9-]/g, '').slice(0, 20)} />
       </div>
     </>
   );

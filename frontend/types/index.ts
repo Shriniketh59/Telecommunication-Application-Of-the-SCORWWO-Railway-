@@ -140,6 +140,9 @@ export interface TrackedComplaint {
   timeline: { status: ComplaintStatus; remarks: string | null; at: string }[];
 }
 
+/** One row in the list of complaints found for a landline + mobile number. */
+export type TrackedSummary = { complaintNumber: string; status: ComplaintStatus; createdAt: string };
+
 // ---------- Admin ----------
 export interface Admin {
   id: string;

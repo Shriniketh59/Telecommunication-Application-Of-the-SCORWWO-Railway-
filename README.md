@@ -18,7 +18,7 @@ railway-landline-portal/
 - Landline search by number (exact / partial) or by office, department, location or division name, with suggestions
 - Browse the full directory by division and department, on a **map** (OpenStreetMap) or as a list, and download it as a **PDF**
 - Register a complaint (no account), print or save the acknowledgement slip
-- Track a complaint with complaint ID + mobile + OTP: progress tracker, office location map, timeline, and **star rating feedback** once resolved
+- Track a complaint with landline number + registered mobile: progress tracker, office location map, timeline, and **star rating feedback** once resolved
 - Notices & news page and scrolling announcements ticker, managed by admins
 - About Us (overview, SCoRWWO, vision & milestones, divisions, network map, FAQ), Contact Us, live directory numbers on the home page
 
@@ -194,7 +194,7 @@ All data it creates is removed afterwards.
 ### Manual walkthrough
 1. Search `0442536` on the home page. Suggestions appear while typing, then results.
 2. Click **Report a problem with this line**, submit, and note the complaint ID.
-3. Go to **Track complaint**, enter the ID and mobile number, take the OTP from the backend log, and verify.
+3. Go to **Track complaint**, enter the landline number and mobile number, and press **Track**.
 4. Sign in at **Admin**, open **Complaints**, move the complaint to *Under Review*, then *Resolved* with remarks.
 5. Track again. The citizen sees the new status, public remarks and timeline, but no internal notes.
 
@@ -210,7 +210,7 @@ All data it creates is removed afterwards.
 | SQL injection | Prisma (parameterised) and psycopg bound parameters only. No string-built SQL from user input |
 | Rate limiting | Global, search, login, complaint, OTP request and OTP verify limiters, plus per-complaint OTP quota in the DB |
 | OTP | 6-digit CSPRNG, HMAC-hashed with pepper, 5 min TTL, 5 attempts, single-use, older OTPs revoked on resend |
-| Enumeration | Identical response for valid and invalid complaint/mobile pairs; constant-time hash compare; details only after OTP |
+| Enumeration | Identical response for valid and invalid complaint/mobile pairs; constant-time hash compare; the website needs landline + mobile (20 tries / 15 min / IP), the mobile app needs an OTP |
 | PII | Mobile numbers AES-256-GCM encrypted at rest. A separate HMAC is kept for matching. Masked for VIEWER and citizens |
 | Uploads | Memory buffer, size limit, MIME allow-list, magic-byte verification, random server filenames, admin-only download with `nosniff` |
 | CORS / headers | Strict origin allow-list; Helmet; Next.js security headers (X-Frame-Options DENY etc.) |
