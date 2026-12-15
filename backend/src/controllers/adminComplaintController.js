@@ -1,6 +1,8 @@
 const fs = require('fs');
 const complaintService = require('../services/complaintService');
 const { logAudit } = require('../services/auditService');
+const { complaintPdf, sendPdf } = require('../services/pdfService');
+const { getPublicComplaint } = require('../services/trackingService');
 const HttpError = require('../utils/httpError');
 const { toCsv, sendCsv, stamp } = require('../services/exportService');
 const { COMPLAINT_CATEGORIES, COMPLAINT_STATUSES } = require('../config/constants');
@@ -18,6 +20,13 @@ async function get(req, res) {
     details: { complaintNumber: complaint.complaintNumber },
   });
   res.json({ complaint });
+}
+
+/** The same letter the citizen gets: no internal remarks, mobile number masked. */
+async function downloadPdf(req, res) {
+  const { id, complaintNumber } = await complaintService.getComplaintForAdmin(req.validated.params.id, req.admin);
+  await logAudit(req, { action: 'COMPLAINT_PDF_DOWNLOADED', entityType: 'Complaint', entityId: id, details: { complaintNumber } });
+  sendPdf(res, `${complaintNumber}.pdf`, complaintPdf(await getPublicComplaint(id)));
 }
 
 async function update(req, res) {
@@ -93,4 +102,4 @@ async function assignable(_req, res) {
   res.json({ items: await complaintService.listAssignable() });
 }
 
-module.exports = { list, get, update, downloadAttachment, exportCsv, assignable };
+module.exports = { downloadPdf, list, get, update, downloadAttachment, exportCsv, assignable };

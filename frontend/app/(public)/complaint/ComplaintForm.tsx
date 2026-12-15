@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, Copy, Info, Paperclip, Printer } from 'lucide-react';
-import { BrandLogos } from '@/components/layout/Brand';
+import { AlertTriangle, CheckCircle2, Copy, Info, Paperclip } from 'lucide-react';
+import { PdfButton } from '@/components/complaints/PdfButton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { SelectField, TextArea, TextField } from '@/components/ui/Field';
@@ -105,15 +105,7 @@ export function ComplaintForm({ initialLandline }: { initialLandline: string }) 
 
   if (created) {
     return (
-      <Card className="mt-6 p-6 text-center sm:p-8 print:mt-0 print:border-0 print:shadow-none">
-        {/* Printed acknowledgement header */}
-        <div className="mb-6 hidden items-center justify-between border-b-2 border-navy-800 pb-3 text-left print:flex">
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-rail-600 uppercase">South Coast Railway · Vijayawada Division</p>
-            <p className="text-lg font-bold text-navy-900">Railway Landline Directory — Complaint Acknowledgement</p>
-          </div>
-          <BrandLogos size={48} />
-        </div>
+      <Card className="mt-6 p-6 text-center sm:p-8">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
         <h2 className="mt-3 text-xl font-semibold text-navy-900">Complaint registered</h2>
         <p className="mt-1 text-sm text-slate-600">Status: Submitted · {formatDateTime(created.createdAt)}</p>
@@ -125,7 +117,7 @@ export function ComplaintForm({ initialLandline }: { initialLandline: string }) 
           <Button
             variant="ghost"
             size="sm"
-            className="mt-2 print:hidden"
+            className="mt-2"
             onClick={() => navigator.clipboard?.writeText(created.complaintNumber).then(() => toast.success('Complaint ID copied'))}
           >
             <Copy className="h-4 w-4" aria-hidden /> Copy ID
@@ -144,11 +136,18 @@ export function ComplaintForm({ initialLandline }: { initialLandline: string }) 
         <p className="mx-auto mt-4 max-w-md text-sm text-slate-600">
           To check progress, use Track Complaint with this landline number and the mobile number you entered.
         </p>
-        <p className="mt-4 hidden text-xs text-slate-500 print:block">Track online at this website (Track Complaint) · Railway Helpline 139</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3 print:hidden">
-          <Button variant="secondary" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" aria-hidden /> Print / Save as PDF
-          </Button>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <PdfButton
+            path="/track/complaint/pdf"
+            complaintNumber={created.complaintNumber}
+            before={() =>
+              publicApi.track({
+                landlineNumber: created.landlineNumber,
+                mobileNumber: normalizeMobile(values.mobileNumber) ?? '',
+                complaintNumber: created.complaintNumber,
+              })
+            }
+          />
           <Link href={`/track?landline=${encodeURIComponent(created.landlineNumber)}`} className="inline-flex h-10 items-center rounded-lg bg-navy-700 px-4 text-sm font-medium text-white hover:bg-navy-800">
             Track this complaint
           </Link>

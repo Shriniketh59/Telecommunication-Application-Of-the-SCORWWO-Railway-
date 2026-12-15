@@ -9,6 +9,7 @@ import { TextField } from '@/components/ui/Field';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
 import { pollWhileVisible } from '@/services/poll';
 import { ComplaintTimeline } from '@/components/complaints/ComplaintTimeline';
+import { PdfButton } from '@/components/complaints/PdfButton';
 import { ChatThread } from '@/components/complaints/ChatThread';
 import { MessagesSquare } from 'lucide-react';
 import type { CitizenMessage } from '@/types';
@@ -341,7 +342,8 @@ function ComplaintResult({ complaint: initial, onDone }: { complaint: TrackedCom
         </Card>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-3">
+        <PdfButton path="/track/complaint/pdf" complaintNumber={c.complaintNumber} />
         <Button variant="secondary" onClick={onDone}>
           <LogOut className="h-4 w-4" aria-hidden /> Done
         </Button>

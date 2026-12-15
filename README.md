@@ -223,7 +223,8 @@ All data it creates is removed afterwards.
 2. Put Next.js (`npm run build && npm start`) behind a reverse proxy such as nginx or a load balancer. Set `TRUST_PROXY` to the number of proxies in front of Express. `npm start` runs `frontend/server.js`, which tells the API each visitor's real IP so rate limits count per person; set `BEHIND_PROXY=true` for the website when the proxy in front already sets `X-Forwarded-For`.
 3. Run Express (`npm start`) and FastAPI (`uvicorn main:app --host 127.0.0.1 --port 8000 --workers 2`) under a process manager such as systemd, PM2 or Docker. **Do not expose ports 4000 or 8000 publicly.**
 4. Run `npx prisma migrate deploy` on every release.
-5. Configure `OTP_DELIVERY=webhook` with your SMS gateway.
-6. Back up PostgreSQL and the `backend/uploads` directory. Keep secrets in a secret manager.
+5. On a Linux server, set `PDF_INDIC_FONT` to a `.ttf` font that has Hindi, Telugu and Latin letters, so PDFs can print them. Windows needs nothing.
+6. Configure `OTP_DELIVERY=webhook` with your SMS gateway.
+7. Back up PostgreSQL and the `backend/uploads` directory. Keep secrets in a secret manager.
 
 See [docs/API.md](docs/API.md) for every endpoint.

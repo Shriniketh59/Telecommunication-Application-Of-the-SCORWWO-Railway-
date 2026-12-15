@@ -82,6 +82,7 @@ router.patch(
   validate({ params: uuidParam, body: cv.updateComplaintSchema }),
   complaint.update,
 );
+router.get('/complaints/:id/pdf', authorize(...ALL), validate({ params: uuidParam }), complaint.downloadPdf);
 router.get(
   '/complaints/:id/attachment',
   authorize(...COMPLAINT_ROLES),

@@ -247,6 +247,22 @@ test('repeat faults: lines with 3+ complaints in 30 days', async () => {
   assert.ok(dash.data.chronicLines >= 1);
 });
 
+test('complaint PDF: citizen needs the tracking session, staff need the job', async () => {
+  const visitor = client();
+  assert.equal((await visitor.req('GET', '/api/track/complaint/pdf')).status, 401);
+  await visitor.req('POST', '/api/track', { json: { landlineNumber: LANDLINE, mobileNumber: MOBILE, complaintNumber } });
+  const isPdf = (r) => {
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('content-type'), 'application/pdf');
+    assert.ok(String(r.data).startsWith('%PDF-'));
+  };
+  isPdf(await visitor.req('GET', '/api/track/complaint/pdf'));
+  const c = await prisma.complaint.findUnique({ where: { id: complaintId } });
+  const [ownerC, otherC] = c.assignedToId === ids.staff1 ? [staff1C, staff2C] : [staff2C, staff1C];
+  isPdf(await ownerC.req('GET', `/api/admin/complaints/${complaintId}/pdf`));
+  assert.equal((await otherC.req('GET', `/api/admin/complaints/${complaintId}/pdf`)).status, 404);
+});
+
 test('field staff cannot reach complaints that are not theirs', async () => {
   const c = await prisma.complaint.findUnique({ where: { id: complaintId } });
   const otherC = c.assignedToId === ids.staff1 ? staff2C : staff1C;

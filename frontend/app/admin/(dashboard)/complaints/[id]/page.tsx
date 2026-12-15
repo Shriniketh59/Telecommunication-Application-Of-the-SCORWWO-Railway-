@@ -9,6 +9,7 @@ import { SelectField, TextArea, TextField } from '@/components/ui/Field';
 import { MapView } from '@/components/map/MapView';
 import { ComplaintStatusBadge } from '@/components/ui/Badges';
 import { ComplaintTimeline } from '@/components/complaints/ComplaintTimeline';
+import { PdfButton } from '@/components/complaints/PdfButton';
 import { ChatThread } from '@/components/complaints/ChatThread';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
 import { ErrorState, Spinner } from '@/components/ui/States';
@@ -54,6 +55,9 @@ export default function ComplaintDetailPage({ params }: { params: Promise<{ id: 
             {c.fieldUpdatedAt ? ` · ${formatDateTime(c.fieldUpdatedAt)}` : ''}
           </span>
         )}
+        <div className="ml-auto">
+          <PdfButton path={`/admin/complaints/${c.id}/pdf`} complaintNumber={c.complaintNumber} />
+        </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-5">

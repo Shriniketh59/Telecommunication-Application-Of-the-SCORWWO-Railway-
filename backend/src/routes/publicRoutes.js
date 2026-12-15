@@ -13,6 +13,7 @@ const messageService = require('../services/messageService');
 const { verifyTrackingToken } = require('../services/trackingService');
 const { COOKIES } = require('../config/constants');
 const { landlineNumber, text } = require('../validators/common');
+const { directoryPdf, sendPdf } = require('../services/pdfService');
 const directoryService = require('../services/directoryService');
 const { publicListQuery } = require('../validators/noticeValidators');
 const { feedbackSchema } = require('../validators/complaintValidators');
@@ -54,7 +55,8 @@ router.get('/directory', limiters.searchLimiter, validate({ query: directoryQuer
   res.json(await directoryService.listDirectory(req.validated.query));
 });
 router.get('/directory/pdf', limiters.pdfLimiter, validate({ query: directoryQuery }), async (req, res) => {
-  await directoryService.streamDirectoryPdf(res, req.validated.query);
+  const { items } = await directoryService.listDirectory(req.validated.query);
+  sendPdf(res, `railway-landline-directory-${new Date().toISOString().slice(0, 10)}.pdf`, directoryPdf(items));
 });
 
 // Known outages (live) and the pre-filing check for duplicates / outages
@@ -83,6 +85,7 @@ router.post('/track', limiters.trackLimiter, validate({ body: trackSchema }), co
 router.post('/track/request-otp', limiters.otpRequestLimiter, validate({ body: requestOtpSchema }), complaints.requestOtp);
 router.post('/track/verify', limiters.otpVerifyLimiter, validate({ body: verifyOtpSchema }), complaints.verifyOtp);
 router.get('/track/complaint', complaints.getTrackedComplaint);
+router.get('/track/complaint/pdf', limiters.pdfLimiter, complaints.downloadPdf);
 router.post('/track/end', complaints.endTracking);
 // Two-way chat on a verified complaint (tracking cookie required)
 router.get('/track/messages', async (req, res) => {

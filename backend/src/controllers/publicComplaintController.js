@@ -1,5 +1,6 @@
 const env = require('../config/env');
 const complaintService = require('../services/complaintService');
+const { complaintPdf, sendPdf } = require('../services/pdfService');
 const trackingService = require('../services/trackingService');
 const { COMPLAINT_CATEGORIES, COOKIES } = require('../config/constants');
 
@@ -57,6 +58,12 @@ async function getTrackedComplaint(req, res) {
   res.json({ complaint });
 }
 
+async function downloadPdf(req, res) {
+  const complaintId = trackingService.verifyTrackingToken(req.cookies?.[COOKIES.TRACK]);
+  const complaint = await trackingService.getPublicComplaint(complaintId);
+  sendPdf(res, `${complaint.complaintNumber}.pdf`, complaintPdf(complaint));
+}
+
 async function submitFeedback(req, res) {
   const complaintId = trackingService.verifyTrackingToken(req.cookies?.[COOKIES.TRACK]);
   const complaint = await trackingService.submitFeedback(complaintId, req.validated.body);
@@ -69,4 +76,4 @@ function endTracking(_req, res) {
   res.json({ message: 'Done' });
 }
 
-module.exports = { track, createComplaint, getMeta, requestOtp, verifyOtp, getTrackedComplaint, endTracking, submitFeedback };
+module.exports = { downloadPdf, track, createComplaint, getMeta, requestOtp, verifyOtp, getTrackedComplaint, endTracking, submitFeedback };

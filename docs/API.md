@@ -85,6 +85,9 @@ Rate limit: 10 / hour / IP.
 ### `POST /api/track` (website)
 `{ landlineNumber, mobileNumber, complaintNumber? }` → `200 { complaint, complaints }` and sets the same `rly_track` cookie as the OTP route. Opens the newest complaint for the pair; pass `complaintNumber` to open another from `complaints`. Any mismatch returns the same `404`. Limit: 20 / 15 min / IP.
 
+### `GET /api/track/complaint/pdf`
+The tracked complaint as an A4 PDF on the railway letterhead. Needs the `rly_track` cookie. Admins use `GET /api/admin/complaints/:id/pdf` (STAFF: own complaints only). Both have the mobile number masked and no internal remarks.
+
 ### `POST /api/track/request-otp` (mobile app)
 `{ "complaintNumber": "RLY-CMP-2026-0001", "mobileNumber": "9876543210" }`
 

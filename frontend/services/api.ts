@@ -9,6 +9,21 @@ export class ApiError extends Error {
   }
 }
 
+/** Saves a PDF from the API. Errors come back as a normal message, not a blank page. */
+export async function downloadPdf(path: string, filename: string) {
+  const res = await fetch(`/api${path}`, { cache: 'no-store' });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(res.status, body?.error ?? 'Could not make the PDF. Please try again.');
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 function readCookie(name: string): string | undefined {
   if (typeof document === 'undefined') return undefined;
   return document.cookie
